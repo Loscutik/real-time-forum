@@ -1,0 +1,98 @@
+:root {
+    --hover-blue: #0d6efd;
+    --hover-gray: #8c8c8c;
+    --text-dark: rgb(19, 19, 19);
+    --text-gray: rgb(115, 115, 115);
+
+}
+
+/* -------------------------------- NAVBAR --------------------------------- */
+
+.navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.navbar-brand:hover {
+    color: var(--hover-gray);
+}
+
+.nav-link:hover {
+    color: var(--text-dark);
+    font-weight: 400;
+}
+
+.btn-light {
+    color: var(--text-gray);
+}
+
+.btn-light:hover {
+    color: var(--text-dark);
+}
+
+/* -------------------------------- POSTS ----------------------------- */
+
+.post-title {
+    color: var(--text-dark);
+}
+
+#postsList .post-title:hover {
+    color: var(--hover-blue);
+}
+
+.post-title.hovered {
+    color: var(--hover-blue);
+}
+
+#postsList .card-body:hover .post-text {
+    color: var(--hover-blue);
+}
+
+.card-body.hovered{
+    color: var(--hover-blue);
+}
+
+/* ---------------------------- LIKES/DISLIKE ------------------------- */
+.giveLike {
+    color: #01d201;
+}
+
+.giveDislike {
+    color: #d20101;
+}
+
+
+
+/* ------------------------------ CATEGORIES -------------------------- */
+
+.categoryBubble {
+    display: inline-block;
+    padding: 5px 10px;
+    margin: 2px 2px;
+    background-color: #f0f0f0;
+    border-radius: 25px;
+    text-decoration: none;
+    color: black;
+    transition: all 0.3s ease;
+}
+
+.categoryBubble:hover {
+    background-color: #e0e0e0;
+}
+
+/* ------------------------------ LOGIN MODAL ------------------------- */
+
+.icon-img {
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+}
+
+.icon-img:hover {
+    filter: drop-shadow(0px 0px 1px rgba(0, 0, 0, 0.7));
+}
+
+/* ------------------------------ COMMENTS ------------------------- */
+.comment-box {
+    background-color: #ececec;
+}

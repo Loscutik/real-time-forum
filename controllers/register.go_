@@ -1,0 +1,77 @@
+package controllers
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+
+	"forum/application"
+	"forum/model"
+	"forum/shared/logger"
+
+	"golang.org/x/crypto/bcrypt"
+)
+
+func HandleRegisterError(w http.ResponseWriter, errStr string, errMsg string) {
+	logger.Error(errStr)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
+}
+
+// Process the register form
+func RegisterPOST(app *application.Application) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// if the form values are empty, send them back to login page (needs rework for better validation)
+		if r.FormValue("username") == "" {
+			errStr := "Failed register attempt: No username received"
+			errMsg := "Username missing"
+			HandleRegisterError(w, errStr, errMsg)
+			return
+		} else if r.FormValue("email") == "" {
+			errStr := "Failed register attempt: No email received"
+			errMsg := "Email address missing"
+			HandleRegisterError(w, errStr, errMsg)
+			return
+		} else if r.FormValue("password") == "" {
+			errStr := "Failed register attempt: No password received"
+			errMsg := "Password missing"
+			HandleRegisterError(w, errStr, errMsg)
+			return
+		}
+
+		// username
+		username := r.FormValue("username")
+		if _, err := model.GetUserByUsername(username); err == nil {
+			errStr := fmt.Sprintf("Failed register attempt: User \"%s\" already exists", username)
+			errMsg := fmt.Sprintf("Username \"%s\" is already taken", username)
+			HandleRegisterError(w, errStr, errMsg)
+			return
+		}
+		// email
+		email := r.FormValue("email")
+		if _, err := model.GetUserByEmail(email); err == nil {
+			errStr := fmt.Sprintf("Failed register attempt: %v already exists", email)
+			errMsg := fmt.Sprintf("Account with %s already exists", email)
+			HandleRegisterError(w, errStr, errMsg)
+			return
+		}
+		// password
+		password, err := bcrypt.GenerateFromPassword([]byte(r.FormValue("password")), bcrypt.DefaultCost) // hash the password
+		if err != nil {
+			logger.Error(err.Error())
+			http.Error(w, "Internal Error", http.StatusInternalServerError)
+			return
+		}
+		// Create the user
+		if user, err := model.CreateUser(username, email, string(password)); err != nil || user == nil {
+			// we should be more specific with the error here, either our server fd up or something that the cilent did
+			// check aganst specific error for sending a server error or return the client to registration page (and say what was wrong)
+			logger.Error(err.Error())
+			http.Error(w, "Internal Error", http.StatusInternalServerError)
+			return
+		}
+		// New user successfully created
+		logger.Info("Registered new user: %v", username)
+		json.NewEncoder(w).Encode(map[string]string{"status": "success"})
+	}
+}

@@ -1,0 +1,20 @@
+{{define "menu"}}
+    <nav class="navbar navbar-expand py-0 navbar-light bg-white border-bottom">
+        <div class="container-fluid">
+            <a class="navbar-brand ms-2 py-0 fs-1" href="/">FORUM</a>
+            <div>
+                <div class="navbar-nav">
+                    {{if eq .Authenticated false}}
+                        <button class="btn-light me-2 bg-transparent border-0" data-bs-toggle="modal" data-bs-target="#signupModal">Sign up</button>
+                        <button class="btn-light me-2 bg-transparent border-0" data-bs-toggle="modal" data-bs-target="#loginModal">Log in</button>
+                    {{else}}
+                        <span class="navbar-text me-3 text-body">Welcome, {{.User.Username}}!</span>
+                        <a class="nav-link me-2" href="/profile/{{.User.Username}}">My account</a>
+                        <button class="nav-link me-2 bg-transparent border-0" data-bs-toggle="modal" data-bs-target="#createPostModal">Create post</button>
+                        <a class="nav-link me-2" href="/logout">Log out</a>
+                    {{end}}
+                </div>
+            </div>
+        </div>
+    </nav>
+{{end}}

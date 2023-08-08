@@ -1,0 +1,43 @@
+{{define "title"}}Hello user!{{end}}
+{{define "main"}}
+<div class="container ps-2 ms-6 pe-0">
+    <div class="row ps-0 pe-0">
+        <div id="postsList" class="col-lg-9 pt-4 ps-0">
+            {{range .Posts}}
+                <div class="card mb-3 border-0 pb-3">
+                    <div class="card-header d-flex bg-transparent border-0 ps-0 pb-0 justify-content-between">
+                        <div class="left-section d-flex align-items-center">
+                            <a class="post-title fw-bolder fs-5 text-decoration-none me-2" href="/post/{{.Id}}">
+                                {{.Title}}</a>
+                        </div>
+                        <div class="right-section d-flex flex-nowrap align-items-center">
+                            <span class="username me-3">{{.Author}}</span>
+                            <i class="giveLike reaction fa-regular fa-thumbs-up fa-xl me-1" data-id="{{.Id}}" data-selected="{{.UserLiked}}"></i>
+                            <span class="like-count me-3">{{.Likes}}</span>
+                            <i class="giveDislike reaction fa-regular fa-thumbs-up fa-flip-vertical fa-xl me-1" data-id="{{.Id}}" data-selected="{{.UserDisliked}}"></i>
+                            <span class="dislike-count me-3">{{.Dislikes}}</span>
+                            <i class="fa-regular fa-comment fa-xl me-1"></i>
+                            <span class="comment-count">{{.CommentsQty}}</span>
+                        </div>
+                    </div>
+                    <a class="card-body text-decoration-none ps-0 pt-1" href="/post/{{.Id}}">
+                        <p class="post-text mb-0">
+                            {{.Text}}
+                        </p>
+                    </a>
+                </div>
+            {{end}}
+        </div>
+        <div class="col-lg-3 ps-0 pe-0">
+            <div id="categoryWrapper" class="sticky-top d-flex flex-column">
+                <h5 class="mb-auto pb-0 pe-2 text-end">{{.User.Username}}</h5>
+                <hr class="mt-0 me-2" style="border-top: 2px solid rgb(25, 25, 25); opacity: 1;">
+                <div id="profileLinks" class="profileLinks">
+                    <a id="myPostsBtn" class="nav-link text-start" href="/profile/{{.User.Username}}">My posts</a>
+                    <a id="myLikedPostsBtn" class="nav-link mt-2 text-start" href="/profile/{{.User.Username}}/liked">Posts I've liked</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}

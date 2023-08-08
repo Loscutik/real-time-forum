@@ -1,0 +1,85 @@
+{{define "title"}}{{.Post.Title}}{{end}}
+{{define "main"}}
+<div class="container mb-5">
+    <div class="card mb-3 border-0 pb-3">
+        <div class="card-header d-flex bg-transparent border-0 ps-0 pb-0 justify-content-between">
+            <div class="left-section d-flex align-items-center">
+                <span class="post-title fw-bolder fs-5 text-decoration-none me-2">
+                    {{.Post.Title}}</span>
+            </div>
+            <div class="right-section d-flex flex-nowrap align-items-center">
+                <span class="username me-3">{{.Post.Author}}</span>
+                <i class="giveLike reaction fa-regular fa-thumbs-up fa-xl me-1" data-id="{{.Post.Id}}" data-selected="{{.Post.UserLiked}}"></i>
+                <span class="like-count me-3">{{.Post.Likes}}</span>
+                <i class="giveDislike reaction fa-regular fa-thumbs-up fa-flip-vertical fa-xl me-1" data-id="{{.Post.Id}}" data-selected="{{.Post.UserDisliked}}"></i>
+                <span class="dislike-count me-3">{{.Post.Dislikes}}</span>
+                <i class="fa-regular fa-comment fa-xl me-1"></i>
+                <span class="comment-count">{{.Post.CommentsQty}}</span>
+            </div>
+        </div>
+        <!-- Categories -->
+        <div class="col-lg-3 ps-0 pe-0">
+            <div id="categoryWrapper" class="sticky-top">
+                <div id="categories" class="d-flex flex-wrap align-items-start">
+                    {{range .Categories}}
+                        <a href="/?category={{.Id}}" class="categoryBubble">{{.Category}}</a>
+                    {{end}}
+                </div>
+            </div>
+        </div>
+        <!-- Text -->
+        <div class="card-body text-decoration-none ps-0 pt-1">
+            <p class="post-text mb-0">
+                {{.Post.Text}}
+            </p>
+        </div>
+        {{if eq .User.Id .Post.UserId}}
+        <div class="mt-3">
+            <form id="modifyPostForm" method="post" action="/post/delete">
+                <input type="submit" id="deletePostBtn" class="btn btn-primary" data-id="{{.Post.Id}}" value="Delete"/>
+            </form>
+        </div>
+        {{end}}
+    </div>
+    <!-- Comments -->
+    {{if eq .Authenticated true}}
+    <form id="createCommentForm" method="post">
+        <div class="form-floating mb-3">
+            <textarea id="newCommentText" class="form-control" placeholder=" "></textarea>
+            <label id="newCommentTextLabel" class="text-secondary" for="newCommentTextLabel">Add new comment...</label>
+        </div>
+        <div id="commentFormButtons" class="form-group text-center mb-4 d-none">
+            <input type="button" id="cancelCreateComment" class="btn btn-secondary" value="Cancel"/>
+            <input type="submit" id="submitCreateCommentForm" class="btn btn-primary" value="Create Comment"/>
+        </div>
+        <input id="newCommentPostId" value="{{.Post.Id}}" hidden/>
+    </form>
+    {{end}}
+    {{range .Comments}}
+        <div class="comment-box card mb-3 p-3 pt-1 border-0">
+            <div class="card-header d-flex bg-transparent border-0 ps-0 pb-1 pe-0 justify-content-between">
+                <div class="left-section d-flex align-items-center">
+                    <span class="fw-semibold fs-7">{{.Author}}:</span>
+                </div>
+                
+
+                <div class="right-section d-flex flex-nowrap align-items-center">
+                    <i class="giveLike reaction fa-regular fa-thumbs-up fa-xl me-1" data-id="{{.Id}}" data-selected="{{.UserLiked}}" data-comment="true"></i>
+                    <span class="like-count me-3">{{.Likes}}</span>
+                    <i class="giveDislike reaction fa-regular fa-thumbs-up fa-flip-vertical fa-xl me-1" data-id="{{.Id}}" data-selected="{{.UserDisliked}}" data-comment="true"></i>
+                    <span class="dislike-count">{{.Dislikes}}</span>
+                </div>
+            </div>
+            <p class="mb-0">{{.Text}}</p>
+            
+            {{if eq $.User.Id .UserId}}
+            <div class="mt-3">
+                <form id="modifyPostForm" method="post"  action="/comment/delete">
+                        <input type="submit" id="deletePostBtn" class="btn btn-primary" data-id="{{.Id}}" value="Delete"/>
+                </form>
+            </div>
+            {{end}}
+        </div>
+    {{end}}
+</div>
+{{end}}

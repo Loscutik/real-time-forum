@@ -1,0 +1,101 @@
+package route
+
+import (
+	"net/http"
+
+	"forum/application"
+	"forum/controllers"
+	"forum/logger"
+	"forum/route/middleware/acl"
+	"forum/route/middleware/log"
+	"forum/route/middleware/method"
+)
+
+type Mux struct {
+	Mux        *http.ServeMux
+	Middleware []func(http.Handler) http.Handler
+	Pattern    string
+}
+
+func (m *Mux) Then(handler http.Handler) {
+	if handler == nil {
+		logger.Error("HTTP: nil handler")
+		return
+	}
+	result := handler
+	//we atually want it reverse, so exec goes form left to right
+	/*
+		//old
+		for _, f := range m.Middleware {
+			result = f(result)
+
+		}
+	*/
+	for idx := range m.Middleware {
+		result = m.Middleware[len(m.Middleware)-idx-1](result)
+	}
+	m.Mux.Handle(m.Pattern, result)
+}
+
+func (m *Mux) ThenFunc(fn http.HandlerFunc) {
+	if fn == nil {
+		m.Then(nil)
+		return
+	}
+	m.Then(fn)
+}
+
+func (m *Mux) Handle(pattern string, middleware ...func(http.Handler) http.Handler) *Mux {
+	return &Mux{Mux: m.Mux, Pattern: pattern, Middleware: middleware}
+}
+
+func Load(app *application.Application) http.Handler {
+	return middleware(app, routes(app))
+}
+
+func routes(app *application.Application) *http.ServeMux {
+	var (
+		GET  = method.Method(app, "GET")  // Only allow GET requests
+		POST = method.Method(app, "POST") // Only allow POST requests
+	)
+
+	r := Mux{Mux: http.NewServeMux()}
+
+	r.Handle("/", GET).ThenFunc(controllers.Index(app))
+	r.Handle("/post/", GET).ThenFunc(controllers.PostGET(app))
+	r.Handle("/post/create", POST).ThenFunc(controllers.CreatePostPOST(app)) // no alc, contoller handles it coz need unifed way to report errors (session expired)
+	//r.Handle("/post/delete", POST).ThenFunc(controllers.DeletePost(app))
+
+	r.Handle("/comment/create", POST).ThenFunc(controllers.CreateCommentPOST(app)) // no alc, contoller handles it coz need unifed way to report errors (session expired)
+	r.Handle("/comment/delete", POST, acl.DisallowAnon(app)).ThenFunc(controllers.DeleteComment(app))
+
+	r.Handle("/login", POST).ThenFunc(controllers.LoginPOST(app)) // no alc, contoller handles it coz need unifed way to report errors (session expired)
+	r.Handle("/logout", GET, acl.DisallowAnon(app)).ThenFunc(controllers.Logout(app))
+	// r.Handle("/register", POST, acl.DisallowAuth(app)).ThenFunc(controllers.RegisterPOST(app))
+
+	// r.Handle("/profile/", GET, acl.DisallowAnon(app)).ThenFunc(controllers.ProfileGET(app))
+
+	//r.Handle("/reactions", POST).ThenFunc(controllers.ReactionsPOST(app)) // no alc, contoller handles it coz need unifed way to report errors (session expired)
+
+	// GitHub
+	// r.Handle("/login/github").ThenFunc(controllers.OAuthGitHub(app))
+	// r.Handle("/login/github/callback").ThenFunc(controllers.OAuthGitHubCallback(app))
+
+	// // Google
+	// r.Handle("/login/google").ThenFunc(controllers.OAuthGoogle(app))
+	// r.Handle("/login/google/callback").ThenFunc(controllers.OAuthGoogleCallback(app))
+
+	staticDirectory := http.Dir("static")
+	staticServer := http.FileServer(staticDirectory)
+	r.Handle("/static/").Then(http.StripPrefix("/static/", staticServer))
+
+	return r.Mux
+}
+
+// this will applay middleware to all controllers
+func middleware(app *application.Application, h http.Handler) http.Handler {
+	// Print info about the request
+	h = log.Log(h)
+	h = acl.AddUser(app)(h)
+	return h
+}

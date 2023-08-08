@@ -1,0 +1,46 @@
+{{define "login"}}
+<div class="modal" id="loginModal" tabindex="-1">
+	<div class="modal-dialog">
+	  <div class="modal-content">
+		<div class="modal-header border-0 pb-0">
+		  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+		</div>
+		<div class="modal-body border-0 pt-1">
+			<!-- FOR AUTHENTICATION TASK -->
+			<!-- <p class="mt-0 mb-2 text-center">Log in with:</p>
+			<div class="d-flex justify-content-center">
+				<a href="login/github">
+					<img src="../static/images/githubLogo.svg" alt="Github"  class="icon-img me-3">
+				</a>
+				<a href="login/google">
+					<img src="../static/images/googleLogo.svg" alt="Google" class="icon-img">
+				</a>
+			</div>
+			<div class="row mt-3 align-items-center">
+				<div class="col text-right">
+					<hr>
+				</div>
+				<div class="col-auto text-secondary">OR</div>
+				<div class="col text-left">
+					<hr>
+				</div>
+			</div> -->
+			<p id="loginMsgField" class="mt-2 mb-2 text-center text-danger" hidden>Error</p>
+			<form id="loginForm" method="post">
+				<div class="form-group mb-2 mx-4">
+					<label for="username fs-4">Username</label>
+					<input type="text" id="loginUsername" class="form-control"/>
+				</div>
+				<div class="form-group mx-4">
+					<label for="password fs-4">Password</label>
+					<input type="password" id="loginPassword" class="form-control"/>
+				</div>
+				<div class="form-group text-center mt-3 mb-2">
+					<input type="submit" id="submitLoginForm" class="btn btn-primary" value="Log in"/>
+				</div>
+			</form>
+		</div>
+	  </div>
+	</div>
+</div>
+{{end}}
