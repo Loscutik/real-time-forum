@@ -40,7 +40,6 @@ func Index(app *application.Application) http.HandlerFunc {
 				userID = user.ID
 			}
 		}
-
 		// get all categories that have posts
 		allCategories, err := app.ForumData.GetCategories()
 		if err != nil {
@@ -49,7 +48,7 @@ func Index(app *application.Application) http.HandlerFunc {
 		}
 		app.View.Vars["AllCategories"] = allCategories
 		app.View.Vars["CurrentCategory"] = "All"
-
+		
 		// get category filters
 		uQ := r.URL.Query()
 		var categoryID []int
@@ -74,7 +73,7 @@ func Index(app *application.Application) http.HandlerFunc {
 			LikedByUserID:    0,
 			DisLikedByUserID: 0,
 		}
-
+		
 		// get author's filters
 		if user != nil {
 			if uQ.Get(AUTHOR) != "" {
@@ -86,14 +85,14 @@ func Index(app *application.Application) http.HandlerFunc {
 			if uQ.Get(DISLIKEBY) != "" {
 				filter.DisLikedByUserID = userID
 			}
-
+			
 		}
-
+		
 		if posts, err = app.ForumData.GetPosts(filter, userID); err != nil {
 			errors.ServerError(app, w, r, "getting data from DB failed", err)
 			return
 		}
-
+		
 		// shorten the longer posts so only preview would be seen on main page
 		for _, post := range posts {
 			if len(post.Message.Content) < 450 {
@@ -106,7 +105,7 @@ func Index(app *application.Application) http.HandlerFunc {
 				}
 			}
 		}
-
+		
 		// set the data to the view
 		app.View.Vars["Posts"] = posts
 

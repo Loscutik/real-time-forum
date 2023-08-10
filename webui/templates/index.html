@@ -1,3 +1,4 @@
+{{template "base" .}}
 {{define "title"}}FORUM{{end}}
 {{define "main"}}
 
@@ -9,8 +10,8 @@
             {{range .Posts}}
             {{$UserLiked:=false}}
             {{$UserDisliked:=false}}
-            {{if eq .UserReaction 0}} {{$UserLiked:=true}} {{end}}
-            {{if eq .UserReaction 1}} {{$UserDisliked:=true}} {{end}}
+            {{if eq .Message.UserReaction 0}} {{$UserLiked:=true}} {{end}}
+            {{if eq .Message.UserReaction 1}} {{$UserDisliked:=true}} {{end}}
 
             <div class="card mb-3 border-0 pb-3">
                 <div class="card-header d-flex bg-transparent border-0 ps-0 pb-0 justify-content-between">
@@ -19,7 +20,7 @@
                             {{.Theme}}</a>
                     </div>
                     <div class="right-section d-flex flex-nowrap align-items-center">
-                        <span class="username me-3">{{.Message.Author}}</span>
+                        <span class="username me-3">{{.Message.Author.Name}}</span>
                         <i class="giveLike reaction fa-regular fa-thumbs-up fa-xl me-1" data-id="{{.ID}}"
                             data-selected="{{$UserLiked}}"></i>
                         <span class="like-count me-3">{{index .Message.Likes 0}}</span>
@@ -32,7 +33,7 @@
                 </div>
                 <a class="card-body text-decoration-none ps-0 pt-1" href="/post/{{.ID}}">
                     <p class="post-text mb-0">
-                        {{.Content}}
+                        {{.Message.Content}}
                     </p>
                 </a>
             </div>
