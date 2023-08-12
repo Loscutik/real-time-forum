@@ -4,19 +4,23 @@ import (
 	"fmt"
 	"log"
 
+	"forum/controllers/chat"
 	"forum/logger"
 	"forum/model"
 	"forum/model/sqlpkg"
 	"forum/view"
 
+	"github.com/gorilla/websocket"
 	"golang.org/x/crypto/bcrypt"
 )
 
 type Application struct {
 	ErrLog    *log.Logger
 	InfoLog   *log.Logger
-	ForumData *sqlpkg.ForumModel
 	View      *view.View
+	Chats     map[string]*chat.Hub
+	ForumData *sqlpkg.ForumModel
+	Upgrader  websocket.Upgrader
 }
 
 func New() (*Application, error) {
@@ -27,6 +31,11 @@ func New() (*Application, error) {
 	application.View, err = view.New("index.html")
 	if err != nil {
 		return &application, err
+	}
+
+	application.Upgrader = websocket.Upgrader{
+		ReadBufferSize:  1024,
+		WriteBufferSize: 1024,
 	}
 
 	return &application, nil

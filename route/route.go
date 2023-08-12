@@ -64,10 +64,14 @@ func routes(app *application.Application) *http.ServeMux {
 	r.Handle("/", GET).ThenFunc(controllers.Index(app))
 	r.Handle("/post/", GET).ThenFunc(controllers.PostGET(app))
 	r.Handle("/post/create", POST).ThenFunc(controllers.CreatePostPOST(app)) // no alc, contoller handles it coz need unifed way to report errors (session expired)
-	//r.Handle("/post/delete", POST).ThenFunc(controllers.DeletePost(app))
+	// r.Handle("/post/delete", POST).ThenFunc(controllers.DeletePost(app))
 
 	r.Handle("/comment/create", POST).ThenFunc(controllers.CreateCommentPOST(app)) // no alc, contoller handles it coz need unifed way to report errors (session expired)
 	r.Handle("/comment/delete", POST, acl.DisallowAnon(app)).ThenFunc(controllers.DeleteComment(app))
+
+	r.Handle("/chat/", GET, acl.DisallowAnon(app)).ThenFunc(controllers.OpenChat(app))
+
+	r.Handle("/chatws/", acl.DisallowAnon(app)).ThenFunc(controllers.HandleChatWs(app))
 
 	r.Handle("/login", POST).ThenFunc(controllers.LoginPOST(app)) // no alc, contoller handles it coz need unifed way to report errors (session expired)
 	r.Handle("/logout", GET, acl.DisallowAnon(app)).ThenFunc(controllers.Logout(app))
@@ -75,7 +79,7 @@ func routes(app *application.Application) *http.ServeMux {
 
 	// r.Handle("/profile/", GET, acl.DisallowAnon(app)).ThenFunc(controllers.ProfileGET(app))
 
-	//r.Handle("/reactions", POST).ThenFunc(controllers.ReactionsPOST(app)) // no alc, contoller handles it coz need unifed way to report errors (session expired)
+	// r.Handle("/reactions", POST).ThenFunc(controllers.ReactionsPOST(app)) // no alc, contoller handles it coz need unifed way to report errors (session expired)
 
 	// GitHub
 	// r.Handle("/login/github").ThenFunc(controllers.OAuthGitHub(app))
