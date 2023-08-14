@@ -75,7 +75,7 @@ func routes(app *application.Application) *http.ServeMux {
 
 	r.Handle("/login", POST).ThenFunc(controllers.LoginPOST(app)) // no alc, contoller handles it coz need unifed way to report errors (session expired)
 	r.Handle("/logout", GET, acl.DisallowAnon(app)).ThenFunc(controllers.Logout(app))
-	// r.Handle("/register", POST, acl.DisallowAuth(app)).ThenFunc(controllers.RegisterPOST(app))
+	r.Handle("/register", POST, acl.DisallowAuth(app)).ThenFunc(controllers.RegisterPOST(app))
 
 	// r.Handle("/profile/", GET, acl.DisallowAnon(app)).ThenFunc(controllers.ProfileGET(app))
 
@@ -89,7 +89,7 @@ func routes(app *application.Application) *http.ServeMux {
 	// r.Handle("/login/google").ThenFunc(controllers.OAuthGoogle(app))
 	// r.Handle("/login/google/callback").ThenFunc(controllers.OAuthGoogleCallback(app))
 
-	staticDirectory := http.Dir("static")
+	staticDirectory := http.Dir("webui/static")
 	staticServer := http.FileServer(staticDirectory)
 	r.Handle("/static/").Then(http.StripPrefix("/static/", staticServer))
 

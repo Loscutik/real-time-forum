@@ -187,7 +187,7 @@ func (f *ForumModel) CheckUserByEmail(email string) error {
 }
 
 /*
-adds a session uuid to the user with the given ID
+adds the user to DB
 */
 func (f *ForumModel) AddUser(name, email string, password []byte, dateCreate time.Time) (int, error) {
 	id, err := f.InsertUser(name, email, password, dateCreate)

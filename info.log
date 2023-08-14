@@ -14,3 +14,21 @@ INFO - App:  2023/08/10 13:53:01 Starting server at port 8080
 INFO - App:  2023/08/10 13:55:04 Starting server at port 8080
 INFO - App:  2023/08/10 13:55:53 Starting server at port 8080
 INFO - App:  2023/08/10 13:57:16 Starting server at port 8080
+INFO - App:  2023/08/14 22:01:37 Starting server at port 8080
+INFO - App:  2023/08/14 22:02:30 Request denied for method: 'POST'
+INFO - App:  2023/08/14 22:04:54 Request denied for method: 'POST'
+INFO - App:  2023/08/14 22:36:25 Request denied for method: 'POST'
+INFO - App:  2023/08/14 22:39:12 Request denied for method: 'POST'
+INFO - App:  2023/08/14 22:39:18 Request denied for method: 'POST'
+INFO - App:  2023/08/14 22:39:49 Request denied for method: 'POST'
+INFO - App:  2023/08/14 22:42:00 Starting server at port 8080
+INFO - App:  2023/08/14 22:45:03 Starting server at port 8080
+INFO - App:  2023/08/14 22:45:37 Request denied for method: 'POST'
+INFO - App:  2023/08/14 22:45:40 Request denied for method: 'POST'
+INFO - App:  2023/08/14 22:45:46 Request denied for method: 'POST'
+INFO - App:  2023/08/14 22:47:13 Starting server at port 8080
+INFO - App:  2023/08/14 22:47:19 Registered new user: test3
+INFO - App:  2023/08/14 22:49:37 Starting server at port 8080
+INFO - App:  2023/08/14 22:50:12 Unauthorized access for anonymous user
+INFO - App:  2023/08/14 22:51:42 Failed register attempt: Username "test1" is already taken
+INFO - App:  2023/08/14 22:52:14 Failed register attempt: Username "test3" is already taken
