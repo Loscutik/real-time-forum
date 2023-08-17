@@ -21,7 +21,7 @@ func DisallowAuth(app *application.Application) func(h http.Handler) http.Handle
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if user := r.Context().Value(UserKey); user != nil {
 				app.InfoLog.Printf("Unauthorized access for authenticated user")
-				errors.NotFound(app, w, r)
+				errors.Forbidden(app, w, r)
 				return
 			}
 			h.ServeHTTP(w, r)
@@ -35,7 +35,7 @@ func DisallowAnon(app *application.Application) func(h http.Handler) http.Handle
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if user := r.Context().Value(UserKey); user == nil {
 				app.InfoLog.Printf("Unauthorized access for anonymous user")
-				errors.NotFound(app, w, r)
+				errors.Forbidden(app, w, r)
 				return
 			}
 			h.ServeHTTP(w, r)
@@ -54,10 +54,17 @@ func AddUser(app *application.Application) func(h http.Handler) http.Handler {
 			}
 
 			if !sess.IsLoggedin() {
+				app.InfoLog.Printf("no logged user is on %s ",r.Host)
 				h.ServeHTTP(w, r)
 				return
 			}
 
+	// 		// Set authenticated for the template
+	// if v.Authenticated { //TODO change this behavior
+	// 	v.Vars["Authenticated"] = true
+	// }
+
+			app.InfoLog.Printf("user %s is added to the context", sess.User.Name)
 			ctx := context.WithValue(r.Context(), UserKey, sess.User)
 			h.ServeHTTP(w, r.WithContext(ctx))
 		})

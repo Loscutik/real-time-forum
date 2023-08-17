@@ -24,6 +24,7 @@ func Index(app *application.Application) http.HandlerFunc {
 		var err error
 		var posts []*model.Post
 		var categories []*model.Category
+		viewVars:= make( map[string]any,5)
 
 		if r.URL.Path != "/" {
 			errors.NotFound(app, w, r)
@@ -33,10 +34,11 @@ func Index(app *application.Application) http.HandlerFunc {
 		// Start checking for session and get the user
 		var user *model.User
 		var userID int
+		viewVars["Authenticated"] = false 
 		if r.Context().Value(acl.UserKey) != nil {
 			if user = r.Context().Value(acl.UserKey).(*model.User); user != nil {
-				app.View.Authenticated = true
-				app.View.Vars["User"] = user
+				viewVars["Authenticated"] = true 
+				viewVars["User"] = user
 				userID = user.ID
 			}
 		}
@@ -46,8 +48,8 @@ func Index(app *application.Application) http.HandlerFunc {
 			errors.ServerError(app, w, r, "getting data (set of categories) from DB failed", err)
 			return
 		}
-		app.View.Vars["AllCategories"] = allCategories
-		app.View.Vars["CurrentCategory"] = "All"
+		viewVars["AllCategories"] = allCategories
+		viewVars["CurrentCategory"] = "All"
 		
 		// get category filters
 		uQ := r.URL.Query()
@@ -64,7 +66,7 @@ func Index(app *application.Application) http.HandlerFunc {
 				categoryID = append(categoryID, id)
 				currentCategory = append(currentCategory, pickCategory(allCategories, id).Name)
 			}
-			app.View.Vars["CurrentCategory"] = currentCategory
+			viewVars["CurrentCategory"] = currentCategory
 		}
 
 		filter := &model.Filter{
@@ -107,10 +109,10 @@ func Index(app *application.Application) http.HandlerFunc {
 		}
 		
 		// set the data to the view
-		app.View.Vars["Posts"] = posts
+		viewVars["Posts"] = posts
 
 		// render the view
-		if err = app.View.Execute(w); err != nil {
+		if err = app.View.Execute(w,viewVars); err != nil {
 			errors.ServerError(app, w, r, "tamplate executing faild", err)
 			return
 		}

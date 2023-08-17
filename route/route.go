@@ -74,7 +74,7 @@ func routes(app *application.Application) *http.ServeMux {
 	r.Handle("/chatws/", acl.DisallowAnon(app)).ThenFunc(controllers.HandleChatWs(app))
 
 	r.Handle("/login", POST).ThenFunc(controllers.LoginPOST(app)) // no alc, contoller handles it coz need unifed way to report errors (session expired)
-	r.Handle("/logout", GET, acl.DisallowAnon(app)).ThenFunc(controllers.Logout(app))
+	r.Handle("/logout", POST, acl.DisallowAnon(app)).ThenFunc(controllers.Logout(app))
 	r.Handle("/register", POST, acl.DisallowAuth(app)).ThenFunc(controllers.RegisterPOST(app))
 
 	// r.Handle("/profile/", GET, acl.DisallowAnon(app)).ThenFunc(controllers.ProfileGET(app))

@@ -9,59 +9,61 @@ import (
 	"forum/application"
 	"forum/errors"
 	"forum/logger"
+	"forum/model"
 	"forum/session"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
+func HandleLoginError(app *application.Application, w http.ResponseWriter, errMsg string) {
+	app.InfoLog.Printf("Failed login attempt: %s", errMsg)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
+}
+
 // Process the login form
 func LoginPOST(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var err error
+		var user *model.User
 		username := r.FormValue("username")
 		password := r.FormValue("password")
 
 		// if the form values are empty, send them back to login page (needs rework for better validation)
 		if r.FormValue("username") == "" || r.FormValue("username") == "undefined" {
-			errStr := "Failed login attempt: No username received"
-			errMsg := "Username missing"
-			logger.Error(errStr)
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
+			HandleLoginError(app, w, "Username missing")
 			return
 		}
 		if r.FormValue("password") == "" || r.FormValue("password") == "undefined" {
-			errStr := "Failed login attempt: No password received"
-			errMsg := "No password entered"
-			logger.Error(errStr)
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
+			HandleLoginError(app, w, "No password entered")
 			return
 		}
 
 		// Does the given username exist in database?
-		if user, err := app.ForumData.GetUserByName(username); err != nil {
-			// TODO: maybe it was a internal error?
-			fmt.Printf("Failed login attempt: No such user %s\n", username)
-			errMsg := fmt.Sprintf("User \"%s\" doesn't exist", username)
-			logger.Error(err)
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
+		if user, err = app.ForumData.GetUserByName(username); err != nil {
+
+			if err == model.ErrNoRecord {
+				HandleLoginError(app, w, fmt.Sprintf("User \"%s\" doesn't exist", username))
+				return
+			}
+
+			errors.ServerError(app, w, r, "Login attempt failed", err)
 			return
 			// Does the password match?
-		} else if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err == nil {
-			logger.Info("User %v signed in", username)
-
-			// make the session for this user
-			session.New(app, w, user.ID)
-
-			// Login was successful, send successful JSON response
-			json.NewEncoder(w).Encode(map[string]string{"status": "success"})
-			return
 		}
 
-		// Login failed, send unsuccessful JSON response
-		// TODO: err value in logger.Error(err) is nil?
-		errMsg := "Wrong password"
-		logger.Error(err)
-		json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
+		if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
+			HandleLoginError(app, w, "Wrong password")
+			return
+		}
+		
+		app.InfoLog.Printf("User %v signed in", username)
+		
+		// make the session for this user
+		session.New(app, w, user.ID)
+		
+		// Login was successful, send successful JSON response
+		json.NewEncoder(w).Encode(map[string]string{"status": "success"})
 	}
 }
 
@@ -82,13 +84,17 @@ func Logout(app *application.Application) http.HandlerFunc {
 			}
 
 			http.SetCookie(w, &http.Cookie{
-				Name:    "SID",
+				Name:    "session_token",
 				Value:   "",
 				Expires: time.Now(),
 			})
 		}
+		//w.WriteHeader(200)
+		fmt.Fprint(w, `{"status": "success"}`)
+
+		// json.NewEncoder(w).Encode(map[string]string{"status": "success"})
 
 		// Logout was successful and send them back to home page
-		http.Redirect(w, r, "/", http.StatusFound)
+		//http.Redirect(w, r, "/", http.StatusFound)
 	}
 }

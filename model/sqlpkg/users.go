@@ -66,15 +66,16 @@ func (f *ForumModel) GetUserByName(name string) (*model.User, error) {
 	user := &model.User{}
 	var uuidInDB sql.NullString
 	row := f.DB.QueryRow(q, name)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB.String, &user.ExpirySession)
-	user.Uuid = uuidInDB.String
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &user.ExpirySession)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, model.ErrNoRecord
 		}
+
 		return nil, err
 	}
-
+	
+	user.Uuid = uuidInDB.String
 	return user, nil
 }
 

@@ -136,6 +136,8 @@ func New(app *application.Application, w http.ResponseWriter, id int) (uuid.UUID
 		return newSessionToken, expiresAt, fmt.Errorf("adding session failed: %w", err)
 	}
 
+	app.InfoLog.Printf("session tocken %s is added for the user ID %d", newSessionToken.String(), id)
+
 	http.SetCookie(w, &http.Cookie{
 		Name:    SESSION_TOKEN,
 		Value:   newSessionToken.String(),

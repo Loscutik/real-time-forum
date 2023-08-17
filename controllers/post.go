@@ -22,12 +22,12 @@ func PostGET(app *application.Application) http.HandlerFunc {
 		var err error
 		var user *model.User
 		var userID int
+		viewVars := make(map[string]any)
 
 		// add user to view vars if logged in
 		if val := r.Context().Value(acl.UserKey); val != nil { // we might want to store user id instead
 			if user = val.(*model.User); user != nil { // we can skip this?
-				app.View.Authenticated = true
-				app.View.Vars["User"] = user
+				viewVars["User"] = user
 				userID = user.ID
 			}
 		}
@@ -52,15 +52,15 @@ func PostGET(app *application.Application) http.HandlerFunc {
 			logger.Error(err)
 		}
 
-		app.View.Vars["AllCategories"] = allCategories
+		viewVars["AllCategories"] = allCategories
 
-		app.View.Vars["Categories"] = post.Categories
+		viewVars["Categories"] = post.Categories
 
-		app.View.Vars["Comments"] = post.Comments
+		viewVars["Comments"] = post.Comments
 
-		app.View.Vars["Post"] = post
+		viewVars["Post"] = post
 
-		if err := app.View.Execute(w); err != nil {
+		if err := app.View.Execute(w, viewVars); err != nil {
 			errors.ServerError(app, w, r, "tamplate executing faild", err)
 			return
 		}
@@ -149,6 +149,7 @@ func CreatePostPOST(app *application.Application) http.HandlerFunc {
 		json.NewEncoder(w).Encode(map[string]string{"status": "success", "redirect": fmt.Sprintf("/post/%v", id)})
 	}
 }
+
 /*
 // Delete the post
 func DeletePost(app *application.Application) http.HandlerFunc {

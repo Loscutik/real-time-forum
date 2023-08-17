@@ -28,40 +28,31 @@ var (
 
 type View struct {
 	Template         *template.Template
-	Vars          map[string]interface{}
-	Authenticated bool
 }
 
 // Creates a new template view
 func New(path string) (*View, error) {
-	view := &View{
-		Vars:          make(map[string]interface{}),
-		Authenticated: false,
-	}
+	var view View
+	var err error
+
 	files := append(make([]string, 0), TEMPLATES_PATH+path)
 	files =   append(files, Files...)
-	view.Vars["Authenticated"] = false
+
 	// Load the templates
-	var err error
 	view.Template, err = template.ParseFiles(files...)
 	if err != nil {
 		return nil , errors.New(logger.GetCurrentFuncName() + ": " + err.Error())
 	}
 
-	return view, nil
+	return &view, nil
 }
 
 // Executes the template and sends it to the client
-func (v *View) Execute(w http.ResponseWriter) error {
+func (v *View) Execute(w http.ResponseWriter, vars map[string]any) error {
 
-	// Set authenticated for the template
-	if v.Authenticated { //TODO change this behavior
-		v.Vars["Authenticated"] = true
-	}
-
-	// Execute the template with our custom data (Vars)
-	// return ts.Execute(w, v.Vars)
-	return v.Template.Execute(w, v.Vars)
+	
+	// Execute the template with our custom data (vars)
+	return v.Template.Execute(w, vars)
 }
 
 /*
@@ -84,7 +75,7 @@ func ExecuteError(w http.ResponseWriter, r *http.Request, statusCode int) error 
 		return fmt.Errorf("can't parse %s template: %v", pageName, err)
 	}
 
-	if err= view.Execute(w); err!=nil {
+	if err= view.Execute(w,nil); err!=nil {
 		http.NotFound(w,r)
 		return fmt.Errorf("can't execute  %s template: %v", pageName, err)
 	}

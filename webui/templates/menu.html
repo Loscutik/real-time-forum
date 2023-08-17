@@ -11,7 +11,7 @@
                         <span class="navbar-text me-3 text-body">Welcome, {{.User.Name}}!</span>
                         <a class="nav-link me-2" href="/profile/{{.User.Name}}">My account</a>
                         <button class="nav-link me-2 bg-transparent border-0" data-bs-toggle="modal" data-bs-target="#createPostModal">Create post</button>
-                        <a class="nav-link me-2" href="/logout">Log out</a>
+                        <button id="logout" class="nav-link me-2 bg-transparent border-0" href="/logout">Log out</button>
                     {{end}}
                 </div>
             </div>

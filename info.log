@@ -32,3 +32,406 @@ INFO - App:  2023/08/14 22:49:37 Starting server at port 8080
 INFO - App:  2023/08/14 22:50:12 Unauthorized access for anonymous user
 INFO - App:  2023/08/14 22:51:42 Failed register attempt: Username "test1" is already taken
 INFO - App:  2023/08/14 22:52:14 Failed register attempt: Username "test3" is already taken
+INFO - App:  2023/08/15 21:50:30 Starting server at port 8080
+INFO - App:  2023/08/15 21:51:22 Request denied for method: 'POST'
+INFO - App:  2023/08/15 21:51:37 Request denied for method: 'POST'
+INFO - App:  2023/08/15 21:52:07 Request denied for method: 'POST'
+INFO - App:  2023/08/15 21:54:51 Starting server at port 8080
+INFO - App:  2023/08/15 21:56:37 Starting server at port 8080
+INFO - App:  2023/08/15 21:59:08 Failed register attempt: Username "test1" is already taken
+INFO - App:  2023/08/16 12:29:21 Starting server at port 8080
+INFO - App:  2023/08/16 12:32:15 Starting server at port 8080
+INFO - App:  2023/08/16 12:32:18 User test1 signed in
+INFO - App:  2023/08/16 12:38:38 Unauthorized access for anonymous user
+INFO - App:  2023/08/16 12:49:19 Unauthorized access for anonymous user
+INFO - App:  2023/08/16 12:57:33 Starting server at port 8080
+INFO - App:  2023/08/16 12:57:48 User test1 signed in
+INFO - App:  2023/08/16 12:57:48 session tocken 1e2cc611-1c02-42da-931b-a9bd8aa86ff9 is added for the user ID 2
+INFO - App:  2023/08/16 13:00:40 Unauthorized access for anonymous user
+INFO - App:  2023/08/16 13:00:54 Unauthorized access for anonymous user
+INFO - App:  2023/08/16 13:03:26 Starting server at port 8080
+INFO - App:  2023/08/16 13:04:02 User test1 signed in
+INFO - App:  2023/08/16 13:04:02 session tocken 6936e015-6a80-4a7b-9b0a-7bff67c6db46 is added for the user ID 2
+INFO - App:  2023/08/16 13:04:02 user test1 is added to the context
+INFO - App:  2023/08/16 13:04:03 user test1 is added to the context
+INFO - App:  2023/08/16 13:04:03 user test1 is added to the context
+INFO - App:  2023/08/16 13:07:23 user test1 is added to the context
+INFO - App:  2023/08/16 20:32:54 Starting server at port 8080
+INFO - App:  2023/08/16 20:33:43 User test1 signed in
+INFO - App:  2023/08/16 20:33:43 session tocken 768d2c83-e643-46f5-b116-fb09f27dbde8 is added for the user ID 2
+INFO - App:  2023/08/16 20:33:43 user test1 is added to the context
+INFO - App:  2023/08/16 20:33:44 user test1 is added to the context
+INFO - App:  2023/08/16 20:33:44 user test1 is added to the context
+INFO - App:  2023/08/16 20:36:06 user test1 is added to the context
+INFO - App:  2023/08/16 20:36:06 Request denied for method: 'POST'
+INFO - App:  2023/08/16 20:36:18 user test1 is added to the context
+INFO - App:  2023/08/16 20:37:50 user test1 is added to the context
+INFO - App:  2023/08/16 20:38:02 user test1 is added to the context
+INFO - App:  2023/08/16 20:38:11 user test1 is added to the context
+INFO - App:  2023/08/16 20:39:01 user test1 is added to the context
+INFO - App:  2023/08/16 20:39:30 user test1 is added to the context
+INFO - App:  2023/08/16 20:44:45 Starting server at port 8080
+INFO - App:  2023/08/16 20:45:01 User test1 signed in
+INFO - App:  2023/08/16 20:45:01 session tocken bf92b701-6a18-4b2e-bb1b-8df7e73026bb is added for the user ID 2
+INFO - App:  2023/08/16 20:45:01 user test1 is added to the context
+INFO - App:  2023/08/16 20:45:01 user test1 is added to the context
+INFO - App:  2023/08/16 20:45:02 user test1 is added to the context
+INFO - App:  2023/08/16 20:45:08 user test1 is added to the context
+INFO - App:  2023/08/16 20:47:17 Starting server at port 8080
+INFO - App:  2023/08/16 20:47:32 User test1 signed in
+INFO - App:  2023/08/16 20:47:32 session tocken 59f4d22b-24dc-439c-a170-cf59f0933ffc is added for the user ID 2
+INFO - App:  2023/08/16 20:47:33 user test1 is added to the context
+INFO - App:  2023/08/16 20:47:33 user test1 is added to the context
+INFO - App:  2023/08/16 20:47:33 user test1 is added to the context
+INFO - App:  2023/08/16 20:47:58 user test1 is added to the context
+INFO - App:  2023/08/16 20:55:15 Starting server at port 8080
+INFO - App:  2023/08/16 20:55:34 User test1 signed in
+INFO - App:  2023/08/16 20:55:34 session tocken dd90be0f-d13c-45fa-b811-541d0a3c1ef9 is added for the user ID 2
+INFO - App:  2023/08/16 20:55:34 user test1 is added to the context
+INFO - App:  2023/08/16 20:55:34 user test1 is added to the context
+INFO - App:  2023/08/16 20:55:35 user test1 is added to the context
+INFO - App:  2023/08/16 20:56:01 user test1 is added to the context
+INFO - App:  2023/08/16 20:57:07 Unauthorized access for anonymous user
+INFO - App:  2023/08/16 21:47:30 Starting server at port 8080
+INFO - App:  2023/08/16 21:47:57 User test1 signed in
+INFO - App:  2023/08/16 21:47:57 session tocken 4e1c7c52-72ce-4a4d-ba23-7aaf6c4a313c is added for the user ID 2
+INFO - App:  2023/08/16 21:47:57 user test1 is added to the context
+INFO - App:  2023/08/16 21:47:58 user test1 is added to the context
+INFO - App:  2023/08/16 21:47:58 user test1 is added to the context
+INFO - App:  2023/08/16 21:49:59 Starting server at port 8080
+INFO - App:  2023/08/16 21:50:01 user test1 is added to the context
+INFO - App:  2023/08/16 21:50:20 user test1 is added to the context
+INFO - App:  2023/08/16 21:50:20 user test1 is added to the context
+INFO - App:  2023/08/16 21:50:20 user test1 is added to the context
+INFO - App:  2023/08/16 21:50:20 user test1 is added to the context
+INFO - App:  2023/08/16 21:50:20 user test1 is added to the context
+INFO - App:  2023/08/16 21:50:20 user test1 is added to the context
+INFO - App:  2023/08/16 21:50:20 user test1 is added to the context
+INFO - App:  2023/08/16 21:50:20 user test1 is added to the context
+INFO - App:  2023/08/16 21:50:20 user test1 is added to the context
+INFO - App:  2023/08/16 21:50:20 user test1 is added to the context
+INFO - App:  2023/08/16 21:52:46 Starting server at port 8080
+INFO - App:  2023/08/16 21:52:52 user test1 is added to the context
+INFO - App:  2023/08/16 21:52:52 user test1 is added to the context
+INFO - App:  2023/08/16 21:52:52 user test1 is added to the context
+INFO - App:  2023/08/16 21:52:52 user test1 is added to the context
+INFO - App:  2023/08/16 21:52:52 user test1 is added to the context
+INFO - App:  2023/08/16 21:52:52 user test1 is added to the context
+INFO - App:  2023/08/16 21:52:52 user test1 is added to the context
+INFO - App:  2023/08/16 21:52:52 user test1 is added to the context
+INFO - App:  2023/08/16 21:52:52 user test1 is added to the context
+INFO - App:  2023/08/16 21:52:52 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:13 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:18 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:18 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:18 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:29 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:29 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:29 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:30 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:30 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:30 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:30 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:30 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:30 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:30 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:37 Starting server at port 8080
+INFO - App:  2023/08/16 21:54:41 user test1 is added to the context
+INFO - App:  2023/08/16 21:54:41 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:01 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:01 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:02 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:02 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:02 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:02 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:02 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:02 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:02 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:02 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:03 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:03 Request denied for method: 'POST'
+INFO - App:  2023/08/16 21:56:26 user test1 is added to the context
+INFO - App:  2023/08/16 21:56:26 user test1 is added to the context
+INFO - App:  2023/08/16 21:58:05 Starting server at port 8080
+INFO - App:  2023/08/16 21:58:10 user test1 is added to the context
+INFO - App:  2023/08/16 21:58:10 user test1 is added to the context
+INFO - App:  2023/08/16 21:58:11 user test1 is added to the context
+INFO - App:  2023/08/16 21:58:11 user test1 is added to the context
+INFO - App:  2023/08/16 21:58:13 user test1 is added to the context
+INFO - App:  2023/08/16 21:59:30 Starting server at port 8080
+INFO - App:  2023/08/16 21:59:46 User test1 signed in
+INFO - App:  2023/08/16 21:59:46 session tocken a87981b2-5405-46c3-a87d-6919bea30c39 is added for the user ID 2
+INFO - App:  2023/08/16 21:59:46 user test1 is added to the context
+INFO - App:  2023/08/16 21:59:46 user test1 is added to the context
+INFO - App:  2023/08/16 21:59:46 user test1 is added to the context
+INFO - App:  2023/08/16 22:00:01 user test1 is added to the context
+INFO - App:  2023/08/16 22:01:08 Starting server at port 8080
+INFO - App:  2023/08/16 22:01:30 User test1 signed in
+INFO - App:  2023/08/16 22:01:30 session tocken db6f99be-1954-45d6-9504-46f708084209 is added for the user ID 2
+INFO - App:  2023/08/16 22:01:30 user test1 is added to the context
+INFO - App:  2023/08/16 22:01:31 user test1 is added to the context
+INFO - App:  2023/08/16 22:01:31 user test1 is added to the context
+INFO - App:  2023/08/16 22:02:47 user test1 is added to the context
+INFO - App:  2023/08/16 22:02:47 user test1 is added to the context
+INFO - App:  2023/08/16 22:02:47 user test1 is added to the context
+INFO - App:  2023/08/16 22:02:47 user test1 is added to the context
+INFO - App:  2023/08/16 22:03:01 user test1 is added to the context
+INFO - App:  2023/08/16 22:07:58 Starting server at port 8080
+INFO - App:  2023/08/16 22:08:14 User test1 signed in
+INFO - App:  2023/08/16 22:08:14 session tocken 87dcf03f-019a-415f-90ff-cdc043be106d is added for the user ID 2
+INFO - App:  2023/08/16 22:08:14 user test1 is added to the context
+INFO - App:  2023/08/16 22:08:14 user test1 is added to the context
+INFO - App:  2023/08/16 22:08:15 user test1 is added to the context
+INFO - App:  2023/08/16 22:09:15 user test1 is added to the context
+INFO - App:  2023/08/16 22:12:02 Starting server at port 8080
+INFO - App:  2023/08/16 22:12:20 User test1 signed in
+INFO - App:  2023/08/16 22:12:20 session tocken 57291437-cd70-4cd6-bf0b-eb9f0b066a4e is added for the user ID 2
+INFO - App:  2023/08/16 22:12:20 user test1 is added to the context
+INFO - App:  2023/08/16 22:12:21 user test1 is added to the context
+INFO - App:  2023/08/16 22:12:21 user test1 is added to the context
+INFO - App:  2023/08/16 22:12:27 user test1 is added to the context
+INFO - App:  2023/08/16 22:18:33 Starting server at port 8080
+INFO - App:  2023/08/16 22:18:54 User test1 signed in
+INFO - App:  2023/08/16 22:18:54 session tocken 01e3abe8-c14e-44ce-96cf-4e626ee121fb is added for the user ID 2
+INFO - App:  2023/08/16 22:18:54 user test1 is added to the context
+INFO - App:  2023/08/16 22:18:54 user test1 is added to the context
+INFO - App:  2023/08/16 22:18:54 user test1 is added to the context
+INFO - App:  2023/08/16 22:19:08 user test1 is added to the context
+INFO - App:  2023/08/16 22:21:54 Starting server at port 8080
+INFO - App:  2023/08/16 22:22:16 User test1 signed in
+INFO - App:  2023/08/16 22:22:16 session tocken ac4d5d72-76c6-45ae-ac57-4bbad7e85aba is added for the user ID 2
+INFO - App:  2023/08/16 22:22:16 user test1 is added to the context
+INFO - App:  2023/08/16 22:22:16 user test1 is added to the context
+INFO - App:  2023/08/16 22:22:16 user test1 is added to the context
+INFO - App:  2023/08/16 22:22:50 user test1 is added to the context
+INFO - App:  2023/08/16 22:25:07 Starting server at port 8080
+INFO - App:  2023/08/16 22:25:19 User test1 signed in
+INFO - App:  2023/08/16 22:25:19 session tocken e320c098-586b-4dc5-b0e5-2d0b23745c94 is added for the user ID 2
+INFO - App:  2023/08/16 22:25:19 user test1 is added to the context
+INFO - App:  2023/08/16 22:25:20 user test1 is added to the context
+INFO - App:  2023/08/16 22:25:20 user test1 is added to the context
+INFO - App:  2023/08/16 22:25:29 user test1 is added to the context
+INFO - App:  2023/08/16 22:25:48 Unauthorized access for anonymous user
+INFO - App:  2023/08/17 11:52:07 Starting server at port 8080
+INFO - App:  2023/08/17 11:56:32 Starting server at port 8080
+INFO - App:  2023/08/17 11:56:37 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 11:59:55 Starting server at port 8080
+INFO - App:  2023/08/17 11:59:59 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 12:02:56 Starting server at port 8080
+INFO - App:  2023/08/17 12:02:58 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 12:03:26 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 12:03:26 User test1 signed in
+INFO - App:  2023/08/17 12:03:26 session tocken 3ddff928-5fbb-4f45-9419-88e5a6f20852 is added for the user ID 2
+INFO - App:  2023/08/17 12:03:26 user test1 is added to the context
+INFO - App:  2023/08/17 12:03:27 user test1 is added to the context
+INFO - App:  2023/08/17 12:03:27 user test1 is added to the context
+INFO - App:  2023/08/17 12:03:37 user test1 is added to the context
+INFO - App:  2023/08/17 12:03:37 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 12:03:53 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 12:03:53 User test2 signed in
+INFO - App:  2023/08/17 12:03:53 session tocken 3cf90187-2cbc-4a16-9f39-d8d1328cba6c is added for the user ID 3
+INFO - App:  2023/08/17 12:03:53 user test2 is added to the context
+INFO - App:  2023/08/17 12:03:53 user test2 is added to the context
+INFO - App:  2023/08/17 12:03:53 user test2 is added to the context
+INFO - App:  2023/08/17 12:04:46 user test2 is added to the context
+INFO - App:  2023/08/17 12:04:49 user test2 is added to the context
+INFO - App:  2023/08/17 12:04:55 user test2 is added to the context
+INFO - App:  2023/08/17 12:04:57 user test2 is added to the context
+INFO - App:  2023/08/17 12:17:48 Starting server at port 8080
+INFO - App:  2023/08/17 12:17:48 user test2 is added to the context
+INFO - App:  2023/08/17 12:18:14 user test2 is added to the context
+INFO - App:  2023/08/17 12:18:16 user test2 is added to the context
+INFO - App:  2023/08/17 12:20:05 user test2 is added to the context
+INFO - App:  2023/08/17 12:23:21 Starting server at port 8080
+INFO - App:  2023/08/17 12:23:24 session tocken 77504718-de4a-436e-bedf-8b3cbbbbcbfa is added for the user ID 3
+INFO - App:  2023/08/17 12:23:24 user test2 is added to the context
+INFO - App:  2023/08/17 12:23:24 user test2 is added to the context
+INFO - App:  2023/08/17 12:23:24 user test2 is added to the context
+INFO - App:  2023/08/17 12:23:24 user test2 is added to the context
+INFO - App:  2023/08/17 12:23:24 user test2 is added to the context
+INFO - App:  2023/08/17 12:23:24 user test2 is added to the context
+INFO - App:  2023/08/17 12:23:24 user test2 is added to the context
+INFO - App:  2023/08/17 12:23:24 user test2 is added to the context
+INFO - App:  2023/08/17 12:23:24 user test2 is added to the context
+INFO - App:  2023/08/17 12:23:24 user test2 is added to the context
+INFO - App:  2023/08/17 12:24:17 user test2 is added to the context
+INFO - App:  2023/08/17 12:24:17 Request denied for method: 'POST'
+INFO - App:  2023/08/17 12:24:17 user test2 is added to the context
+INFO - App:  2023/08/17 12:24:18 user test2 is added to the context
+INFO - App:  2023/08/17 12:27:01 user test2 is added to the context
+INFO - App:  2023/08/17 12:27:01 Request denied for method: 'POST'
+INFO - App:  2023/08/17 12:27:01 user test2 is added to the context
+INFO - App:  2023/08/17 12:27:01 user test2 is added to the context
+INFO - App:  2023/08/17 12:27:01 user test2 is added to the context
+INFO - App:  2023/08/17 12:27:07 Starting server at port 8080
+INFO - App:  2023/08/17 12:27:10 user test2 is added to the context
+INFO - App:  2023/08/17 12:27:25 user test2 is added to the context
+INFO - App:  2023/08/17 12:27:25 Request denied for method: 'POST'
+INFO - App:  2023/08/17 12:27:25 user test2 is added to the context
+INFO - App:  2023/08/17 12:27:25 user test2 is added to the context
+INFO - App:  2023/08/17 12:33:58 Starting server at port 8080
+INFO - App:  2023/08/17 12:34:06 user test2 is added to the context
+INFO - App:  2023/08/17 12:34:06 Request denied for method: 'POST'
+INFO - App:  2023/08/17 12:34:07 user test2 is added to the context
+INFO - App:  2023/08/17 12:34:07 user test2 is added to the context
+INFO - App:  2023/08/17 12:34:07 user test2 is added to the context
+INFO - App:  2023/08/17 12:34:20 user test2 is added to the context
+INFO - App:  2023/08/17 12:34:50 user test2 is added to the context
+INFO - App:  2023/08/17 12:34:50 Request denied for method: 'POST'
+INFO - App:  2023/08/17 12:34:50 user test2 is added to the context
+INFO - App:  2023/08/17 12:38:17 Starting server at port 8080
+INFO - App:  2023/08/17 12:38:24 user test2 is added to the context
+INFO - App:  2023/08/17 12:38:24 Request denied for method: 'POST'
+INFO - App:  2023/08/17 12:38:25 user test2 is added to the context
+INFO - App:  2023/08/17 12:38:25 user test2 is added to the context
+INFO - App:  2023/08/17 12:38:25 user test2 is added to the context
+INFO - App:  2023/08/17 12:38:32 user test2 is added to the context
+INFO - App:  2023/08/17 12:41:21 user test2 is added to the context
+INFO - App:  2023/08/17 12:41:21 Post is added with categories = [2]
+INFO - App:  2023/08/17 12:41:21 New post created - 8
+INFO - App:  2023/08/17 12:41:21 user test2 is added to the context
+INFO - App:  2023/08/17 12:41:21 user test2 is added to the context
+INFO - App:  2023/08/17 12:41:21 user test2 is added to the context
+INFO - App:  2023/08/17 12:42:50 no logged user is on localhost:8080 
+INFO - App:  2023/08/17 12:42:50 no logged user is on localhost:8080 
+INFO - App:  2023/08/17 12:42:50 no logged user is on localhost:8080 
+INFO - App:  2023/08/17 12:42:50 no logged user is on localhost:8080 
+INFO - App:  2023/08/17 12:42:53 user test2 is added to the context
+INFO - App:  2023/08/17 12:42:59 session tocken bc49e8b1-c0cc-41f8-be59-f24d48b7a203 is added for the user ID 3
+INFO - App:  2023/08/17 12:42:59 user test2 is added to the context
+INFO - App:  2023/08/17 12:43:00 user test2 is added to the context
+INFO - App:  2023/08/17 12:43:11 no logged user is on localhost:8080 
+INFO - App:  2023/08/17 12:43:11 User test1 signed in
+INFO - App:  2023/08/17 12:43:11 session tocken 39fa3a6c-572e-4958-a4b7-d7c5ac3472fb is added for the user ID 2
+INFO - App:  2023/08/17 12:43:11 user test1 is added to the context
+INFO - App:  2023/08/17 12:43:14 user test2 is added to the context
+INFO - App:  2023/08/17 12:43:15 user test2 is added to the context
+INFO - App:  2023/08/17 12:43:45 user test1 is added to the context
+INFO - App:  2023/08/17 12:44:04 user test1 is added to the context
+INFO - App:  2023/08/17 12:44:14 user test2 is added to the context
+INFO - App:  2023/08/17 12:44:15 user test2 is added to the context
+INFO - App:  2023/08/17 12:44:33 user test1 is added to the context
+INFO - App:  2023/08/17 12:44:39 user test1 is added to the context
+INFO - App:  2023/08/17 12:45:11 user test1 is added to the context
+INFO - App:  2023/08/17 12:45:27 user test1 is added to the context
+INFO - App:  2023/08/17 12:45:46 user test1 is added to the context
+INFO - App:  2023/08/17 12:46:04 user test1 is added to the context
+INFO - App:  2023/08/17 13:28:53 no logged user is on localhost:8080 
+INFO - App:  2023/08/17 13:28:53 Failed create post attempt: User session has expired
+INFO - App:  2023/08/17 13:29:35 no logged user is on localhost:8080 
+INFO - App:  2023/08/17 13:29:35 Failed create post attempt: User session has expired
+INFO - App:  2023/08/17 13:29:42 no logged user is on localhost:8080 
+INFO - App:  2023/08/17 13:29:42 no logged user is on localhost:8080 
+INFO - App:  2023/08/17 13:30:17 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 13:30:18 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 13:30:18 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 13:30:24 no logged user is on localhost:8080 
+INFO - App:  2023/08/17 13:30:24 User test1 signed in
+INFO - App:  2023/08/17 13:30:24 session tocken 662a14ec-2bb6-40d5-8bdd-de830da38f73 is added for the user ID 2
+INFO - App:  2023/08/17 13:30:24 user test1 is added to the context
+INFO - App:  2023/08/17 13:30:36 user test1 is added to the context
+INFO - App:  2023/08/17 13:32:09 Starting server at port 8080
+INFO - App:  2023/08/17 13:32:27 user test1 is added to the context
+INFO - App:  2023/08/17 13:32:43 user test1 is added to the context
+INFO - App:  2023/08/17 13:34:22 user test1 is added to the context
+INFO - App:  2023/08/17 13:34:22 Failed create post attempt: No text or title provided
+INFO - App:  2023/08/17 13:36:54 user test1 is added to the context
+INFO - App:  2023/08/17 13:40:07 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:02 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:02 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:02 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:02 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:02 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:02 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:02 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:02 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:02 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:02 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:16 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:24 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:24 Post is added with categories = [1]
+INFO - App:  2023/08/17 13:41:24 New post created - 9
+INFO - App:  2023/08/17 13:41:24 user test1 is added to the context
+INFO - App:  2023/08/17 13:41:30 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 13:41:31 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 13:41:31 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 13:41:40 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 13:41:40 User test2 signed in
+INFO - App:  2023/08/17 13:41:40 session tocken f9b9eacf-fb1c-4217-934e-257d7a424eb5 is added for the user ID 3
+INFO - App:  2023/08/17 13:41:40 user test2 is added to the context
+INFO - App:  2023/08/17 13:41:40 user test2 is added to the context
+INFO - App:  2023/08/17 13:41:41 user test2 is added to the context
+INFO - App:  2023/08/17 13:42:15 user test2 is added to the context
+INFO - App:  2023/08/17 13:42:38 user test1 is added to the context
+INFO - App:  2023/08/17 13:42:39 user test1 is added to the context
+INFO - App:  2023/08/17 13:42:57 user test1 is added to the context
+INFO - App:  2023/08/17 14:28:59 Starting server at port 8080
+INFO - App:  2023/08/17 14:29:00 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 14:29:01 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 14:29:01 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 14:29:01 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 14:29:01 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 14:29:01 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 14:29:11 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 14:29:11 User test2 signed in
+INFO - App:  2023/08/17 14:29:11 session tocken 93109735-058b-4d8a-adc1-112a0dc460ec is added for the user ID 3
+INFO - App:  2023/08/17 14:29:11 user test2 is added to the context
+INFO - App:  2023/08/17 14:29:12 user test2 is added to the context
+INFO - App:  2023/08/17 14:29:12 user test2 is added to the context
+INFO - App:  2023/08/17 14:29:12 user test2 is added to the context
+INFO - App:  2023/08/17 14:29:34 user test2 is added to the context
+INFO - App:  2023/08/17 14:29:34 Failed create post attempt: No text or title provided
+INFO - App:  2023/08/17 14:30:32 Starting server at port 8080
+INFO - App:  2023/08/17 14:30:36 user test2 is added to the context
+INFO - App:  2023/08/17 14:30:36 user test2 is added to the context
+INFO - App:  2023/08/17 14:30:50 user test2 is added to the context
+INFO - App:  2023/08/17 14:30:50 Failed create post attempt: No text or title provided
+INFO - App:  2023/08/17 14:31:57 user test2 is added to the context
+INFO - App:  2023/08/17 14:31:57 user test2 is added to the context
+INFO - App:  2023/08/17 14:31:57 user test2 is added to the context
+INFO - App:  2023/08/17 14:31:57 user test2 is added to the context
+INFO - App:  2023/08/17 14:31:57 user test2 is added to the context
+INFO - App:  2023/08/17 14:31:57 user test2 is added to the context
+INFO - App:  2023/08/17 14:31:57 user test2 is added to the context
+INFO - App:  2023/08/17 14:31:57 user test2 is added to the context
+INFO - App:  2023/08/17 14:31:57 user test2 is added to the context
+INFO - App:  2023/08/17 14:31:57 user test2 is added to the context
+INFO - App:  2023/08/17 14:32:13 user test2 is added to the context
+INFO - App:  2023/08/17 14:32:13 Failed create post attempt: No text or title provided
+INFO - App:  2023/08/17 14:32:26 user test2 is added to the context
+INFO - App:  2023/08/17 14:32:26 Failed create post attempt: No text or title provided
+INFO - App:  2023/08/17 14:36:49 user test2 is added to the context
+INFO - App:  2023/08/17 14:36:49 user test2 is added to the context
+INFO - App:  2023/08/17 14:36:49 user test2 is added to the context
+INFO - App:  2023/08/17 14:36:50 user test2 is added to the context
+INFO - App:  2023/08/17 14:36:50 user test2 is added to the context
+INFO - App:  2023/08/17 14:36:50 user test2 is added to the context
+INFO - App:  2023/08/17 14:36:50 user test2 is added to the context
+INFO - App:  2023/08/17 14:36:50 user test2 is added to the context
+INFO - App:  2023/08/17 14:36:50 user test2 is added to the context
+INFO - App:  2023/08/17 14:36:50 user test2 is added to the context
+INFO - App:  2023/08/17 14:37:08 user test2 is added to the context
+INFO - App:  2023/08/17 14:37:08 Failed create post attempt: No text or title provided
+INFO - App:  2023/08/17 15:16:17 Starting server at port 8080
+INFO - App:  2023/08/17 15:16:18 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:23 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:24 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:32 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 15:16:32 User test2 signed in
+INFO - App:  2023/08/17 15:16:32 session tocken b8e114af-973a-4e02-82f7-f83f5c7be5b6 is added for the user ID 3
+INFO - App:  2023/08/17 15:16:32 user test2 is added to the context
+INFO - App:  2023/08/17 15:16:33 user test2 is added to the context
+INFO - App:  2023/08/17 15:16:33 user test2 is added to the context
+INFO - App:  2023/08/17 15:16:33 user test2 is added to the context
+INFO - App:  2023/08/17 15:17:04 user test2 is added to the context
+INFO - App:  2023/08/17 15:17:04 Failed create post attempt: No text or title provided
