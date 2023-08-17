@@ -26,15 +26,15 @@ func LoginPOST(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var err error
 		var user *model.User
-		username := r.FormValue("username")
+		username := r.PostFormValue("username")
 		password := r.FormValue("password")
-
+fmt.Printf("username: %v, password: %v\n", username, password)
 		// if the form values are empty, send them back to login page (needs rework for better validation)
-		if r.FormValue("username") == "" || r.FormValue("username") == "undefined" {
+		if username == "" || username == "undefined" {
 			HandleLoginError(app, w, "Username missing")
 			return
 		}
-		if r.FormValue("password") == "" || r.FormValue("password") == "undefined" {
+		if password == "" || password == "undefined" {
 			HandleLoginError(app, w, "No password entered")
 			return
 		}

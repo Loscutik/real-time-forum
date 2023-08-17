@@ -90,6 +90,7 @@ func CreatePostPOST(app *application.Application) http.HandlerFunc {
 		}
 
 		dateCreate := time.Now()
+		fmt.Printf("form %#v",r)
 		title := r.PostFormValue(F_THEME)
 		text := r.PostFormValue(F_CONTENT)
 

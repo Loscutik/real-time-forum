@@ -1,0 +1,79 @@
+package controllers
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"time"
+
+	"forum/application"
+	"forum/errors"
+	"forum/model"
+	"forum/session"
+
+	"golang.org/x/crypto/bcrypt"
+)
+
+func HandleRegisterError(app *application.Application, w http.ResponseWriter, errMsg string) {
+	app.InfoLog.Printf("Failed register attempt: %s", errMsg)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
+}
+
+// Process the register form
+func RegisterPOST(app *application.Application) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		username := r.FormValue("username")
+		email := r.FormValue("email")
+		password := r.FormValue("password")
+		// if the form values are empty, send them back to login page (needs rework for better validation)
+		if username == "" {
+			errMsg := "Username missing"
+			HandleRegisterError(app, w, errMsg)
+			return
+		} else if email == "" {
+			errMsg := "Email address missing"
+			HandleRegisterError(app, w, errMsg)
+			return
+		} else if password == "" {
+			errMsg := "Password missing"
+			HandleRegisterError(app, w, errMsg)
+			return
+		}
+
+		// password
+		passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost) // hash the password
+		if err != nil {
+			errors.ServerError(app, w, r, "password crypting failed", err)
+			return
+		}
+
+		// add a user  to DB
+		id, err := app.ForumData.AddUser(username, email, passwordHash, time.Now())
+		if err == nil { // the user is added - redirect to success page
+			_, _, err := session.New(app, w, id)
+			if err != nil {
+				errors.ServerError(app, w, r, "session creation failed", err)
+				return
+			}
+
+			app.InfoLog.Printf("Registered new user: %v", username)
+			json.NewEncoder(w).Encode(map[string]string{"status": "success"})
+
+		} else { // adding the user is failed
+			switch err {
+			case model.ErrUniqueUserName:
+				errMsg := fmt.Sprintf("Username \"%s\" is already taken", username)
+				HandleRegisterError(app, w, errMsg)
+				return
+			case model.ErrUniqueUserEmail:
+				errMsg := fmt.Sprintf("Account with %s already exists", email)
+				HandleRegisterError(app, w, errMsg)
+				return
+			default:
+				errors.ServerError(app, w, r, "adding the user failed", err)
+				return
+			}
+		}
+	}
+}
