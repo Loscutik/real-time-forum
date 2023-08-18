@@ -3,7 +3,7 @@ import { makePostRequest } from './helpers.js';
 // listen for log in button click
 export const loginBtnListener = () => {
   const loginForm = document.getElementById("loginForm");
-  loginForm.addEventListener("submit", function (e) {
+  loginForm?.addEventListener("submit", function (e) {
     e.preventDefault();
     makePostRequest("/login", new FormData(loginForm), handleLoginResponse);
   });
@@ -47,7 +47,7 @@ export const clearLoginModalAfterClosing = () => {
 
 export const logoutBtnListener = () => {
   const logoutBtn = document.getElementById("logout");
-  logoutBtn.addEventListener("click",  (e) => {
+  logoutBtn?.addEventListener("click",  (e) => {
     makePostRequest("/logout", null, () => location.reload());
   });
 

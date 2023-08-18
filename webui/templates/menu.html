@@ -7,7 +7,7 @@
                 <span class="navbar-text me-3 text-body {{ template "menuForAuth" .}} ">Welcome, {{.User.Name}}!</span>
                 <a class="nav-link me-2 {{ template "menuForAuth" .}} " href="/profile/{{.User.Name}}">My account</a>
                 <button class="nav-link me-2 bg-transparent border-0 {{ template "menuForAuth" .}} "
-                    data-bs-toggle="modal" data-bs-target="#createPostModal" onclick="">Create post</button>
+                    data-bs-toggle="modal" data-bs-target="#createPostModal" >Create post</button>
                 <button id="logout" class="nav-link me-2 bg-transparent border-0 {{ template "menuForAuth" .}} "
                     href="/logout">Log out</button>
                     <button class="btn-light me-2 bg-transparent border-0 {{ template "menuForAnon" .}} "

@@ -20,10 +20,10 @@ document.addEventListener('DOMContentLoaded', function () {
     toggleBold();
   }
 
+  createPostBtnListener();
   loginBtnListener();
   logoutBtnListener();
   signupBtnListener();
-  createPostBtnListener();
 
   invalidEmailListener();
   clearLoginModalAfterClosing();
