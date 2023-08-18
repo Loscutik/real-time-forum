@@ -22,9 +22,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   loginBtnListener();
   logoutBtnListener();
-  invalidEmailListener();
   signupBtnListener();
   createPostBtnListener();
+
+  invalidEmailListener();
   clearLoginModalAfterClosing();
   clearSignupModalAfterClosing();
   enableReactionsIfLoggedIn();

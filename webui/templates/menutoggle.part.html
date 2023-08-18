@@ -1,0 +1,11 @@
+{{define "menuForAuth"}}
+    {{if .Authenticated}} menu-shown
+    {{else}} menu-hidden 
+    {{end}}
+{{end}}
+
+{{define "menuForAnon"}}
+    {{if not .Authenticated}} menu-shown
+    {{else}} menu-hidden 
+    {{end}}
+{{end}}

@@ -903,3 +903,214 @@ INFO - App:  2023/08/17 18:15:28 New post created - 12
 INFO - App:  2023/08/17 18:15:28 user test1 is added to the context
 INFO - App:  2023/08/17 18:15:34 user test2 is added to the context
 INFO - App:  2023/08/17 18:15:34 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:37 Starting server at port 8080
+INFO - App:  2023/08/17 18:25:42 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:42 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:42 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:43 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:43 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:43 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:43 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:43 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:43 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:43 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:44 user test2 is added to the context
+INFO - App:  2023/08/17 18:25:44 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:26:13 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:26:13 Request denied for method: 'POST'
+INFO - App:  2023/08/17 18:26:13 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:26:14 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:26:14 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:26:14 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:26:45 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:26:45 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:26:45 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:26:45 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:27:05 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:27:05 Request denied for method: 'POST'
+INFO - App:  2023/08/17 18:27:06 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:27:06 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:27:06 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:27:13 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:29:51 Starting server at port 8080
+INFO - App:  2023/08/17 18:29:53 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:29:53 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:29:53 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:29:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:29:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:29:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:29:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:29:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:29:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:29:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:30:09 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:30:09 Request denied for method: 'POST'
+INFO - App:  2023/08/17 18:30:10 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:30:10 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:30:10 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:32:00 Starting server at port 8080
+INFO - App:  2023/08/17 18:32:02 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:32:03 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:32:03 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:32:03 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:32:18 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:32:18 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:32:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:32:19 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:38 Starting server at port 8080
+INFO - App:  2023/08/17 18:34:40 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:40 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:40 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:41 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:41 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:41 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:41 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:41 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:41 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:41 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:56 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:56 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:56 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:56 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:34:56 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:35:22 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:35:22 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:35:22 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:03 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:03 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:04 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:04 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:04 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:04 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:04 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:04 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:04 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:04 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:20 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:20 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:20 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:37:20 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:38:14 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:38:15 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:38:15 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:10 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:11 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:11 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:11 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:11 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:11 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:54 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:39:59 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:40:00 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:40:13 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:40:13 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:40:13 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/17 18:40:13 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:02:01 Starting server at port 8080
+INFO - App:  2023/08/18 12:02:17 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:02:17 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:02:17 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:02:17 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:02:17 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:02:17 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:02:17 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:02:17 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:02:39 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:02:39 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:02:39 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:03:53 no logged user is on localhost:8080 
+INFO - App:  2023/08/18 12:03:53 no logged user is on localhost:8080 
+INFO - App:  2023/08/18 12:03:53 no logged user is on localhost:8080 
+INFO - App:  2023/08/18 12:03:53 no logged user is on localhost:8080 
+INFO - App:  2023/08/18 12:03:53 no logged user is on localhost:8080 
+INFO - App:  2023/08/18 12:03:53 no logged user is on localhost:8080 
+INFO - App:  2023/08/18 12:03:53 no logged user is on localhost:8080 
+INFO - App:  2023/08/18 12:03:53 no logged user is on localhost:8080 
+INFO - App:  2023/08/18 12:03:53 no logged user is on localhost:8080 
+INFO - App:  2023/08/18 12:03:53 no logged user is on localhost:8080 
+INFO - App:  2023/08/18 12:04:34 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:05:09 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:05:09 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:05:09 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:05:50 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:07:01 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:07:49 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:07:49 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:07:49 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:07:49 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:07:49 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:07:49 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:07:49 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:07:49 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:07:49 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:07:50 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:08:02 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:08:02 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:12:44 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:12:44 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:12:44 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:12:44 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:12:44 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:12:44 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:12:44 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:12:44 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:12:44 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:12:45 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:14:01 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:14:02 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:14:02 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:14:02 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:15:14 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:15:14 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:15:15 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:15:15 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:20:13 Starting server at port 8080
+INFO - App:  2023/08/18 12:20:15 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:20:15 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:20:15 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:20:42 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:20:43 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:20:43 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 12:20:53 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:03:33 Starting server at port 8080
+INFO - App:  2023/08/18 17:03:35 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:04:49 Starting server at port 8080
+INFO - App:  2023/08/18 17:04:49 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:04:50 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:04:50 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:04:50 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:04:50 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:04:50 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:04:50 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:10 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:10 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:10 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:10 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:10 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:10 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:11 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:11 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:11 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:11 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:31 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:31 Request denied for method: 'POST'
+INFO - App:  2023/08/18 17:05:32 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:32 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:32 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:46 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:46 Request denied for method: 'POST'
+INFO - App:  2023/08/18 17:05:47 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:05:47 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:06:05 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:06:05 Request denied for method: 'POST'
+INFO - App:  2023/08/18 17:06:06 no logged user is on www.localhost:8080 
+INFO - App:  2023/08/18 17:06:06 no logged user is on www.localhost:8080 

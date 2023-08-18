@@ -30,6 +30,14 @@
     color: var(--text-dark);
 }
 
+.menu-hidden {
+    display: none;
+}
+
+.menu-shown {
+    display: auto;
+}
+
 /* -------------------------------- POSTS ----------------------------- */
 
 .post-title {

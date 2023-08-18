@@ -6,18 +6,7 @@ export const loginBtnListener = () => {
   loginForm.addEventListener("submit", function (e) {
     e.preventDefault();
     makePostRequest("/login", new FormData(loginForm), handleLoginResponse);
-   // handleLoginSubmit();
   });
-
-  // func to send login data to server and get response
-  function handleLoginSubmit() {
-
-    const username = document.getElementById('loginUsername').value;
-    const password = document.getElementById('loginPassword').value;
-
-    makePostRequest("/login", "username=" + encodeURIComponent(username) +
-      "&password=" + encodeURIComponent(password), handleLoginResponse);
-  }
 }
 
 function handleLoginResponse(response) {

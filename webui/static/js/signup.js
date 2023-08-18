@@ -1,35 +1,32 @@
-import {makePostRequest} from './helpers.js';
-import {cleanCreatePostFormErrors} from './post.js'
+import { makePostRequest } from './helpers.js';
+import { cleanCreatePostFormErrors } from './post.js'
 
 // listen for sign up button click
-export const signupBtnListener = () => {
+export const signupSubmit = () => {
     const signupForm = document.getElementById("signupForm");
     signupForm.addEventListener("submit", function (e) {
-        console.log("Here");
+        console.log("Signup");
         e.preventDefault();
         handleSignupSubmit();
     });
 
     // func to send signup data to server and get response
     function handleSignupSubmit() {
-        const username = document.getElementById('signupUsername').value;
-        const email = document.getElementById('signupEmail').value;
-        const password = document.getElementById('signupPassword').value;
-        const password2 = document.getElementById('signupPassword2').value;
+        const formData = new FormData(createPostForm);
 
-        if (password !== password2) {
+        const confirmPassword = document.getElementById('signupConfirmPassword').value;
+        console.log(confirmPassword, formData.get("password"));
+        if (formData.get("password") !== confirmPassword) {
             const errMsgField = document.getElementById("signupErrorMsg");
             errMsgField.innerHTML = "Passwords don't match";
             errMsgField.removeAttribute('hidden');
             document.getElementById('signupPassword').value = "";
-            document.getElementById('signupPassword2').value = "";
+            confirmPassword = "";
             return
         };
 
         makePostRequest("/register",
-            "email=" + encodeURIComponent(email) +
-            "&username=" + encodeURIComponent(username) +
-            "&password=" + encodeURIComponent(password),
+            formData,
             handleSignupResponse)
     }
 }

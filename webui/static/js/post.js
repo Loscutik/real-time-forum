@@ -54,21 +54,6 @@ export const createPostBtnListener = () => {
         
         //submitCreatePost();
     });
-
-    // func to send new post data to server and get response
-    function submitCreatePost() {
-        const category = Array.from(document.getElementById('newPostCategory').selectedOptions).map(({ value }) => value);
-        const title = document.getElementById('newPostTitle').value;
-        const text = document.getElementById('newPostText').value;
-console.log(category, title, text);
-        cleanCreatePostFormErrors()
-
-        makePostRequest("/post/create",
-            "categoriesID=" + encodeURIComponent(category) +
-            "&title=" + encodeURIComponent(title) +
-            "&text=" + encodeURIComponent(text),
-            handleCreatePostResponse)
-    }
 }
 
 //Function to clean error messages from create post form (But keeps input values)

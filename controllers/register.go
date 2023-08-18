@@ -23,9 +23,9 @@ func HandleRegisterError(app *application.Application, w http.ResponseWriter, er
 // Process the register form
 func RegisterPOST(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		username := r.FormValue("username")
-		email := r.FormValue("email")
-		password := r.FormValue("password")
+		username := r.PostFormValue("username")
+		email := r.PostFormValue("email")
+		password := r.PostFormValue("password")
 		// if the form values are empty, send them back to login page (needs rework for better validation)
 		if username == "" {
 			errMsg := "Username missing"

@@ -1,20 +1,21 @@
 {{define "menu"}}
-    <nav class="navbar navbar-expand py-0 navbar-light bg-white border-bottom">
-        <div class="container-fluid">
-            <a class="navbar-brand ms-2 py-0 fs-1" href="/">FORUM</a>
-            <div>
-                <div class="navbar-nav">
-                    {{if eq .Authenticated false}}
-                        <button class="btn-light me-2 bg-transparent border-0" data-bs-toggle="modal" data-bs-target="#signupModal">Sign up</button>
-                        <button class="btn-light me-2 bg-transparent border-0" data-bs-toggle="modal" data-bs-target="#loginModal">Log in</button>
-                    {{else}}
-                        <span class="navbar-text me-3 text-body">Welcome, {{.User.Name}}!</span>
-                        <a class="nav-link me-2" href="/profile/{{.User.Name}}">My account</a>
-                        <button class="nav-link me-2 bg-transparent border-0" data-bs-toggle="modal" data-bs-target="#createPostModal">Create post</button>
-                        <button id="logout" class="nav-link me-2 bg-transparent border-0" href="/logout">Log out</button>
-                    {{end}}
-                </div>
+<nav class="navbar navbar-expand py-0 navbar-light bg-white border-bottom">
+    <div class="container-fluid">
+        <a class="navbar-brand ms-2 py-0 fs-1" href="/">FORUM</a>
+        <div>
+            <div class="navbar-nav">
+                <span class="navbar-text me-3 text-body {{ template "menuForAuth" .}} ">Welcome, {{.User.Name}}!</span>
+                <a class="nav-link me-2 {{ template "menuForAuth" .}} " href="/profile/{{.User.Name}}">My account</a>
+                <button class="nav-link me-2 bg-transparent border-0 {{ template "menuForAuth" .}} "
+                    data-bs-toggle="modal" data-bs-target="#createPostModal" onclick="">Create post</button>
+                <button id="logout" class="nav-link me-2 bg-transparent border-0 {{ template "menuForAuth" .}} "
+                    href="/logout">Log out</button>
+                    <button class="btn-light me-2 bg-transparent border-0 {{ template "menuForAnon" .}} "
+                        data-bs-toggle="modal" data-bs-target="#signupModal">Sign up</button>
+                    <button class="btn-light me-2 bg-transparent border-0 {{ template "menuForAnon" .}} "
+                        data-bs-toggle="modal" data-bs-target="#loginModal">Log in</button>
             </div>
         </div>
-    </nav>
+    </div>
+</nav>
 {{end}}
