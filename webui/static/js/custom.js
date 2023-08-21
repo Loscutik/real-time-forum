@@ -9,7 +9,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if (window.location.pathname === "/" ||
     window.location.pathname.includes("profile")) {
     addHoverEffectToPosts();
-    keepCategoriesStickyTop();
+    const navbarHeight = getNavbarHeight();
+    keepCategoriesStickyTop(navbarHeight);
+    keepOnlineUsersStickyTop(navbarHeight);
   }
   if (window.location.pathname.includes("post")) {
     expandCommentFormListener();
@@ -32,10 +34,22 @@ document.addEventListener('DOMContentLoaded', function () {
   deletePostBtnListener();
 });
 
-//Keep categories from hiding when scrolling
-const keepCategoriesStickyTop = () => {
+const getNavbarHeight = () => {
   const navbar = document.querySelector('.navbar');
-  const navbarHeight = navbar.offsetHeight;
+  return navbar.offsetHeight
+}
+
+//Keep categories from hiding when scrolling
+const keepCategoriesStickyTop = (navbarHeight) => {
   const categoryWrapper = document.querySelector('#categoryWrapper');
   categoryWrapper.style.top = navbarHeight + 40 + 'px';
+}
+
+//Keep online users from hiding when scrolling
+const keepOnlineUsersStickyTop = (navbarHeight) => {
+  const categoryWrapper = document.getElementById('categoryWrapper');
+  const categoryWrapperHeight = categoryWrapper.offsetHeight;
+  console.log(categoryWrapperHeight);
+  const onlineUsersWrapper = document.getElementById('onlineUsersWrapper');
+  onlineUsersWrapper.style.top = navbarHeight + categoryWrapperHeight + 60 + 'px';
 }

@@ -88,6 +88,18 @@
     background-color: #e0e0e0;
 }
 
+/* ----------------------------- ONLINE USERS ------------------------- */
+
+.greenCircle {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 6px;
+    background-color: #01d201;
+}
+
 /* ------------------------------ LOGIN MODAL ------------------------- */
 
 .icon-img {

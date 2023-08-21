@@ -24,11 +24,12 @@ var (
 		TEMPLATES_PATH + "register.html",
 		TEMPLATES_PATH + "login.html",
 		TEMPLATES_PATH + "createpost.html",
+		TEMPLATES_PATH + "onlineusers.html",
 	} // Files that are always served.
 )
 
 type View struct {
-	Template         *template.Template
+	Template *template.Template
 }
 
 // Creates a new template view
@@ -37,12 +38,12 @@ func New(path string) (*View, error) {
 	var err error
 
 	files := append(make([]string, 0), TEMPLATES_PATH+path)
-	files =   append(files, Files...)
+	files = append(files, Files...)
 
 	// Load the templates
 	view.Template, err = template.ParseFiles(files...)
 	if err != nil {
-		return nil , errors.New(logger.GetCurrentFuncName() + ": " + err.Error())
+		return nil, errors.New(logger.GetCurrentFuncName() + ": " + err.Error())
 	}
 
 	return &view, nil
@@ -51,7 +52,6 @@ func New(path string) (*View, error) {
 // Executes the template and sends it to the client
 func (v *View) Execute(w http.ResponseWriter, vars map[string]any) error {
 
-	
 	// Execute the template with our custom data (vars)
 	return v.Template.Execute(w, vars)
 }
@@ -70,14 +70,14 @@ func ExecuteError(w http.ResponseWriter, r *http.Request, statusCode int) error 
 		pageName = "error404.html"
 	}
 
-	view, err:= New(pageName)
+	view, err := New(pageName)
 	if err != nil {
-		http.NotFound(w,r)
+		http.NotFound(w, r)
 		return fmt.Errorf("can't parse %s template: %v", pageName, err)
 	}
 
-	if err= view.Execute(w,nil); err!=nil {
-		http.NotFound(w,r)
+	if err = view.Execute(w, nil); err != nil {
+		http.NotFound(w, r)
 		return fmt.Errorf("can't execute  %s template: %v", pageName, err)
 	}
 	return nil

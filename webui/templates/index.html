@@ -39,7 +39,10 @@
             </div>
             {{end}}
         </div>
-        {{template "categories" .}}
+        <div class="col-lg-3 ps-0 pe-0">
+            {{template "categories" .}}
+            {{template "onlineusers" .}}
+        </div>
     </div>
 </div>
 {{end}}
