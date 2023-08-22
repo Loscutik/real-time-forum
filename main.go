@@ -76,7 +76,7 @@ func main() {
 }
 
 // Parses the program's arguments to obtain the server port. If no arguments found, it uses the 8080 port by default
-// Usage: go run .  --port=PORT_NUMBER
+// Usage: go run .  --port=PORT_NUMBER --pristine --testdb
 func parseArgs() (port string, pristineDB bool, testDB bool, err error) {
 	usage := `wrong arguments
      Usage: go run ./app [OPTIONS]

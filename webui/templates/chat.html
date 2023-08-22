@@ -1,0 +1,20 @@
+{{define "chat"}}
+    <div class="chat-container col-lg-9 pt-4 ps-0">
+        <h3 class="fw-bold fs-4">Chat with test1</h3>
+        <div id="chatMessages">
+                <div class="message sender">
+                    <div class="message-info">Username - Date</div>
+                    <div class="message-content">Your message here</div>
+                </div>
+                <div class="message receiver">
+                    <div class="message-info">Username - Date</div>
+                    <div class="message-content">Their message here</div>
+                </div>
+        </div>
+        <div id="chatInputWrapper">
+            <input type="text" class="form-control form-control-lg" id="chatInput"
+            placeholder="Type message">
+            <a class="paper-plane" href="#!"><i class="fas fa-paper-plane"></i></a>
+        </div>
+    </div>
+{{end}}

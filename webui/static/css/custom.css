@@ -100,6 +100,61 @@
     background-color: #01d201;
 }
 
+/* --------------------------------- CHAT ----------------------------- */
+
+.chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 83vh;
+}
+
+#chatMessages {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.message {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 10px;
+    max-width: 70%;
+    clear: both;
+}
+
+.message-info {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+.sender .message-content {
+    background-color: #f0f0f0; /* Your color */
+    float: right; /* Aligns the message to the right */
+}
+
+.receiver .message-content {
+    background-color: #e0e0e0; /* Their color */
+    float: left; /* Aligns the message to the left */
+}
+
+#chatInputWrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.paper-plane {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+#chatMessageInput {
+    padding-right: 40px;
+}
+
 /* ------------------------------ LOGIN MODAL ------------------------- */
 
 .icon-img {

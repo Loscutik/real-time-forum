@@ -1617,18 +1617,310 @@ INFO - App:  2023/08/21 17:47:03 Starting server at port 8080
 INFO - App:  2023/08/21 17:47:06 no logged user is on localhost:8080 
 INFO - App:  2023/08/21 17:47:06 no logged user is on localhost:8080 
 INFO - App:  2023/08/21 17:47:06 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 17:29:56 Starting server at port 8080
-INFO - App:  2023/08/22 17:30:06 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 17:30:06 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 17:30:06 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 17:30:06 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 17:30:06 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 17:30:06 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 17:30:06 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 17:30:09 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 17:30:09 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 19:31:16 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 19:31:16 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 19:34:58 Starting server at port 8080
-INFO - App:  2023/08/22 19:34:59 no logged user is on localhost:8080 
-INFO - App:  2023/08/22 19:34:59 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:46:38 Starting server at port 8080
+INFO - App:  2023/08/21 20:46:43 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:46:43 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:46:43 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:46:43 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:46:43 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:46:43 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:46:43 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:46:43 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:46:43 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:46:44 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:49:03 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 20:49:03 User erik signed in
+INFO - App:  2023/08/21 20:49:03 session tocken 52abad70-f318-489d-9b16-8678d1b6e476 is added for the user ID 6
+INFO - App:  2023/08/21 20:49:03 user erik is added to the context
+INFO - App:  2023/08/21 20:49:03 user erik is added to the context
+INFO - App:  2023/08/21 20:49:03 user erik is added to the context
+INFO - App:  2023/08/21 20:49:04 user erik is added to the context
+INFO - App:  2023/08/21 20:49:04 user erik is added to the context
+INFO - App:  2023/08/21 20:49:04 user erik is added to the context
+INFO - App:  2023/08/21 20:49:04 user erik is added to the context
+INFO - App:  2023/08/21 20:49:04 user erik is added to the context
+INFO - App:  2023/08/21 20:49:04 user erik is added to the context
+INFO - App:  2023/08/21 21:03:02 Starting server at port 8080
+INFO - App:  2023/08/21 21:03:08 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:09 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:09 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:09 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:09 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:09 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:09 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:09 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:09 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:09 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:09 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:43 Starting server at port 8080
+INFO - App:  2023/08/21 21:03:46 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:46 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:46 no logged user is on localhost:8080 
+INFO - App:  2023/08/21 21:03:46 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:35 Starting server at port 8080
+INFO - App:  2023/08/22 12:08:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:08:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:09:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:09:48 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:09:48 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:25 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:25 User erik signed in
+INFO - App:  2023/08/22 12:10:25 session tocken aad23931-41f2-4471-812e-26ebb71b1927 is added for the user ID 6
+INFO - App:  2023/08/22 12:10:25 user erik is added to the context
+INFO - App:  2023/08/22 12:10:25 user erik is added to the context
+INFO - App:  2023/08/22 12:10:25 user erik is added to the context
+INFO - App:  2023/08/22 12:10:25 user erik is added to the context
+INFO - App:  2023/08/22 12:10:25 user erik is added to the context
+INFO - App:  2023/08/22 12:10:25 user erik is added to the context
+INFO - App:  2023/08/22 12:10:25 user erik is added to the context
+INFO - App:  2023/08/22 12:10:25 user erik is added to the context
+INFO - App:  2023/08/22 12:10:25 user erik is added to the context
+INFO - App:  2023/08/22 12:10:25 user erik is added to the context
+INFO - App:  2023/08/22 12:10:26 user erik is added to the context
+INFO - App:  2023/08/22 12:10:35 user erik is added to the context
+INFO - App:  2023/08/22 12:10:35 user erik is added to the context
+INFO - App:  2023/08/22 12:10:41 user erik is added to the context
+INFO - App:  2023/08/22 12:10:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:10:41 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:11:28 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:11:29 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:11:29 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:12:46 Starting server at port 8080
+INFO - App:  2023/08/22 12:12:50 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:12:50 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:12:50 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:12:50 Unauthorized access for anonymous user
+INFO - App:  2023/08/22 12:13:20 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:13:20 User erik signed in
+INFO - App:  2023/08/22 12:13:20 session tocken 98695399-a021-4112-b815-69d823742e95 is added for the user ID 6
+INFO - App:  2023/08/22 12:13:20 user erik is added to the context
+INFO - App:  2023/08/22 12:13:20 user erik is added to the context
+INFO - App:  2023/08/22 12:13:20 user erik is added to the context
+INFO - App:  2023/08/22 12:13:20 user erik is added to the context
+INFO - App:  2023/08/22 12:13:20 user erik is added to the context
+INFO - App:  2023/08/22 12:13:20 user erik is added to the context
+INFO - App:  2023/08/22 12:13:20 user erik is added to the context
+INFO - App:  2023/08/22 12:13:20 user erik is added to the context
+INFO - App:  2023/08/22 12:13:20 user erik is added to the context
+INFO - App:  2023/08/22 12:13:20 user erik is added to the context
+INFO - App:  2023/08/22 12:13:21 user erik is added to the context
+INFO - App:  2023/08/22 12:20:13 Starting server at port 8080
+INFO - App:  2023/08/22 12:20:19 user erik is added to the context
+INFO - App:  2023/08/22 12:20:20 user erik is added to the context
+INFO - App:  2023/08/22 12:20:20 user erik is added to the context
+INFO - App:  2023/08/22 12:23:48 Starting server at port 8080
+INFO - App:  2023/08/22 12:24:47 user erik is added to the context
+INFO - App:  2023/08/22 12:24:48 user erik is added to the context
+INFO - App:  2023/08/22 12:24:48 user erik is added to the context
+INFO - App:  2023/08/22 12:24:59 user erik is added to the context
+INFO - App:  2023/08/22 12:24:59 user erik is added to the context
+INFO - App:  2023/08/22 12:25:04 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:04 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:04 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:05 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:05 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:05 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:05 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:05 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:05 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:05 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:10 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:14 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:14 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:35 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:35 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:35 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:36 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:36 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:36 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:36 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:36 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:36 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:25:36 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:26:32 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:27:13 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:35:08 Starting server at port 8080
+INFO - App:  2023/08/22 12:35:11 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:35:11 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:35:11 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:35:15 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:35:16 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:35:18 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:35:19 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:35:20 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:35:22 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:35:23 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:38:11 Starting server at port 8080
+INFO - App:  2023/08/22 12:38:15 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:38:15 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:38:16 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:38:20 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:38:25 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:38:26 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:38:28 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:38:29 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:40:59 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:42:14 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:42:14 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 12:42:15 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 16:59:30 Starting server at port 8080
+INFO - App:  2023/08/22 17:00:54 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:02:33 Starting server at port 8080
+INFO - App:  2023/08/22 17:02:37 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:02:37 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:02:37 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:02:38 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:02:38 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:02:38 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:02:38 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:02:38 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:02:38 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:02:38 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:06:23 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:11:44 Starting server at port 8080
+INFO - App:  2023/08/22 17:11:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:14:11 Starting server at port 8080
+INFO - App:  2023/08/22 17:14:15 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:17:13 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:18:31 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:18:33 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:18:34 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:18:35 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:18:36 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:18:44 Starting server at port 8080
+INFO - App:  2023/08/22 17:18:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:18:56 Starting server at port 8080
+INFO - App:  2023/08/22 17:18:58 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:19:25 Starting server at port 8080
+INFO - App:  2023/08/22 17:19:27 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:19:37 Starting server at port 8080
+INFO - App:  2023/08/22 17:19:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:20:38 Starting server at port 8080
+INFO - App:  2023/08/22 17:20:40 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:23:10 Starting server at port 8080
+INFO - App:  2023/08/22 17:23:13 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:30:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:30:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:31:52 Starting server at port 8080
+INFO - App:  2023/08/22 17:31:56 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:31:56 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:32:23 Starting server at port 8080
+INFO - App:  2023/08/22 17:32:26 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:32:43 Starting server at port 8080
+INFO - App:  2023/08/22 17:32:46 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:33:37 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:33:47 Starting server at port 8080
+INFO - App:  2023/08/22 17:33:50 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:34:58 Starting server at port 8080
+INFO - App:  2023/08/22 17:35:01 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:36:31 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:36:42 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:37:07 Starting server at port 8080
+INFO - App:  2023/08/22 17:37:10 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:41:35 Starting server at port 8080
+INFO - App:  2023/08/22 17:41:39 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:48:42 Starting server at port 8080
+INFO - App:  2023/08/22 17:48:48 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:49:15 Starting server at port 8080
+INFO - App:  2023/08/22 17:49:18 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:54:47 Starting server at port 8080
+INFO - App:  2023/08/22 17:54:56 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:54:56 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:54:56 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:54:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:54:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:54:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:54:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:54:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:54:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:54:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:57:47 Starting server at port 8080
+INFO - App:  2023/08/22 17:57:52 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 17:57:52 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:00:54 Starting server at port 8080
+INFO - App:  2023/08/22 18:00:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:00:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:01:13 Starting server at port 8080
+INFO - App:  2023/08/22 18:01:16 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:01:16 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:01:29 Starting server at port 8080
+INFO - App:  2023/08/22 18:01:31 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:01:31 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:01:54 Starting server at port 8080
+INFO - App:  2023/08/22 18:01:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:01:57 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:02:46 Starting server at port 8080
+INFO - App:  2023/08/22 18:02:51 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:02:51 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:03:02 Starting server at port 8080
+INFO - App:  2023/08/22 18:03:05 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:03:05 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:03:49 Starting server at port 8080
+INFO - App:  2023/08/22 18:03:51 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:03:51 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:05:59 Starting server at port 8080
+INFO - App:  2023/08/22 18:06:02 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:06:02 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:06:45 Starting server at port 8080
+INFO - App:  2023/08/22 18:06:48 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:06:48 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:07:22 Starting server at port 8080
+INFO - App:  2023/08/22 18:07:25 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:07:25 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:07:42 Starting server at port 8080
+INFO - App:  2023/08/22 18:07:45 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:07:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:07:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:19:30 Starting server at port 8080
+INFO - App:  2023/08/22 18:19:33 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:19:33 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:19:33 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:19:34 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:19:34 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:19:34 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:19:34 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:19:34 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:19:34 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:19:34 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:23:22 Starting server at port 8080
+INFO - App:  2023/08/22 18:23:26 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:23:26 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:23:42 Starting server at port 8080
+INFO - App:  2023/08/22 18:23:44 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:23:44 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:23:56 Starting server at port 8080
+INFO - App:  2023/08/22 18:24:02 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:24:02 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:25:28 Starting server at port 8080
+INFO - App:  2023/08/22 18:25:31 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:25:31 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:25:44 Starting server at port 8080
+INFO - App:  2023/08/22 18:25:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:25:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:26:58 Starting server at port 8080
+INFO - App:  2023/08/22 18:27:02 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:27:02 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:34:50 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:34:50 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:42:22 Starting server at port 8080
+INFO - App:  2023/08/22 18:42:27 no logged user is on localhost:8080 
+INFO - App:  2023/08/22 18:42:27 no logged user is on localhost:8080 
