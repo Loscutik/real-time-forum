@@ -25,6 +25,8 @@ var (
 		TEMPLATES_PATH + "login.html",
 		TEMPLATES_PATH + "createpost.html",
 		TEMPLATES_PATH + "onlineusers.html",
+		TEMPLATES_PATH + "postslist.html",
+		TEMPLATES_PATH + "chat.html",
 	} // Files that are always served.
 )
 

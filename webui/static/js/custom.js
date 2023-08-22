@@ -4,6 +4,7 @@ import {addHoverEffectToPosts, createPostBtnListener, deletePostBtnListener} fro
 import {enableReactionsIfLoggedIn} from './reactions.js';
 import {expandCommentFormListener,cancelCommentFormListener,createCommentBtnListener} from './comments.js';
 import {toggleBold} from  './helpers.js';
+import { createConnection } from './chat.js'
 
 document.addEventListener('DOMContentLoaded', function () {
   if (window.location.pathname === "/" ||
@@ -32,6 +33,8 @@ document.addEventListener('DOMContentLoaded', function () {
   clearSignupModalAfterClosing();
   enableReactionsIfLoggedIn();
   deletePostBtnListener();
+
+  // createConnection();
 });
 
 const getNavbarHeight = () => {
@@ -49,7 +52,6 @@ const keepCategoriesStickyTop = (navbarHeight) => {
 const keepOnlineUsersStickyTop = (navbarHeight) => {
   const categoryWrapper = document.getElementById('categoryWrapper');
   const categoryWrapperHeight = categoryWrapper.offsetHeight;
-  console.log(categoryWrapperHeight);
   const onlineUsersWrapper = document.getElementById('onlineUsersWrapper');
   onlineUsersWrapper.style.top = navbarHeight + categoryWrapperHeight + 60 + 'px';
 }

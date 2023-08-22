@@ -28,7 +28,6 @@ func LoginPOST(app *application.Application) http.HandlerFunc {
 		var user *model.User
 		username := r.PostFormValue("username")
 		password := r.FormValue("password")
-fmt.Printf("username: %v, password: %v\n", username, password)
 		// if the form values are empty, send them back to login page (needs rework for better validation)
 		if username == "" || username == "undefined" {
 			HandleLoginError(app, w, "Username missing")
@@ -56,12 +55,12 @@ fmt.Printf("username: %v, password: %v\n", username, password)
 			HandleLoginError(app, w, "Wrong password")
 			return
 		}
-		
+
 		app.InfoLog.Printf("User %v signed in", username)
-		
+
 		// make the session for this user
 		session.New(app, w, user.ID)
-		
+
 		// Login was successful, send successful JSON response
 		json.NewEncoder(w).Encode(map[string]string{"status": "success"})
 	}
