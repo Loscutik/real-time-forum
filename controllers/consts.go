@@ -16,7 +16,11 @@ const (
 	F_AUTHORID     = "authorID"
 	F_THEME        = "title"
 	F_CATEGORIESID = "categoriesID"
+	F_LIKEBY       = "likedby"
+	F_DISLIKEBY    = "dislikedby"
 )
+
+const POST_PREVIEW_LENGTH = 450
 
 const USER_IMAGES_DIR = "./images"
 

@@ -11,16 +11,15 @@ import (
 
 // Opens a beautiful HTML 404 web page instead of the status 404 "Page not found"
 func NotFound(app *application.Application, w http.ResponseWriter, r *http.Request) {
-	app.ErrLog.Printf("wrong path: %s", r.URL.Path)
+	app.ErrLog.Output(2,fmt.Sprintf("wrong path: %s", r.URL.Path))
 
 	w.WriteHeader(http.StatusNotFound) // Sets status code at 404
 	if err := view.ExecuteError(w, r, http.StatusNotFound); err != nil {
-		app.ErrLog.Println(err)
+		app.ErrLog.Output(2,fmt.Sprintf("Execute NotFound page failed: %v",err))
 		http.NotFound(w, r)
 	}
 }
 
-// TODO add parametr funcName string
 func ServerError(app *application.Application, w http.ResponseWriter, r *http.Request, message string, err error) {
 	app.ErrLog.Output(2, fmt.Sprintf("fail handling the page %s: %s: %s\n%v", r.URL.Path, message, err, debug.Stack()))
 	http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -45,11 +44,11 @@ func MethodNotAllowed(app *application.Application, w http.ResponseWriter, r *ht
 }
 
 func Forbidden(app *application.Application, w http.ResponseWriter, r *http.Request) {
-	app.ErrLog.Printf("access was forbidden: %s", r.URL.Path)
+	app.ErrLog.Output(2,fmt.Sprintf("access was forbidden: %s", r.URL.Path))
 
 	w.WriteHeader(http.StatusForbidden) // Sets status code at 403
 	if err := view.ExecuteError(w, r, http.StatusForbidden); err != nil {
-		app.ErrLog.Println(err)
+		app.ErrLog.Output(2,fmt.Sprintf("Execute Forbidden page failed: %v",err))
 		http.Error(w, fmt.Sprintf("ERROR: %s. ", http.StatusText(http.StatusForbidden)), http.StatusForbidden)
 	}
 }

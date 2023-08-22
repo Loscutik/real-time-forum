@@ -10,61 +10,19 @@ import (
 
 	"forum/application"
 	"forum/errors"
-	"forum/logger"
 	"forum/model"
-	"forum/route/middleware/acl"
 	"forum/session"
 )
 
 // Respond to GET request with specific post
-func PostGET(app *application.Application) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		var err error
-		var user *model.User
-		var userID int
-		viewVars := make(map[string]any)
-
-		// add user to view vars if logged in
-		if val := r.Context().Value(acl.UserKey); val != nil { // we might want to store user id instead
-			if user = val.(*model.User); user != nil { // we can skip this?
-				viewVars["User"] = user
-				userID = user.ID
-			}
-		}
-
-		postId, err := strconv.Atoi(r.URL.Path[len("/post/"):])
-		if err != nil {
-			errors.NotFound(app, w, r)
-			return
-		}
-
-		// get the post to be rendered in the view
-		post, err := app.ForumData.GetPostByID(postId, userID)
-		if err != nil || post == nil {
-			logger.Error(err)
-			http.NotFound(w, r)
-			return
-		}
-
-		// get all categories that have posts
-		allCategories, err := app.ForumData.GetCategories()
-		if err != nil {
-			logger.Error(err)
-		}
-
-		viewVars["AllCategories"] = allCategories
-
-		viewVars["Categories"] = post.Categories
-
-		viewVars["Comments"] = post.Comments
-
-		viewVars["Post"] = post
-
-		if err := app.View.Execute(w, viewVars); err != nil {
-			errors.ServerError(app, w, r, "tamplate executing faild", err)
-			return
-		}
+func getPost(app *application.Application, postId int, userID int) (post *model.Post, err error) {
+	// get the post to be rendered in the view
+	post, err = app.ForumData.GetPostByID(postId, userID)
+	if err != nil {
+		return nil, err
 	}
+
+	return
 }
 
 // Proccess the post creation form
@@ -76,7 +34,7 @@ func CreatePostPOST(app *application.Application) http.HandlerFunc {
 		// check if the user is logged in
 
 		if sess, err = session.Get(app, w, r); err != nil {
-			errors.ServerError(app, w, r, fmt.Sprintf("func %s failed ", logger.GetCurrentFuncName()), err)
+			errors.ServerError(app, w, r, "getting a session failed", err)
 			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": err.Error()})
 			w.WriteHeader(http.StatusBadRequest)
 			return
@@ -90,7 +48,7 @@ func CreatePostPOST(app *application.Application) http.HandlerFunc {
 		}
 
 		dateCreate := time.Now()
-		fmt.Printf("form %#v",r)
+		fmt.Printf("form %#v", r)
 		title := r.PostFormValue(F_THEME)
 		text := r.PostFormValue(F_CONTENT)
 
@@ -110,7 +68,7 @@ func CreatePostPOST(app *application.Application) http.HandlerFunc {
 
 		categories := r.PostForm[F_CATEGORIESID]
 		if len(categories) == 0 {
-			app.ErrLog.Println("empty categories list")
+			app.ErrLog.Output(2, "empty categories list")
 			errMsg := "NO category"
 			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
 			return
@@ -120,7 +78,7 @@ func CreatePostPOST(app *application.Application) http.HandlerFunc {
 		for i, c := range categories {
 			id, err := strconv.Atoi(c)
 			if err != nil || id < 1 {
-				app.ErrLog.Printf("wrong cathegory id: %s, err: %s", r.PostFormValue(F_AUTHORID), err)
+				app.ErrLog.Output(2, fmt.Sprintf("wrong cathegory id: %s, err: %s", r.PostFormValue(F_AUTHORID), err))
 				errMsg := "Category missing"
 				json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
 				return
@@ -128,7 +86,7 @@ func CreatePostPOST(app *application.Application) http.HandlerFunc {
 
 			_, err = app.ForumData.GetCategoryByID(id)
 			if err != nil {
-				app.ErrLog.Printf("wrong cathegory id: %s, err: %s", r.PostFormValue(F_AUTHORID), err)
+				app.ErrLog.Output(2, fmt.Sprintf("wrong cathegory id: %s, err: %s", r.PostFormValue(F_AUTHORID), err))
 				errMsg := "Category missing"
 				json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
 				return

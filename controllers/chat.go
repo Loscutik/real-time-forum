@@ -27,6 +27,7 @@ func OpenChat(app *application.Application) http.HandlerFunc {
 
 		if hub, ok = app.Chats[chatID]; !ok {
 			hub = chat.NewHub()
+			app.Chats[chatID] = hub
 		}
 		go hub.Run()
 
@@ -35,7 +36,7 @@ func OpenChat(app *application.Application) http.HandlerFunc {
 	}
 }
 
-// serveWs handles websocket requests from the peer.
+// HandleChatWs handles websocket requests from the peer.
 func HandleChatWs(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var chatID string

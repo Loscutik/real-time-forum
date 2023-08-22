@@ -33,6 +33,9 @@ func New() (*Application, error) {
 		return &application, err
 	}
 
+	application.Chats = make(map[string]*chat.Hub)
+	application.Chats["test9999"] = chat.NewHub()
+
 	application.Upgrader = websocket.Upgrader{
 		ReadBufferSize:  1024,
 		WriteBufferSize: 1024,
