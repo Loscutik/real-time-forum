@@ -11,3 +11,8 @@ export function createConnection() {
         }
     };
 }
+
+export function scrollToChatBottom() {
+    var chatWindow = document.getElementById("chatMessages");
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+}

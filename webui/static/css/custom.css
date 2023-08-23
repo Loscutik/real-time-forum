@@ -112,13 +112,12 @@
     flex-grow: 1;
     overflow-y: auto;
     padding: 10px;
+    padding-left: 0px;
 }
 
 .message {
-    padding: 10px;
-    margin: 5px;
-    border-radius: 10px;
-    max-width: 70%;
+    margin: 5px 0px;
+    max-width: 60%;
     clear: both;
 }
 
@@ -127,14 +126,27 @@
     color: #888;
 }
 
-.sender .message-content {
-    background-color: #f0f0f0; /* Your color */
-    float: right; /* Aligns the message to the right */
+.message-bubble {
+    border-radius: 10px;
+    padding: 10px;
 }
 
-.receiver .message-content {
-    background-color: #e0e0e0; /* Their color */
-    float: left; /* Aligns the message to the left */
+.currentUser {
+    float: right;
+    text-align: end;
+}
+
+.currentUser .message-bubble {
+    background-color: #a6f5b7;
+    text-align: start;
+}
+
+.otherUser {
+    float: left;
+}
+
+.otherUser .message-bubble {
+    background-color: #e0e0e0;
 }
 
 #chatInputWrapper {

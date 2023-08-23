@@ -2,18 +2,58 @@
     <div class="chat-container col-lg-9 pt-4 ps-0">
         <h3 class="fw-bold fs-4">Chat with test1</h3>
         <div id="chatMessages">
-                <div class="message sender">
-                    <div class="message-info">Username - Date</div>
-                    <div class="message-content">Your message here</div>
+                <div class="message currentUser">
+                    <div class="message-info">test2 - 23.08.23</div>
+                    <div class="message-bubble">
+                        <span class="message-content">Hey there! How's your day going?</span>
+                    </div>
                 </div>
-                <div class="message receiver">
-                    <div class="message-info">Username - Date</div>
-                    <div class="message-content">Their message here</div>
+                <div class="message otherUser">
+                    <div class="message-info">test1 - 23.08.23</div>
+                    <div class="message-bubble">
+                        <span class="message-content">It's been a pretty good day so far. Working on a new project. You?</span>
+                    </div>
+                </div>
+                <div class="message currentUser">
+                    <div class="message-info">test2 - 23.08.23</div>
+                    <div class="message-bubble">
+                        <span class="message-content">Same here, just catching up on some reading. Have you seen the latest news about the space launch?</span>
+                    </div>
+                </div>
+                <div class="message otherUser">
+                    <div class="message-info">test1 - 23.08.23</div>
+                    <div class="message-bubble">
+                        <span class="message-content">Yeah, it's incredible how far technology has come. Speaking of technology, did you get the software update?</span>
+                    </div>
+                </div>
+                <div class="message currentUser">
+                    <div class="message-info">test2 - 23.08.23</div>
+                    <div class="message-bubble">
+                        <span class="message-content">Not yet, I've heard mixed reviews. I'm planning to do it over the weekend. By the way, are you joining the team meeting tomorrow?</span>
+                    </div>
+                </div>
+                <div class="message otherUser">
+                    <div class="message-info">test1 - 23.08.23</div>
+                    <div class="message-bubble">
+                        <span class="message-content">Absolutely, wouldn't miss it. Have you tried that new coffee place near the office?</span>
+                    </div>
+                </div>
+                <div class="message currentUser">
+                    <div class="message-info">test2 - 23.08.23</div>
+                    <div class="message-bubble">
+                        <span class="message-content">No, but I've heard great things about it. Maybe we can go there after the meeting?</span>
+                    </div>
+                </div>
+                <div class="message otherUser">
+                    <div class="message-info">test1 - 23.08.23</div>
+                    <div class="message-bubble">
+                        <span class="message-content">Sounds like a plan! Oh, and don't forget about the charity event on Saturday.</span>
+                    </div>
                 </div>
         </div>
         <div id="chatInputWrapper">
-            <input type="text" class="form-control form-control-lg" id="chatInput"
-            placeholder="Type message">
+            <textarea class="form-control form-control-lg fs-6" id="chatInput" rows="1" style="resize: none;" 
+            oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'" placeholder="Type message"></textarea>
             <a class="paper-plane" href="#!"><i class="fas fa-paper-plane"></i></a>
         </div>
     </div>

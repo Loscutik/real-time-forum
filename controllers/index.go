@@ -180,6 +180,8 @@ func getCategories(app *application.Application, viewVars *viewVarsMap) (allCate
 }
 
 func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.Category, user *model.User) (filter *model.Filter, err error) {
+	filter = &model.Filter{}
+
 	// get category filters
 	uQ := r.URL.Query()
 	var categoryID []int

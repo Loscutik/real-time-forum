@@ -4,7 +4,7 @@ import {addHoverEffectToPosts, createPostBtnListener, deletePostBtnListener} fro
 import {enableReactionsIfLoggedIn} from './reactions.js';
 import {expandCommentFormListener,cancelCommentFormListener,createCommentBtnListener} from './comments.js';
 import {toggleBold} from  './helpers.js';
-import { createConnection } from './chat.js'
+import { createConnection, scrollToChatBottom } from './chat.js'
 
 document.addEventListener('DOMContentLoaded', function () {
   if (window.location.pathname === "/" ||
@@ -34,6 +34,7 @@ document.addEventListener('DOMContentLoaded', function () {
   enableReactionsIfLoggedIn();
   deletePostBtnListener();
 
+  scrollToChatBottom();
   // createConnection();
 });
 
