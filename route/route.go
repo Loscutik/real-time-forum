@@ -62,7 +62,7 @@ func routes(app *application.Application) *http.ServeMux {
 	r := Mux{Mux: http.NewServeMux()}
 
 	r.Handle("/", GET).ThenFunc(controllers.Index(app))
-	r.Handle("/ws", GET).ThenFunc(controllers.IndexWs(app)) // TODO do we need GET here?
+	r.Handle("/ws", GET).ThenFunc(controllers.IndexWs(app))                  // TODO do we need GET here?
 	r.Handle("/post/create", POST).ThenFunc(controllers.CreatePostPOST(app)) // no alc, contoller handles it because need unifed way to report errors (session expired)
 	// r.Handle("/post/delete", POST).ThenFunc(controllers.DeletePost(app))
 

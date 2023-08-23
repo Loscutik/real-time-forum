@@ -57,7 +57,7 @@ search in the DB a post by the given ID
 */
 func (f *ForumModel) GetPostByID(id int, userID int) (*model.Post, error) {
 	query := `SELECT p.id, p.theme, p.content, p.images, p.authorID, u.name, u.dateCreate, c.id, c.name,  p.dateCreate, 
-				 count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END) 
+				 count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END), 
 				 (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 0
 				      WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 1
 					  ELSE -1 END)
@@ -114,9 +114,9 @@ func (f *ForumModel) GetPostByID(id int, userID int) (*model.Post, error) {
 
 	query = `-- select comments.
 		SELECT c.id, c.content, c.images, c.authorID, u.name, u.dateCreate, c.dateCreate, 
-			count(CASE WHEN cl.like THEN TRUE END), count(CASE WHEN NOT cl.like THEN TRUE END) 
-			(CASE WHEN p.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=true)  THEN 0
-				      WHEN p.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=false) THEN 1
+			count(CASE WHEN cl.like THEN TRUE END), count(CASE WHEN NOT cl.like THEN TRUE END), 
+			(CASE WHEN c.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=true)  THEN 0
+				      WHEN c.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=false) THEN 1
 					  ELSE -1 END)
 	    FROM comments c
 		LEFT JOIN users u ON u.id=c.authorID
@@ -309,17 +309,17 @@ func (f *ForumModel) getPostsByCondition(condition string, argumentsForCondition
 
 	// add the first post without condition
 	if rows.Next() {
-		post, category, author,  err := rowScanForPosts(rows)
+		post, category, author, err := rowScanForPosts(rows)
 		if err != nil {
-			return nil,  err
+			return nil, err
 		}
 		addNewPostStruct(&posts, post, category, author, &authors)
 	}
 
 	for rows.Next() {
-		post, category, author,  err := rowScanForPosts(rows)
+		post, category, author, err := rowScanForPosts(rows)
 		if err != nil {
-			return nil,  err
+			return nil, err
 		}
 
 		// found out do we need to add a new post or to add a category to the previouse post
@@ -333,10 +333,10 @@ func (f *ForumModel) getPostsByCondition(condition string, argumentsForCondition
 	}
 
 	if err := rows.Err(); err != nil {
-		return nil,  err
+		return nil, err
 	}
 
-	return posts,  nil
+	return posts, nil
 }
 
 /*

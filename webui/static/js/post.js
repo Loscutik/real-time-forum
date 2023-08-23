@@ -3,20 +3,20 @@ import {makePostRequest} from './helpers.js';
 // func to make post text and title change color when hovering on either one
 export const addHoverEffectToPosts = () => {
     const postTitles = document.querySelectorAll('.post-title');
-    const postPreviews = document.querySelectorAll('.card-body');
+    const postPreviews = document.querySelectorAll('.post-text-wrapper');
 
     postTitles.forEach(function (postTitle) {
         postTitle.addEventListener('mouseover', function () {
             const leftSection = postTitle.parentNode;
             const postHeader = leftSection.parentNode;
-            const postText = postHeader.parentNode.querySelector('.card-body');
+            const postText = postHeader.parentNode.querySelector('.post-text-wrapper');
             postText.classList.add('hovered');
         });
 
         postTitle.addEventListener('mouseout', function () {
             const leftSection = postTitle.parentNode;
             const postHeader = leftSection.parentNode;
-            const postText = postHeader.parentNode.querySelector('.card-body');
+            const postText = postHeader.parentNode.querySelector('.post-text-wrapper');
             postText.classList.remove('hovered');
         });
     });
