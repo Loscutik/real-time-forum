@@ -12,17 +12,51 @@ import (
 	"forum/errors"
 	"forum/model"
 	"forum/session"
+
+	"github.com/gorilla/websocket"
 )
 
+func createPostsPreview(posts []*model.Post) {
+	for _, post := range posts {
+		if len(post.Message.Content) < POST_PREVIEW_LENGTH {
+			continue
+		}
+		for i := POST_PREVIEW_LENGTH - 10; i < len(post.Message.Content); i++ { // find first space after 440 char
+			if string(post.Message.Content[i]) == " " {
+				post.Message.Content = post.Message.Content[0:i] + "..."
+				break
+			}
+		}
+	}
+}
+
 // Respond to GET request with specific post
-func getPost(app *application.Application, postId int, userID int) (post *model.Post, err error) {
-	// get the post to be rendered in the view
-	post, err = app.ForumData.GetPostByID(postId, userID)
-	if err != nil {
-		return nil, err
+func sendFullPost(app *application.Application, conn *websocket.Conn, postId int, sess *session.Session) error {
+	userID := 0
+	if sess.IsLoggedin() {
+		userID = sess.User.ID
 	}
 
-	return
+	post, err := app.ForumData.GetPostByID(postId, userID)
+	if err != nil {
+		return fmt.Errorf("GetPostByID failed: %v", err)
+	}
+
+	if post == nil {
+		return ErrNoPost
+	}
+
+	// Create message
+	message := application.Message{
+		Type:    "fullPostAndCommentsReply",
+		Payload: post,
+	}
+
+	if err = conn.WriteJSON(message); err != nil {
+		return fmt.Errorf("WrriteJSON failed: %v", err)
+	}
+
+	return nil
 }
 
 // Proccess the post creation form

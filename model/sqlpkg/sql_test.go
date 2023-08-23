@@ -434,9 +434,9 @@ func TestInsertUser(t *testing.T) {
 	fmt.Println("--- add a user with the existing name ---")
 	n, err := f.InsertUser("ussertets1", "emailt1", []byte("pas"), time.Now())
 	fmt.Printf("n= %d, err= %v\n", n, err)
-	n, err = f.AddUser("ussertetsA", "emailtA", []byte("pas"), time.Now())
+	user, err := f.AddUser("ussertetsA", "emailtA", []byte("pas"), time.Now())
 
-	fmt.Printf("n= %d, err= %v\n", n, err)
+	fmt.Printf("user= %v, err= %v\n", user, err)
 }
 
 func TestGetUserBySession(t *testing.T) {

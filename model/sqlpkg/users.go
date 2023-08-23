@@ -190,20 +190,26 @@ func (f *ForumModel) CheckUserByEmail(email string) error {
 /*
 adds the user to DB
 */
-func (f *ForumModel) AddUser(name, email string, password []byte, dateCreate time.Time) (int, error) {
+func (f *ForumModel) AddUser(name, email string, password []byte, dateCreate time.Time) (*model.User, error) {
 	id, err := f.InsertUser(name, email, password, dateCreate)
 	if err != nil {
 		errUnique := f.CheckUserByName(name)
 		if errUnique == nil {
-			return 0, model.ErrUniqueUserName
+			return nil, model.ErrUniqueUserName
 		}
 		errUnique = f.CheckUserByEmail(email)
 		if errUnique == nil {
-			return 0, model.ErrUniqueUserEmail
+			return nil, model.ErrUniqueUserEmail
 		}
 	}
+	user:=model.User{
+		ID: id,
+		Name: name, 
+		Email: email, 
+		DateCreate: dateCreate,
+	}
 
-	return id, nil
+	return &user, nil
 }
 
 /*

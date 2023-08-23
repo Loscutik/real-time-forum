@@ -110,13 +110,12 @@ func Get(app *application.Application, w http.ResponseWriter, r *http.Request) (
 
 	if session.timeToExpired() < TIME_BEFORE_AFTER_REFRESH*time.Second {
 		// refresh the session
-		newSessionToken, expiresAt, err := New(app, w, user.ID)
+		session, err = New(app, w, user)
 		if err != nil {
 			return nil, fmt.Errorf("session creating failed: %w", err)
 		}
 
-		session.User.Uuid = newSessionToken.String()
-		session.User.ExpirySession = sql.NullTime{Time: expiresAt, Valid: true}
+		return session, nil
 	}
 
 	// user was found and their time was not expired or was renewed:
@@ -124,24 +123,28 @@ func Get(app *application.Application, w http.ResponseWriter, r *http.Request) (
 	return session, nil
 }
 
-func New(app *application.Application, w http.ResponseWriter, id int) (uuid.UUID, time.Time, error) {
+func New(app *application.Application, w http.ResponseWriter, user *model.User) (*Session, error) {
 	expiresAt := time.Now().Add(EXP_SESSION)
 	newSessionToken, err := uuid.NewV4()
 	if err != nil {
-		return newSessionToken, expiresAt, fmt.Errorf("UUID creating failed: %w", err)
+		return nil, fmt.Errorf("UUID creating failed: %w", err)
 	}
 
-	err = app.ForumData.AddUsersSession(id, newSessionToken.String(), expiresAt)
+	err = app.ForumData.AddUsersSession(user.ID, newSessionToken.String(), expiresAt)
 	if err != nil {
-		return newSessionToken, expiresAt, fmt.Errorf("adding session failed: %w", err)
+		return nil, fmt.Errorf("adding session failed: %w", err)
 	}
 
-	app.InfoLog.Printf("session tocken %s is added for the user ID %d", newSessionToken.String(), id)
+	app.InfoLog.Printf("session tocken %s is added for the user ID %d", newSessionToken.String(), user.ID)
 
 	http.SetCookie(w, &http.Cookie{
 		Name:    SESSION_TOKEN,
 		Value:   newSessionToken.String(),
 		Expires: expiresAt,
 	})
-	return newSessionToken, expiresAt, nil
+
+	user.Uuid = newSessionToken.String()
+	user.ExpirySession = sql.NullTime{Time: expiresAt, Valid: true}
+
+	return &Session{loginStatus: loggedin, User: user}, nil
 }

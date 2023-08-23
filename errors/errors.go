@@ -69,3 +69,18 @@ func WebSocketError(app *application.Application, conn *websocket.Conn, errmessa
 		return
 	}
 }
+
+func WebSocketInfo(app *application.Application, conn *websocket.Conn, errmessage string) {
+	app.InfoLog.Printf("send a message through websocket connection: %s\n", errmessage)
+
+	message := application.Message{
+		Type:    "ERROR",
+		Payload: errmessage,
+	}
+
+	// Send scores to front-end
+	if err := conn.WriteJSON(message); err != nil {
+		app.ErrLog.Output(2, fmt.Sprintf("can't send error message to websocket connecton to %s: %v\nDebug Stack:  %v", conn.RemoteAddr(), err, debug.Stack()))
+		return
+	}
+}

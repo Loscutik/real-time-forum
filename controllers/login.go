@@ -12,6 +12,7 @@ import (
 	"forum/model"
 	"forum/session"
 
+	"github.com/gorilla/websocket"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -22,48 +23,60 @@ func HandleLoginError(app *application.Application, w http.ResponseWriter, errMs
 }
 
 // Process the login form
-func LoginPOST(app *application.Application) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		var err error
-		var user *model.User
-		username := r.PostFormValue("username")
-		password := r.FormValue("password")
-		// if the form values are empty, send them back to login page (needs rework for better validation)
-		if username == "" || username == "undefined" {
-			HandleLoginError(app, w, "Username missing")
-			return
-		}
-		if password == "" || password == "undefined" {
-			HandleLoginError(app, w, "No password entered")
-			return
-		}
-
-		// Does the given username exist in database?
-		if user, err = app.ForumData.GetUserByName(username); err != nil {
-
-			if err == model.ErrNoRecord {
-				HandleLoginError(app, w, fmt.Sprintf("User \"%s\" doesn't exist", username))
-				return
-			}
-
-			errors.ServerError(app, w, r, "Login attempt failed", err)
-			return
-			// Does the password match?
-		}
-
-		if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
-			HandleLoginError(app, w, "Wrong password")
-			return
-		}
-
-		app.InfoLog.Printf("User %v signed in", username)
-
-		// make the session for this user
-		session.New(app, w, user.ID)
-
-		// Login was successful, send successful JSON response
-		json.NewEncoder(w).Encode(map[string]string{"status": "success"})
+func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, userCredentials userCredentials, sess *session.Session) error {
+	if sess.IsLoggedin() {
+		return fmt.Errorf("a user has already logged in")
 	}
+
+	var err error
+	var user *model.User
+	// username := r.PostFormValue("username")
+	// password := r.FormValue("password")
+
+	// if the form values are empty, send them back to login page (needs rework for better validation)
+	if userCredentials.username == "" || userCredentials.username == "undefined" {
+		errors.WebSocketInfo(app, conn, "Username missing")
+		return nil
+	}
+	if userCredentials.password == "" || userCredentials.password == "undefined" {
+		errors.WebSocketInfo(app, conn, "Passwor missing")
+		return nil
+	}
+
+	// Does the given username exist in database?
+	if user, err = app.ForumData.GetUserByName(userCredentials.username); err != nil {
+		if err == model.ErrNoRecord {
+			errors.WebSocketInfo(app, conn, fmt.Sprintf("User \"%s\" doesn't exist", userCredentials.username))
+			return nil
+		}
+
+		return fmt.Errorf("GetUserByName failed %v", err)
+		// Does the password match?
+	}
+
+	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(userCredentials.password)); err != nil {
+		errors.WebSocketInfo(app, conn, "Wrong password")
+		return nil
+	}
+
+	app.InfoLog.Printf("User %v signed in", userCredentials.username)
+
+	sess, err = session.New(app, w, user)
+	if err != nil {
+		return fmt.Errorf("session creation failed: %v", err)
+	}
+
+	// Create message
+	message := application.Message{
+		Type:    "loginReply",
+		Payload: "success", // TODO should this send something, like username
+	}
+
+	if err = conn.WriteJSON(message); err != nil {
+		return fmt.Errorf("WrriteJSON failed: %v", err)
+	}
+
+	return nil
 }
 
 // Logging out handler/controller

@@ -1,6 +1,8 @@
 package controllers
 
 import (
+	"errors"
+
 	"forum/model"
 )
 
@@ -28,6 +30,14 @@ const (
 	MaxFileUploadSize = 20 << 20               // 20MB
 	MaxUploadSize     = 10 * MaxFileUploadSize // 10 files by 20MB
 )
+
+var (
+	ErrNoPost = errors.New("could not find post") // TODO: perhaps ErrMissedPost would be better
+)
+
+type userCredentials struct {
+	username, email,password string
+}
 
 type likesStorage struct {
 	Post, Comment string

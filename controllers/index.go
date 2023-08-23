@@ -14,11 +14,11 @@ import (
 	"forum/model"
 	"forum/route/middleware/acl"
 	"forum/session"
+
+	"github.com/gorilla/websocket"
 )
 
 type viewVarsMap map[string]any
-
-
 
 // Home/Index page handler/controller
 func Index(app *application.Application) http.HandlerFunc {
@@ -83,55 +83,44 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		var message application.Message
 		for {
+			var message application.Message
 			err := conn.ReadJSON(&message)
+			fmt.Printf("message: %#v\n", message)
 			if err != nil {
 				errors.ServerError(app, w, r, "error during message reading", err)
 				return
 			}
 
-			// TODO: how to handle conn if there is an error
 			switch message.Type {
 			case "fullPostAndCommentsRequest":
-				payload, ok := message.Payload.(string)
-				if !ok {
-					errors.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("Invalid payload for postID %#v", message.Payload))
-					return
+				postId,ok:=parsePayloadToInt(app,conn, message.Payload)
+				if !ok{
+					return // TODO: parsePayload send error	message to client, should it return an error instead?
 				}
 
-				postId, err := strconv.Atoi(payload)
+				err = sendFullPost(app, conn, postId, sess)
 				if err != nil {
-					errors.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("Invalid postID %s", payload))
-					return
+					if err == ErrNoPost {
+						errors.WebSocketError(app, conn, fmt.Sprintf("Could not find post with id %d", postId), nil) // TODO should it return(close connection)?
+					} else {
+						errors.WebSocketError(app, conn, "sending message failed", err)
+						return
+					}
+				}
+			case "loginRequest":
+				userCredentials,ok:=parsePayloadToUserCredential(app,conn, message.Payload)
+				if !ok{
+					return // TODO: parsePayload send error	message to client, should it return an error instead?
 				}
 
-				userID := 0
-				if sess.IsLoggedin() {
-					userID = sess.User.ID
-				}
-
-				post, err := getPost(app, postId, userID)
+				err = sendLoginReply(app, w,conn, userCredentials, sess)
 				if err != nil {
-					errors.ServerError(app, w, r, fmt.Sprintf("getting post for id %d failed", postId), err)
-					return
+					errors.WebSocketError(app, conn, "Login attempt failed", err)
+					return 
 				}
-				if post == nil {
-					errors.NotFound(app, w, r)
-					return
-				}
+				
 
-				// Create message
-				message = application.Message{
-					Type:    "fullPostAndCommentsReply",
-					Payload: post,
-				}
-
-				// Send scores to front-end
-				if err := conn.WriteJSON(message); err != nil {
-					errors.ServerError(app, w, r, "writeJSON failed", err)
-					return
-				}
 			default:
 				app.ErrLog.Printf("unknown type message received: %s", message.Type)
 
@@ -177,8 +166,6 @@ func getCategories(app *application.Application, viewVars *viewVarsMap) (allCate
 }
 
 func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.Category, user *model.User) (filter *model.Filter, err error) {
-	filter = &model.Filter{}
-
 	// get category filters
 	uQ := r.URL.Query()
 	var categoryID []int
@@ -196,14 +183,9 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 		(*viewVars)["CurrentCategory"] = currentCategory
 	}
 
-	filter.CategoryID = categoryID
-
-	// filter = &model.Filter{
-	// 	AuthorID:         0,
-	// 	CategoryID:       categoryID,
-	// 	LikedByUserID:    0,
-	// 	DisLikedByUserID: 0,
-	// }
+	filter = &model.Filter{
+		CategoryID: categoryID,
+	}
 
 	// get author's filters
 	if user != nil {
@@ -221,16 +203,29 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 	return
 }
 
-func createPostsPreview(posts []*model.Post) {
-	for _, post := range posts {
-		if len(post.Message.Content) < POST_PREVIEW_LENGTH {
-			continue
-		}
-		for i := POST_PREVIEW_LENGTH - 10; i < len(post.Message.Content); i++ { // find first space after 440 char
-			if string(post.Message.Content[i]) == " " {
-				post.Message.Content = post.Message.Content[0:i] + "..."
-				break
-			}
-		}
+func parsePayloadToInt(app *application.Application, conn *websocket.Conn,payload any)(int, bool){
+	str, ok := payload.(string)
+	if !ok {
+		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for postID %#v", payload), fmt.Errorf("type assertion failed"))
+		return 0, false
 	}
+
+	number, err := strconv.Atoi(str)
+	if err != nil {
+		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid postID %s", str), err)
+		return 0, false
+	}
+
+	return number, true
 }
+
+func parsePayloadToUserCredential(app *application.Application, conn *websocket.Conn,payload any)(userCredentials, bool){
+	uC, ok := payload.(userCredentials)
+	if !ok {
+		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for postID %#v", payload), fmt.Errorf("type assertion failed"))
+		return uC, false
+	}
+
+	return uC, true
+}
+

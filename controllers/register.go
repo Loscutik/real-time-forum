@@ -47,11 +47,12 @@ func RegisterPOST(app *application.Application) http.HandlerFunc {
 			errors.ServerError(app, w, r, "password crypting failed", err)
 			return
 		}
-
 		// add a user  to DB
-		id, err := app.ForumData.AddUser(username, email, passwordHash, time.Now())
+		now:=time.Now()
+		user, err := app.ForumData.AddUser(username, email, passwordHash,now)
 		if err == nil { // the user is added - redirect to success page
-			_, _, err := session.New(app, w, id)
+			
+			 _, err := session.New(app, w, user)
 			if err != nil {
 				errors.ServerError(app, w, r, "session creation failed", err)
 				return
