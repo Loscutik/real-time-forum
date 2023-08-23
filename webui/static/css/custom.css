@@ -40,6 +40,10 @@
 
 /* ------------------------------ POSTS LIST --------------------------- */
 
+/* #postsList {
+    display: none;
+} */
+
 .post-title {
     color: var(--text-dark);
     cursor: pointer;
@@ -66,6 +70,7 @@
 }
 
 /* ---------------------------- LIKES/DISLIKE ------------------------- */
+
 .giveLike {
     color: #01d201;
 }
@@ -73,8 +78,6 @@
 .giveDislike {
     color: #d20101;
 }
-
-
 
 /* ------------------------------ CATEGORIES -------------------------- */
 
@@ -105,10 +108,17 @@
     background-color: #01d201;
 }
 
-/* --------------------------------- CHAT ----------------------------- */
+/* --------------------------- FULL POST VIEW ------------------------- */
 
-.chat-container {
-    display: flex;
+#fullPostContainer {
+    display: none;
+}
+
+/* ------------------------------ CHAT VIEW --------------------------- */
+
+#chat-container {
+    display: none;
+    /* display: flex; */
     flex-direction: column;
     height: 83vh;
 }

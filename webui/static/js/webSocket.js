@@ -11,10 +11,15 @@ export function initializeWebSocket() {
         console.log("Websocket connection closed")
     };
 
-    socket.onmessage = function(evt) {
-        console.log(evt)
-    };
-}
+    socket.onmessage = function(event) {
+        const message = JSON.parse(event.data);
+        switch (message.type) {
+            case 'fullPostAndCommentsReply':
+                const showFullPostEvent = new CustomEvent('fullPostReceived', { detail: message.payload });
+                window.dispatchEvent(showFullPostEvent);
+        };
+    }
+};
 
 export function sendPostRequest(postId) {
     socket.send(JSON.stringify({ Type: 'fullPostAndCommentsRequest', Payload: postId.toString() }));

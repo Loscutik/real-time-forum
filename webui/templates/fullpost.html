@@ -1,36 +1,34 @@
-{{define "title"}}{{.Post.Title}}{{end}}
-{{define "main"}}
-<div class="container mb-5">
+{{define "fullpost"}}
+<div id="fullPostContainer" class="col-lg-9 pt-4 ps-0">
     <div class="card mb-3 border-0 pb-3">
         <div class="card-header d-flex bg-transparent border-0 ps-0 pb-0 justify-content-between">
             <div class="left-section d-flex align-items-center">
-                <span class="post-title fw-bolder fs-5 text-decoration-none me-2">
-                    {{.Post.Title}}</span>
+                <span id="fullPostTitle" class="post-title fw-bolder fs-5 text-decoration-none me-2">
+                    Test title</span>
             </div>
             <div class="right-section d-flex flex-nowrap align-items-center">
-                <span class="username me-3">{{.Post.Author}}</span>
+                <span id="fullPostUsername" class="username me-3">testAccount</span>
                 <i class="giveLike reaction fa-regular fa-thumbs-up fa-xl me-1" data-id="{{.Post.Id}}" data-selected="{{.Post.UserLiked}}"></i>
-                <span class="like-count me-3">{{.Post.Likes}}</span>
+                <span class="like-count me-3">3</span>
                 <i class="giveDislike reaction fa-regular fa-thumbs-up fa-flip-vertical fa-xl me-1" data-id="{{.Post.Id}}" data-selected="{{.Post.UserDisliked}}"></i>
-                <span class="dislike-count me-3">{{.Post.Dislikes}}</span>
+                <span class="dislike-count me-3">4</span>
                 <i class="fa-regular fa-comment fa-xl me-1"></i>
-                <span class="comment-count">{{.Post.CommentsQty}}</span>
+                <span class="comment-count">5</span>
             </div>
         </div>
         <!-- Categories -->
         <div class="col-lg-3 ps-0 pe-0">
             <div id="categoryWrapper" class="sticky-top">
                 <div id="categories" class="d-flex flex-wrap align-items-start">
-                    {{range .Categories}}
-                        <a href="/?category={{.Id}}" class="categoryBubble">{{.Category}}</a>
-                    {{end}}
+                    <a href="/?category={{.Id}}" class="categoryBubble">trees</a>
+                    <a href="/?category={{.Id}}" class="categoryBubble">tigers</a>
                 </div>
             </div>
         </div>
         <!-- Text -->
         <div class="card-body text-decoration-none ps-0 pt-1">
             <p class="post-text mb-0">
-                {{.Post.Text}}
+                Test text test text test texttest texttest texttest texttest texttest texttest texttest texttest texttest texttest texttest texttest text
             </p>
         </div>
         {{if eq .User.Id .Post.UserId}}
@@ -42,7 +40,6 @@
         {{end}}
     </div>
     <!-- Comments -->
-    {{if eq .Authenticated true}}
     <form id="createCommentForm" method="post">
         <div class="form-floating mb-3">
             <textarea id="newCommentText" class="form-control" placeholder=" "></textarea>
@@ -54,7 +51,6 @@
         </div>
         <input id="newCommentPostId" value="{{.Post.Id}}" hidden/>
     </form>
-    {{end}}
     {{range .Comments}}
         <div class="comment-box card mb-3 p-3 pt-1 border-0">
             <div class="card-header d-flex bg-transparent border-0 ps-0 pb-1 pe-0 justify-content-between">
