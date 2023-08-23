@@ -54,15 +54,15 @@ func AddUser(app *application.Application) func(h http.Handler) http.Handler {
 			}
 
 			if !sess.IsLoggedin() {
-				app.InfoLog.Printf("no logged user is on %s ",r.Host)
+				app.InfoLog.Printf("no logged user is on %s ", r.Host)
 				h.ServeHTTP(w, r)
 				return
 			}
 
-	// 		// Set authenticated for the template
-	// if v.Authenticated { //TODO change this behavior
-	// 	v.Vars["Authenticated"] = true
-	// }
+			// 		// Set authenticated for the template
+			// if v.Authenticated { //TODO change this behavior
+			// 	v.Vars["Authenticated"] = true
+			// }
 
 			app.InfoLog.Printf("user %s is added to the context", sess.User.Name)
 			ctx := context.WithValue(r.Context(), UserKey, sess.User)

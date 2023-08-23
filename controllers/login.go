@@ -88,12 +88,12 @@ func Logout(app *application.Application) http.HandlerFunc {
 				Expires: time.Now(),
 			})
 		}
-		//w.WriteHeader(200)
+		// w.WriteHeader(200)
 		fmt.Fprint(w, `{"status": "success"}`)
 
 		// json.NewEncoder(w).Encode(map[string]string{"status": "success"})
 
 		// Logout was successful and send them back to home page
-		//http.Redirect(w, r, "/", http.StatusFound)
+		// http.Redirect(w, r, "/", http.StatusFound)
 	}
 }

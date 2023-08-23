@@ -7,21 +7,23 @@ import (
 
 	"forum/application"
 	"forum/view"
+
+	"github.com/gorilla/websocket"
 )
 
 // Opens a beautiful HTML 404 web page instead of the status 404 "Page not found"
 func NotFound(app *application.Application, w http.ResponseWriter, r *http.Request) {
-	app.ErrLog.Output(2,fmt.Sprintf("wrong path: %s", r.URL.Path))
+	app.ErrLog.Output(2, fmt.Sprintf("wrong path: %s", r.URL.Path))
 
 	w.WriteHeader(http.StatusNotFound) // Sets status code at 404
 	if err := view.ExecuteError(w, r, http.StatusNotFound); err != nil {
-		app.ErrLog.Output(2,fmt.Sprintf("Execute NotFound page failed: %v",err))
+		app.ErrLog.Output(2, fmt.Sprintf("Execute NotFound page failed: %v", err))
 		http.NotFound(w, r)
 	}
 }
 
 func ServerError(app *application.Application, w http.ResponseWriter, r *http.Request, message string, err error) {
-	app.ErrLog.Output(2, fmt.Sprintf("fail handling the page %s: %s: %s\n%v", r.URL.Path, message, err, debug.Stack()))
+	app.ErrLog.Output(2, fmt.Sprintf("fail handling the page %s: %s. ERR: %v\nDebug Stack:  %v", r.URL.Path, message, err, debug.Stack()))
 	http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 }
 
@@ -44,11 +46,26 @@ func MethodNotAllowed(app *application.Application, w http.ResponseWriter, r *ht
 }
 
 func Forbidden(app *application.Application, w http.ResponseWriter, r *http.Request) {
-	app.ErrLog.Output(2,fmt.Sprintf("access was forbidden: %s", r.URL.Path))
+	app.ErrLog.Output(2, fmt.Sprintf("access was forbidden: %s", r.URL.Path))
 
 	w.WriteHeader(http.StatusForbidden) // Sets status code at 403
 	if err := view.ExecuteError(w, r, http.StatusForbidden); err != nil {
-		app.ErrLog.Output(2,fmt.Sprintf("Execute Forbidden page failed: %v",err))
+		app.ErrLog.Output(2, fmt.Sprintf("Execute Forbidden page failed: %v", err))
 		http.Error(w, fmt.Sprintf("ERROR: %s. ", http.StatusText(http.StatusForbidden)), http.StatusForbidden)
+	}
+}
+
+func WebSocketError(app *application.Application, conn *websocket.Conn, errmessage string, err error) {
+	app.ErrLog.Output(2, fmt.Sprintf("handling websocket connection to %s faild: %s. ERR: %v\nDebug Stack:  %v", conn.LocalAddr(), errmessage, err, debug.Stack()))
+
+	message := application.Message{
+		Type:    "ERROR",
+		Payload: errmessage,
+	}
+
+	// Send scores to front-end
+	if err := conn.WriteJSON(message); err != nil {
+		app.ErrLog.Output(2, fmt.Sprintf("can't send error message to websocket connecton to %s: %v\nDebug Stack:  %v", conn.RemoteAddr(), err, debug.Stack()))
+		return
 	}
 }

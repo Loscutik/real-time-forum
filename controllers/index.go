@@ -18,10 +18,7 @@ import (
 
 type viewVarsMap map[string]any
 
-type Message struct {
-	Type    string      `json:"type"`
-	Payload interface{} `json:"payload"`
-}
+
 
 // Home/Index page handler/controller
 func Index(app *application.Application) http.HandlerFunc {
@@ -86,7 +83,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		var message Message
+		var message application.Message
 		for {
 			err := conn.ReadJSON(&message)
 			if err != nil {
@@ -125,7 +122,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				}
 
 				// Create message
-				message := Message{
+				message = application.Message{
 					Type:    "fullPostAndCommentsReply",
 					Payload: post,
 				}
