@@ -4,7 +4,9 @@ import {addHoverEffectToPosts, createPostBtnListener, deletePostBtnListener} fro
 import {enableReactionsIfLoggedIn} from './reactions.js';
 import {expandCommentFormListener,cancelCommentFormListener,createCommentBtnListener} from './comments.js';
 import {toggleBold} from  './helpers.js';
-import { createConnection } from './chat.js'
+import { initializeWebSocket } from './webSocket.js'
+import { getNavbarHeight, keepCategoriesStickyTop, keepOnlineUsersStickyTop, scrollToChatBottom } from './layoutHelpers.js'
+import { addPostClickListeners } from "./viewManager.js"
 
 document.addEventListener('DOMContentLoaded', function () {
   if (window.location.pathname === "/" ||
@@ -34,24 +36,8 @@ document.addEventListener('DOMContentLoaded', function () {
   enableReactionsIfLoggedIn();
   deletePostBtnListener();
 
-  // createConnection();
+  initializeWebSocket();
+  addPostClickListeners(); //TODO Move to separate views js file
+  scrollToChatBottom(); //TODO Move to separate views js file
 });
 
-const getNavbarHeight = () => {
-  const navbar = document.querySelector('.navbar');
-  return navbar.offsetHeight
-}
-
-//Keep categories from hiding when scrolling
-const keepCategoriesStickyTop = (navbarHeight) => {
-  const categoryWrapper = document.querySelector('#categoryWrapper');
-  categoryWrapper.style.top = navbarHeight + 40 + 'px';
-}
-
-//Keep online users from hiding when scrolling
-const keepOnlineUsersStickyTop = (navbarHeight) => {
-  const categoryWrapper = document.getElementById('categoryWrapper');
-  const categoryWrapperHeight = categoryWrapper.offsetHeight;
-  const onlineUsersWrapper = document.getElementById('onlineUsersWrapper');
-  onlineUsersWrapper.style.top = navbarHeight + categoryWrapperHeight + 60 + 'px';
-}

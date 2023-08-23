@@ -27,6 +27,7 @@ var (
 		TEMPLATES_PATH + "onlineusers.html",
 		TEMPLATES_PATH + "postslist.html",
 		TEMPLATES_PATH + "chat.html",
+		TEMPLATES_PATH + "fullpost.html",
 	} // Files that are always served.
 )
 

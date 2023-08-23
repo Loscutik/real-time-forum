@@ -3,7 +3,8 @@
 {{define "main"}}
 <div class="container ps-2 ms-6 pe-0">
     <div class="row ps-0 pe-0">
-        <!-- {{template "postslist" .}} -->
+        {{template "postslist" .}}
+        {{template "fullpost" .}}
         {{template "chat" .}}
         <div class="d-flex flex-column col-lg-3 ps-0 pe-0">
             {{template "categories" .}}

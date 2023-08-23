@@ -38,10 +38,15 @@
     display: auto;
 }
 
-/* -------------------------------- POSTS ----------------------------- */
+/* ------------------------------ POSTS LIST --------------------------- */
+
+/* #postsList {
+    display: none;
+} */
 
 .post-title {
     color: var(--text-dark);
+    cursor: pointer;
 }
 
 #postsList .post-title:hover {
@@ -50,6 +55,10 @@
 
 .post-title.hovered {
     color: var(--hover-blue);
+}
+
+.post-text-wrapper {
+    cursor: pointer;
 }
 
 #postsList .card-body:hover .post-text {
@@ -61,6 +70,7 @@
 }
 
 /* ---------------------------- LIKES/DISLIKE ------------------------- */
+
 .giveLike {
     color: #01d201;
 }
@@ -68,8 +78,6 @@
 .giveDislike {
     color: #d20101;
 }
-
-
 
 /* ------------------------------ CATEGORIES -------------------------- */
 
@@ -100,10 +108,17 @@
     background-color: #01d201;
 }
 
-/* --------------------------------- CHAT ----------------------------- */
+/* --------------------------- FULL POST VIEW ------------------------- */
 
-.chat-container {
-    display: flex;
+#fullPostContainer {
+    display: none;
+}
+
+/* ------------------------------ CHAT VIEW --------------------------- */
+
+#chat-container {
+    display: none;
+    /* display: flex; */
     flex-direction: column;
     height: 83vh;
 }
@@ -112,13 +127,12 @@
     flex-grow: 1;
     overflow-y: auto;
     padding: 10px;
+    padding-left: 0px;
 }
 
 .message {
-    padding: 10px;
-    margin: 5px;
-    border-radius: 10px;
-    max-width: 70%;
+    margin: 5px 0px;
+    max-width: 60%;
     clear: both;
 }
 
@@ -127,14 +141,27 @@
     color: #888;
 }
 
-.sender .message-content {
-    background-color: #f0f0f0; /* Your color */
-    float: right; /* Aligns the message to the right */
+.message-bubble {
+    border-radius: 10px;
+    padding: 10px;
 }
 
-.receiver .message-content {
-    background-color: #e0e0e0; /* Their color */
-    float: left; /* Aligns the message to the left */
+.currentUser {
+    float: right;
+    text-align: end;
+}
+
+.currentUser .message-bubble {
+    background-color: #a6f5b7;
+    text-align: start;
+}
+
+.otherUser {
+    float: left;
+}
+
+.otherUser .message-bubble {
+    background-color: #e0e0e0;
 }
 
 #chatInputWrapper {
