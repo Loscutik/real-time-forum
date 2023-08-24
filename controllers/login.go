@@ -23,9 +23,9 @@ func HandleLoginError(app *application.Application, w http.ResponseWriter, errMs
 }
 
 // Process the login form
-func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, userCredentials userCredentials, sess *session.Session) error {
+func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, userCredentials userCredentials, sess *session.Session) (*session.Session,error) {
 	if sess.IsLoggedin() {
-		return fmt.Errorf("a user has already logged in")
+		return sess, fmt.Errorf("a user has already logged in")
 	}
 
 	var err error
@@ -34,49 +34,53 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 	// password := r.FormValue("password")
 
 	// if the form values are empty, send them back to login page (needs rework for better validation)
-	if userCredentials.username == "" || userCredentials.username == "undefined" {
+	if userCredentials.Username == "" || userCredentials.Username == "undefined" {
 		errors.WebSocketInfo(app, conn, "Username missing")
-		return nil
+		return sess, nil
 	}
-	if userCredentials.password == "" || userCredentials.password == "undefined" {
+	if userCredentials.Password == "" || userCredentials.Password == "undefined" {
 		errors.WebSocketInfo(app, conn, "Password missing")
-		return nil
+		return sess, nil
 	}
 
 	// Does the given username exist in database?
-	if user, err = app.ForumData.GetUserByName(userCredentials.username); err != nil {
+	if user, err = app.ForumData.GetUserByName(userCredentials.Username); err != nil {
 		if err == model.ErrNoRecord {
-			errors.WebSocketInfo(app, conn, fmt.Sprintf("User \"%s\" doesn't exist", userCredentials.username))
-			return nil
+			errors.WebSocketInfo(app, conn, fmt.Sprintf("User \"%s\" doesn't exist", userCredentials.Username))
+			return sess, nil
 		}
 
-		return fmt.Errorf("GetUserByName failed %v", err)
-		// Does the password match?
+		return sess, fmt.Errorf("GetUserByName failed %v", err)
 	}
-
-	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(userCredentials.password)); err != nil {
+	
+	// Does the password match?
+	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(userCredentials.Password)); err != nil {
 		errors.WebSocketInfo(app, conn, "Wrong password")
-		return nil
+		return sess, nil
 	}
 
-	app.InfoLog.Printf("User %v signed in", userCredentials.username)
+	app.InfoLog.Printf("User %v signed in", userCredentials.Username)
 
-	sess, err = session.New(app, w, user)
+	newSess, err := session.New(app, w, user)
 	if err != nil {
-		return fmt.Errorf("session creation failed: %v", err)
+		return sess,fmt.Errorf("session creation failed: %v", err)
 	}
 
 	// Create message
+	payload, err := json.Marshal(newSess)
+	if err != nil {
+		return sess,fmt.Errorf("marshaling new session failed: %v", err)
+	}
 	message := application.Message{
 		Type:    "loginReply",
-		Payload: "success", // TODO should this send something, like username
+		Payload: payload, // TODO should this send something, like username
 	}
-
+	fmt.Printf("payload for sending: %s\n", payload)
 	if err = conn.WriteJSON(message); err != nil {
-		return fmt.Errorf("WriteJSON failed: %v", err)
+		return sess,fmt.Errorf("WriteJSON failed: %v", err)
 	}
 
-	return nil
+	return newSess, nil
 }
 
 // Logging out handler/controller

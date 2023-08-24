@@ -47,9 +47,14 @@ func sendFullPost(app *application.Application, conn *websocket.Conn, postId int
 	}
 
 	// Create message
+	payload,err:=json.Marshal(post)
+	if err != nil {
+		return fmt.Errorf("marshaling post failed: %v", err)
+	}
+	
 	message := application.Message{
 		Type:    "fullPostAndCommentsReply",
-		Payload: post,
+		Payload: payload,
 	}
 
 	if err = conn.WriteJSON(message); err != nil {

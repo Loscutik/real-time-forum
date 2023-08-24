@@ -45,15 +45,18 @@ func (f *ForumModel) GetUserByID(id int) (*model.User, error) {
 
 	user := &model.User{}
 	var uuidInDB sql.NullString
+	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, id)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &user.ExpirySession)
-	user.Uuid = uuidInDB.String
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, model.ErrNoRecord
 		}
 		return nil, err
 	}
+
+	user.Uuid = uuidInDB.String
+	user.ExpirySession=expirySessionInDB.Time
 	return user, nil
 }
 
@@ -65,8 +68,9 @@ func (f *ForumModel) GetUserByName(name string) (*model.User, error) {
 
 	user := &model.User{}
 	var uuidInDB sql.NullString
+	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, name)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &user.ExpirySession)
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, model.ErrNoRecord
@@ -76,6 +80,8 @@ func (f *ForumModel) GetUserByName(name string) (*model.User, error) {
 	}
 	
 	user.Uuid = uuidInDB.String
+	user.ExpirySession=expirySessionInDB.Time
+	
 	return user, nil
 }
 
@@ -87,16 +93,19 @@ func (f *ForumModel) GetUserByEmail(email string) (*model.User, error) {
 
 	user := &model.User{}
 	var uuidInDB sql.NullString
+	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, email)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &user.ExpirySession)
-	user.Uuid = uuidInDB.String
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, model.ErrNoRecord
 		}
 		return nil, err
 	}
-
+	
+	user.Uuid = uuidInDB.String
+	user.ExpirySession=expirySessionInDB.Time
+	
 	return user, nil
 }
 
@@ -108,8 +117,9 @@ func (f *ForumModel) GetUserByUUID(uuid string) (*model.User, error) {
 
 	user := &model.User{}
 	var uuidInDB sql.NullString
+	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, uuid)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &uuidInDB, &user.ExpirySession)
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, model.ErrNoRecord
@@ -118,6 +128,7 @@ func (f *ForumModel) GetUserByUUID(uuid string) (*model.User, error) {
 	}
 	
 	user.Uuid = uuidInDB.String
+	user.ExpirySession=expirySessionInDB.Time
 
 	return user, nil
 }

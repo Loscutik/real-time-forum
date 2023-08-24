@@ -2,7 +2,6 @@
 package session
 
 import (
-	"database/sql"
 	"fmt"
 	"net/http"
 	"time"
@@ -34,12 +33,12 @@ type Session struct {
 }
 
 func (s *Session) isExpired() bool {
-	exp := s.User.ExpirySession.Time
+	exp := s.User.ExpirySession
 	return exp.Before(time.Now())
 }
 
 func (s *Session) timeToExpired() time.Duration {
-	exp := s.User.ExpirySession.Time
+	exp := s.User.ExpirySession
 	return time.Until(exp)
 }
 
@@ -144,7 +143,7 @@ func New(app *application.Application, w http.ResponseWriter, user *model.User) 
 	})
 
 	user.Uuid = newSessionToken.String()
-	user.ExpirySession = sql.NullTime{Time: expiresAt, Valid: true}
+	user.ExpirySession = expiresAt
 
 	return &Session{loginStatus: loggedin, User: user}, nil
 }

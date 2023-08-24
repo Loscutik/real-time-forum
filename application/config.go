@@ -1,6 +1,7 @@
 package application
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 
@@ -15,8 +16,8 @@ import (
 )
 
 type Message struct {
-	Type    string//`json:"type"`
-	Payload interface{} //`json:"payload"`
+	Type    string          `json:"type"`
+	Payload json.RawMessage `json:"payload"`
 }
 
 type Application struct {

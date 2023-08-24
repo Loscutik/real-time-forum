@@ -2,9 +2,11 @@
 // TODO change user checking to session check (ses.isLoggedIn)
 // TODO if adding filters, change name="author" to "authorID" in home.tmpl
 // TODO create session table in DB
+// TODO delete fmt.Print...
 package controllers
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -68,20 +70,19 @@ func Index(app *application.Application) http.HandlerFunc {
 // IndexWs handles websocket requests from the main page. URL: /ws
 func IndexWs(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		sess, err := session.Get(app, w, r)
+		if err != nil {
+			errors.ServerError(app, w, r, "getting a session failed", err)
+			return
+		}
+
 		conn, err := app.Upgrader.Upgrade(w, r, nil)
 		if err != nil {
 			errors.ServerError(app, w, r, "Upgrade failed:", err)
 			return
 		}
 		defer conn.Close()
-
 		app.InfoLog.Printf("connection to %s is upgraded to the WebSocket protocol", r.URL.Path)
-
-		sess, err := session.Get(app, w, r)
-		if err != nil {
-			errors.ServerError(app, w, r, "getting a session failed", err)
-			return
-		}
 
 		for {
 			var message application.Message
@@ -117,7 +118,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 
 				fmt.Println("userCredentials: ", userCredentials)
 
-				err = sendLoginReply(app, w, conn, userCredentials, sess)
+				sess, err = sendLoginReply(app, w, conn, userCredentials, sess)
 				if err != nil {
 					errors.WebSocketError(app, conn, "Login attempt failed", err)
 					return
@@ -203,26 +204,22 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 	return
 }
 
-func parsePayloadToInt(app *application.Application, conn *websocket.Conn, payload any) (int, bool) {
-	str, ok := payload.(string)
-	if !ok {
-		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for postID %#v", payload), fmt.Errorf("type assertion failed"))
-		return 0, false
-	}
-
-	number, err := strconv.Atoi(str)
+func parsePayloadToInt(app *application.Application, conn *websocket.Conn, payload json.RawMessage) (int, bool) {
+	var number int
+	err := json.Unmarshal(payload, &number)
 	if err != nil {
-		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid postID %s", str), err)
+		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for postID %s", payload), err)
 		return 0, false
 	}
 
 	return number, true
 }
 
-func parsePayloadToUserCredential(app *application.Application, conn *websocket.Conn, payload any) (userCredentials, bool) {
-	uC, ok := payload.(userCredentials)
-	if !ok {
-		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for user credential %#v", payload), fmt.Errorf("type assertion failed"))
+func parsePayloadToUserCredential(app *application.Application, conn *websocket.Conn, payload json.RawMessage) (userCredentials, bool) {
+	var uC userCredentials
+	err := json.Unmarshal(payload, &uC)
+	if err != nil {
+		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for user credential %s", payload), err)
 		return uC, false
 	}
 

@@ -1,7 +1,6 @@
 package model
 
 import (
-	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -38,47 +37,49 @@ var (
 type UserReactions int
 
 type User struct {
-	ID            int
-	Name          string
-	Password      []byte
-	Email         string
-	DateCreate    time.Time
-	Uuid          string
-	ExpirySession sql.NullTime
+	ID            int       `json:"id"`
+	Name          string    `json:"name"`
+	Password      []byte    `json:"-"`
+	Email         string    `json:"email"`
+	DateCreate    time.Time `json:"dateCreate"`
+	Uuid          string    `json:"uuid"`
+	ExpirySession time.Time `json:"expirySession"`
 }
 
 type message struct {
-	Author     *User
-	Content    string
-	DateCreate time.Time
-	Likes      []int // index 0 keeps number of likes, index 1 keeps number of dislikes
-	Images     []string
-	UserReaction UserReactions
+	Author       *User         `json:"author"`
+	Content      string        `json:"content"`
+	DateCreate   time.Time     `json:"dateCreate"`
+	Likes        []int         `json:"likes"` // index 0 keeps number of likes, index 1 keeps number of dislikes
+	Images       []string      `json:"-"`
+	UserReaction UserReactions `json:"userReaction"` //-1 => no reaction
 }
 
 type Post struct {
-	ID               int
-	Theme            string
-	Message          message
-	Categories       []*Category
-	Comments         []*Comment
-	CommentsQuantity int
+	ID               int         `json:"id"`
+	Theme            string      `json:"theme"`
+	Message          message     `json:"message"`
+	Categories       []*Category `json:"categories"`
+	Comments         []*Comment  `json:"comments"`
+	CommentsQuantity int         `json:"commentsQuantity"`
 }
 
 type Category struct {
-	ID   int
-	Name string
+	ID   int    `json:"id"`
+	Name string `json:"name"`
 }
 
 type Comment struct {
-	ID      int
-	PostID  int
-	Message message
+	ID      int     `json:"id"`
+	PostID  int     `json:"postID"`
+	Message message `json:"message"`
 }
 
 type Filter struct {
-	CategoryID                                []int
-	AuthorID, LikedByUserID, DisLikedByUserID int
+	CategoryID       []int `json:"categoryID"`
+	AuthorID         int   `json:"authorID"`
+	LikedByUserID    int   `json:"likedByUserID"`
+	DisLikedByUserID int   `json:"disLikedByUserID"`
 }
 
 func (f *Filter) IsCheckedCategory(id int) bool {
