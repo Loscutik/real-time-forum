@@ -13,13 +13,13 @@ import (
 
 type key string
 
-const UserKey key = "user"
+const SessionKey key = "usersession"
 
 // DisallowAuth does not allow authenticated users to access the page
 func DisallowAuth(app *application.Application) func(h http.Handler) http.Handler {
 	return func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if user := r.Context().Value(UserKey); user != nil {
+			if sess := r.Context().Value(SessionKey); sess.(*session.Session).IsLoggedin() {
 				app.InfoLog.Printf("Unauthorized access for authenticated user")
 				errors.Forbidden(app, w, r)
 				return
@@ -33,7 +33,7 @@ func DisallowAuth(app *application.Application) func(h http.Handler) http.Handle
 func DisallowAnon(app *application.Application) func(h http.Handler) http.Handler {
 	return func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if user := r.Context().Value(UserKey); user == nil {
+			if sess := r.Context().Value(SessionKey); !sess.(*session.Session).IsLoggedin() {
 				app.InfoLog.Printf("Unauthorized access for anonymous user")
 				errors.Forbidden(app, w, r)
 				return
@@ -53,19 +53,8 @@ func AddUser(app *application.Application) func(h http.Handler) http.Handler {
 				return
 			}
 
-			if !sess.IsLoggedin() {
-				app.InfoLog.Printf("no logged user is on %s ", r.Host)
-				h.ServeHTTP(w, r)
-				return
-			}
-
-			// 		// Set authenticated for the template
-			// if v.Authenticated { //TODO change this behavior
-			// 	v.Vars["Authenticated"] = true
-			// }
-
-			app.InfoLog.Printf("user %s is added to the context", sess.User.Name)
-			ctx := context.WithValue(r.Context(), UserKey, sess.User)
+			app.InfoLog.Printf("session for user %v is added to the context", sess.User)
+			ctx := context.WithValue(r.Context(), SessionKey, sess)
 			h.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}

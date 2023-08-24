@@ -46,7 +46,7 @@ func (f *ForumModel) GetUserByID(id int) (*model.User, error) {
 	user := &model.User{}
 	var uuidInDB sql.NullString
 	row := f.DB.QueryRow(q, id)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB.String, &user.ExpirySession)
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &user.ExpirySession)
 	user.Uuid = uuidInDB.String
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -88,7 +88,7 @@ func (f *ForumModel) GetUserByEmail(email string) (*model.User, error) {
 	user := &model.User{}
 	var uuidInDB sql.NullString
 	row := f.DB.QueryRow(q, email)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB.String, &user.ExpirySession)
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &user.ExpirySession)
 	user.Uuid = uuidInDB.String
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -109,7 +109,7 @@ func (f *ForumModel) GetUserByUUID(uuid string) (*model.User, error) {
 	user := &model.User{}
 	var uuidInDB sql.NullString
 	row := f.DB.QueryRow(q, uuid)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &uuidInDB.String, &user.ExpirySession)
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &uuidInDB, &user.ExpirySession)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, model.ErrNoRecord

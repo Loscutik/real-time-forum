@@ -30,11 +30,11 @@
         </div>
         <div class="col-lg-3 ps-0 pe-0">
             <div id="categoryWrapper" class="sticky-top d-flex flex-column">
-                <h5 class="mb-auto pb-0 pe-2 text-end">{{.User.Username}}</h5>
+                <h5 class="mb-auto pb-0 pe-2 text-end">{{.Session.User.Name}}</h5>
                 <hr class="mt-0 me-2" style="border-top: 2px solid rgb(25, 25, 25); opacity: 1;">
                 <div id="profileLinks" class="profileLinks">
-                    <a id="myPostsBtn" class="nav-link text-start" href="/profile/{{.User.Username}}">My posts</a>
-                    <a id="myLikedPostsBtn" class="nav-link mt-2 text-start" href="/profile/{{.User.Username}}/liked">Posts I've liked</a>
+                    <a id="myPostsBtn" class="nav-link text-start" href="/profile/{{.Session.User.Name}}">My posts</a>
+                    <a id="myLikedPostsBtn" class="nav-link mt-2 text-start" href="/profile/{{.Session.User.Name}}/liked">Posts I've liked</a>
                 </div>
             </div>
         </div>
