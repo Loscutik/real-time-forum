@@ -143,13 +143,10 @@ func pickCategory(categories []*model.Category, id int) *model.Category {
 }
 
 func checkAuthenticated(r *http.Request, viewVars *viewVarsMap) (sess *session.Session, userID int) {
-	(*viewVars)["Authenticated"] = false
 	userID = 0
 	sess = r.Context().Value(acl.SessionKey).(*session.Session)
 	(*viewVars)["Session"] = sess
 	if sess.IsLoggedin() {
-		(*viewVars)["Authenticated"] = true // TODO get rid of this
-		(*viewVars)["User"] = sess.User     // TODO get rid of this
 		userID = sess.User.ID
 	}
 	return
@@ -161,7 +158,7 @@ func getCategories(app *application.Application, viewVars *viewVarsMap) (allCate
 		return nil, fmt.Errorf("getting data (set of categories) from DB failed: %v", err)
 	}
 	(*viewVars)["AllCategories"] = allCategories
-	(*viewVars)["CurrentCategory"] = "All"
+	(*viewVars)["CurrentCategory"] = "All" // TODO: think about showing and filtering categories
 	return
 }
 

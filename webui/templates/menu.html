@@ -4,8 +4,8 @@
         <div id="forumTitle" class="navbar-brand ms-2 py-0 fs-1">FORUM</div>
         <div>
             <div class="navbar-nav">
-                <span class="navbar-text me-3 text-body {{ template "menuForAuth" .}} ">Welcome, {{.User.Name}}!</span>
-                <a class="nav-link me-2 {{ template "menuForAuth" .}} " href="/profile/{{.User.Name}}">My account</a>
+                <span class="navbar-text me-3 text-body {{ template "menuForAuth" .}} ">Welcome, {{ template "userName" .}}!</span>
+                <a class="nav-link me-2 {{ template "menuForAuth" .}} " href="/profile/{{ template "userName" .}}">My account</a>
                 <button class="nav-link me-2 bg-transparent border-0 {{ template "menuForAuth" .}} "
                     data-bs-toggle="modal" data-bs-target="#createPostModal" >Create post</button>
                 <button id="logout" class="nav-link me-2 bg-transparent border-0 {{ template "menuForAuth" .}} "

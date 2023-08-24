@@ -53,13 +53,7 @@ func AddUser(app *application.Application) func(h http.Handler) http.Handler {
 				return
 			}
 
-			if !sess.IsLoggedin() {
-				app.InfoLog.Printf("no logged user is on %s ", r.Host)
-				h.ServeHTTP(w, r)
-				return
-			}
-
-			app.InfoLog.Printf("session for user %s is added to the context", sess.User.Name)
+			app.InfoLog.Printf("session for user %v is added to the context", sess.User)
 			ctx := context.WithValue(r.Context(), SessionKey, sess)
 			h.ServeHTTP(w, r.WithContext(ctx))
 		})

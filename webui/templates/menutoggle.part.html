@@ -1,11 +1,17 @@
 {{define "menuForAuth"}}
-    {{if .Authenticated}} menu-shown
+    {{if .Session.IsLoggedin}} menu-shown
     {{else}} menu-hidden 
     {{end}}
 {{end}}
 
 {{define "menuForAnon"}}
-    {{if not .Authenticated}} menu-shown
+    {{if not .Session.IsLoggedin}} menu-shown
     {{else}} menu-hidden 
+    {{end}}
+{{end}}
+
+{{define "userName"}}
+    {{if .Session.IsLoggedin}} {{.Session.User.Name}}
+    {{else}} forbidden 
     {{end}}
 {{end}}

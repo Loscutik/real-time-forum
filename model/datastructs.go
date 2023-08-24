@@ -94,15 +94,15 @@ func (u *User) String() string {
 	if u == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("user id: %d --  name: %s --  email: %s --  password: %s --  DataCreate: %s --  session: %s\n",
-		u.ID, u.Name, u.Email, u.Password, u.DateCreate.String(), u.Uuid)
+	return fmt.Sprintf("user: { id: %d |  name: %s |  email: %s |  password: %s |  DataCreate: %s |  session: %s }\n",
+		u.ID, u.Name, u.Email, "****", u.DateCreate.String(), u.Uuid)
 }
 
 func (p *Post) String() string {
 	if p == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("id: %d -- Theme: %s\nMessage: \n%s\nCategories: \n%v\nComments: \n%v\n",
+	return fmt.Sprintf("id: %d | Theme: %s\nMessage: \n%s\nCategories: \n%v\nComments: \n%v\n",
 		p.ID, p.Theme, p.Message.String(), p.Categories, p.Comments)
 }
 
@@ -110,7 +110,7 @@ func (m *message) String() string {
 	if m == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("  Author: (%p)\n  %v\n  Content: %s\n  DataCreate: %s -- Likes: %#v\n",
+	return fmt.Sprintf("  Author: (%p)\n  %v\n  Content: %s\n  DataCreate: %s | Likes: %#v\n",
 		m.Author, m.Author, m.Content, m.DateCreate.String(), m.Likes)
 }
 
@@ -118,12 +118,12 @@ func (c *Category) String() string {
 	if c == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("categ id: %d -- name: %s\n", c.ID, c.Name)
+	return fmt.Sprintf("categ id: %d | name: %s\n", c.ID, c.Name)
 }
 
 func (c *Comment) String() string {
 	if c == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("comment id: %d -- Comment Message: \n%s\n", c.ID, c.Message.String())
+	return fmt.Sprintf("comment id: %d | Comment Message: \n%s\n", c.ID, c.Message.String())
 }
