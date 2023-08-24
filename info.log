@@ -3819,3 +3819,22 @@ INFO - App:  2023/08/24 13:43:33 no logged user is on localhost:8080
 INFO - App:  2023/08/24 13:43:33 no logged user is on localhost:8080 
 INFO - App:  2023/08/24 13:43:33 no logged user is on localhost:8080 
 INFO - App:  2023/08/24 13:43:33 connection to /ws is upgraded to the WebSocket protocol
+INFO - App:  2023/08/24 16:47:43 Starting server at port 8080
+INFO - App:  2023/08/24 16:51:46 no logged user is on localhost:8080 
+INFO - App:  2023/08/24 16:51:46 no logged user is on localhost:8080 
+INFO - App:  2023/08/24 16:51:46 no logged user is on localhost:8080 
+INFO - App:  2023/08/24 16:51:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/24 16:51:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/24 16:51:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/24 16:51:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/24 16:51:47 no logged user is on localhost:8080 
+INFO - App:  2023/08/24 16:51:47 connection to /ws is upgraded to the WebSocket protocol
+INFO - App:  2023/08/24 16:52:37 no logged user is on localhost:8080 
+INFO - App:  2023/08/24 16:52:37 Request denied for method: 'POST'
+INFO - App:  2023/08/24 16:52:50 no logged user is on localhost:8080 
+INFO - App:  2023/08/24 16:52:50 Failed register attempt: Username "erik" is already taken
+INFO - App:  2023/08/24 16:52:54 no logged user is on localhost:8080 
+INFO - App:  2023/08/24 16:52:54 session tocken a5ad8755-475a-4650-b382-528a9eca3afe is added for the user ID 7
+INFO - App:  2023/08/24 16:52:54 Registered new user: erik1
+INFO - App:  2023/08/24 16:53:00 user erik1 is added to the context
+INFO - App:  2023/08/24 16:53:00 Request denied for method: 'POST'
