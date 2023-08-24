@@ -68,7 +68,7 @@ func main() {
 		ErrorLog: app.ErrLog,
 		Handler:  route.Load(app),
 	}
-	fmt.Printf("Starting server at http://www.localhost:%s\n", port)
+	fmt.Printf("Starting server at http://www.localhost:%s\n\n", port)
 	app.InfoLog.Printf("Starting server at port %s\n", port)
 	if err := server.ListenAndServe(); err != nil {
 		app.ErrLog.Fatal(err)

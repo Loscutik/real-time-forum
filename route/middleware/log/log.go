@@ -3,12 +3,13 @@ package log
 import (
 	"net/http"
 
+	"forum/application"
 	"forum/logger"
 )
 
-func Log(next http.Handler) http.Handler {
+func Log(app *application.Application, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		logger.Info("Request URL: '%v' Method: '%v' Remote address: '%v'", r.URL, r.Method, r.RemoteAddr)
+		app.InfoLog.Printf("Request URL: '%v' Method: '%v' Remote address: '%v'", r.URL, r.Method, r.RemoteAddr)
 		next.ServeHTTP(w, r)
 	})
 }

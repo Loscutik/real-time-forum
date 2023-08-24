@@ -4268,3 +4268,16 @@ INFO - App:  2023/08/24 22:01:04 connection to /ws is upgraded to the WebSocket 
 INFO - App:  2023/08/24 22:01:14 send a message through websocket connection: Wrong password
 INFO - App:  2023/08/24 22:01:30 User test1 signed in
 INFO - App:  2023/08/24 22:01:30 session tocken e0b72fac-acf1-4403-af3a-a319bc8fa3d5 is added for the user ID 2
+INFO - App:  2023/08/24 22:19:27 Starting server at port 8080
+INFO - App:  2023/08/24 22:19:32 session for user nil is added to the context
+INFO - App:  2023/08/24 22:19:32 Request URL: '/' Method: 'GET' Remote address: '[::1]:44568'
+INFO - App:  2023/08/24 22:19:33 session for user nil is added to the context
+INFO - App:  2023/08/24 22:19:33 Request URL: '/static/js/login.js' Method: 'GET' Remote address: '[::1]:44568'
+INFO - App:  2023/08/24 22:19:33 session for user nil is added to the context
+INFO - App:  2023/08/24 22:19:33 Request URL: '/static/js/helpers.js' Method: 'GET' Remote address: '[::1]:44568'
+INFO - App:  2023/08/24 22:19:33 session for user nil is added to the context
+INFO - App:  2023/08/24 22:19:33 Request URL: '/static/js/webSocket.js' Method: 'GET' Remote address: '[::1]:44568'
+INFO - App:  2023/08/24 22:19:33 session for user nil is added to the context
+INFO - App:  2023/08/24 22:19:33 Request URL: '/ws' Method: 'GET' Remote address: '[::1]:44592'
+INFO - App:  2023/08/24 22:19:33 connection to /ws is upgraded to the WebSocket protocol
+INFO - App:  2023/08/24 22:19:45 send a message through websocket connection: Wrong password

@@ -101,7 +101,7 @@ func routes(app *application.Application) *http.ServeMux {
 // this will applay middleware to all controllers
 func middleware(app *application.Application, h http.Handler) http.Handler {
 	// Print info about the request
-	h = log.Log(h)
+	h = log.Log(app, h)
 	h = acl.AddUser(app)(h)
 	return h
 }
