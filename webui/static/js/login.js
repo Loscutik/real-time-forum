@@ -1,11 +1,13 @@
-import { makePostRequest } from './helpers.js';
+import { sendLoginRequest } from "./webSocket.js";
 
 // listen for log in button click
 export const loginBtnListener = () => {
-  const loginForm = document.getElementById("loginForm");
-  loginForm?.addEventListener("submit", function (e) {
-    e.preventDefault();
-    makePostRequest("/login", new FormData(loginForm), handleLoginResponse);
+  const loginButton = document.getElementById("submitLoginForm");
+  loginButton.addEventListener("click", function (event) {
+    event.preventDefault();
+    const username = document.getElementById("loginUsername").value;
+    const password = document.getElementById("loginPassword").value;
+    sendLoginRequest(username, password);
   });
 }
 

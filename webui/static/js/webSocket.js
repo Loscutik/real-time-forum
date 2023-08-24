@@ -21,6 +21,11 @@ export function initializeWebSocket() {
     }
 };
 
+export function sendLoginRequest(username, password) {
+
+    socket.send(JSON.stringify({ Type: 'loginRequest', Payload: { "username": username, "password": password } }));
+}
+
 export function sendPostRequest(postId) {
     socket.send(JSON.stringify({ Type: 'fullPostAndCommentsRequest', Payload: postId.toString() }));
 }

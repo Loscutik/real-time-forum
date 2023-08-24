@@ -109,10 +109,13 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 					}
 				}
 			case "loginRequest":
+				fmt.Println("message.Payload: ", message.Payload)
 				userCredentials, ok := parsePayloadToUserCredential(app, conn, message.Payload)
 				if !ok {
 					return // TODO: parsePayload send error	message to client, should it return an error instead?
 				}
+
+				fmt.Println("userCredentials: ", userCredentials)
 
 				err = sendLoginReply(app, w, conn, userCredentials, sess)
 				if err != nil {
