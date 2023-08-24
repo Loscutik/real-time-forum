@@ -73,7 +73,7 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 	}
 	message := application.Message{
 		Type:    "loginReply",
-		Payload: payload, // TODO should this send something, like username
+		Payload: payload, 
 	}
 	fmt.Printf("payload for sending: %s\n", payload)
 	if err = conn.WriteJSON(message); err != nil {
