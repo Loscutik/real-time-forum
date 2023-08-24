@@ -6,13 +6,13 @@ export const getNavbarHeight = () => {
   
 //Keep categories from hiding when scrolling
 export const keepCategoriesStickyTop = (navbarHeight) => {
-const categoryWrapper = document.querySelector('#categoryWrapper');
+const categoryWrapper = document.getElementById('sideCategoryWrapper');
 categoryWrapper.style.top = navbarHeight + 40 + 'px';
 }
 
 //Keep online users from hiding when scrolling
 export const keepOnlineUsersStickyTop = (navbarHeight) => {
-const categoryWrapper = document.getElementById('categoryWrapper');
+const categoryWrapper = document.getElementById('sideCategoryWrapper');
 const categoryWrapperHeight = categoryWrapper.offsetHeight;
 const onlineUsersWrapper = document.getElementById('onlineUsersWrapper');
 onlineUsersWrapper.style.top = navbarHeight + categoryWrapperHeight + 60 + 'px';

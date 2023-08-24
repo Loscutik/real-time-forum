@@ -39,7 +39,7 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 		return nil
 	}
 	if userCredentials.password == "" || userCredentials.password == "undefined" {
-		errors.WebSocketInfo(app, conn, "Passwor missing")
+		errors.WebSocketInfo(app, conn, "Password missing")
 		return nil
 	}
 

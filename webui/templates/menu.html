@@ -1,7 +1,7 @@
 {{define "menu"}}
 <nav class="navbar navbar-expand py-0 navbar-light bg-white border-bottom">
     <div class="container-fluid">
-        <a class="navbar-brand ms-2 py-0 fs-1" href="/">FORUM</a>
+        <div id="forumTitle" class="navbar-brand ms-2 py-0 fs-1">FORUM</div>
         <div>
             <div class="navbar-nav">
                 <span class="navbar-text me-3 text-body {{ template "menuForAuth" .}} ">Welcome, {{.User.Name}}!</span>

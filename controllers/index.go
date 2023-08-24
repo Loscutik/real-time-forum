@@ -94,8 +94,8 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 
 			switch message.Type {
 			case "fullPostAndCommentsRequest":
-				postId,ok:=parsePayloadToInt(app,conn, message.Payload)
-				if !ok{
+				postId, ok := parsePayloadToInt(app, conn, message.Payload)
+				if !ok {
 					return // TODO: parsePayload send error	message to client, should it return an error instead?
 				}
 
@@ -109,17 +109,16 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 					}
 				}
 			case "loginRequest":
-				userCredentials,ok:=parsePayloadToUserCredential(app,conn, message.Payload)
-				if !ok{
+				userCredentials, ok := parsePayloadToUserCredential(app, conn, message.Payload)
+				if !ok {
 					return // TODO: parsePayload send error	message to client, should it return an error instead?
 				}
 
-				err = sendLoginReply(app, w,conn, userCredentials, sess)
+				err = sendLoginReply(app, w, conn, userCredentials, sess)
 				if err != nil {
 					errors.WebSocketError(app, conn, "Login attempt failed", err)
-					return 
+					return
 				}
-				
 
 			default:
 				app.ErrLog.Printf("unknown type message received: %s", message.Type)
@@ -203,7 +202,7 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 	return
 }
 
-func parsePayloadToInt(app *application.Application, conn *websocket.Conn,payload any)(int, bool){
+func parsePayloadToInt(app *application.Application, conn *websocket.Conn, payload any) (int, bool) {
 	str, ok := payload.(string)
 	if !ok {
 		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for postID %#v", payload), fmt.Errorf("type assertion failed"))
@@ -219,13 +218,12 @@ func parsePayloadToInt(app *application.Application, conn *websocket.Conn,payloa
 	return number, true
 }
 
-func parsePayloadToUserCredential(app *application.Application, conn *websocket.Conn,payload any)(userCredentials, bool){
+func parsePayloadToUserCredential(app *application.Application, conn *websocket.Conn, payload any) (userCredentials, bool) {
 	uC, ok := payload.(userCredentials)
 	if !ok {
-		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for postID %#v", payload), fmt.Errorf("type assertion failed"))
+		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for user credential %#v", payload), fmt.Errorf("type assertion failed"))
 		return uC, false
 	}
 
 	return uC, true
 }
-

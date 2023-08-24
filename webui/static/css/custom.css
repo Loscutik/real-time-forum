@@ -11,6 +11,7 @@
 .navbar-brand {
     font-weight: 800;
     letter-spacing: -0.04em;
+    cursor: pointer;
 }
 
 .navbar-brand:hover {
@@ -38,11 +39,28 @@
     display: auto;
 }
 
-/* ------------------------------ POSTS LIST --------------------------- */
+/* ----------------------------- BACK BUTTON --------------------------- */
 
-/* #postsList {
-    display: none;
-} */
+#backBtn {
+    position: absolute;
+    margin-top: 7px;
+    margin-left: -3vw;
+    width: 15px;
+    height: 15px;
+    border-left: 4px solid rgb(19, 19, 19);
+    border-bottom: 4px solid rgb(19, 19, 19);
+    border-right: 0;
+    border-top: 0;
+    transform: rotate(45deg);
+    cursor: pointer;
+}
+
+#backBtn:hover {
+    border-left: 4px solid #0d6efd;
+    border-bottom: 4px solid #0d6efd;
+}
+
+/* ------------------------------ POSTS LIST --------------------------- */
 
 .post-title {
     color: var(--text-dark);

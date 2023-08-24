@@ -13,9 +13,9 @@ export function initializeWebSocket() {
 
     socket.onmessage = function(event) {
         const message = JSON.parse(event.data);
-        switch (message.type) {
+        switch (message.Type) {
             case 'fullPostAndCommentsReply':
-                const showFullPostEvent = new CustomEvent('fullPostReceived', { detail: message.payload });
+                const showFullPostEvent = new CustomEvent('fullPostReceived', { detail: message.Payload });
                 window.dispatchEvent(showFullPostEvent);
         };
     }
