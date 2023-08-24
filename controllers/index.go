@@ -31,7 +31,7 @@ func Index(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		user, userID := checkAuthenticated(r, &viewVars)
+		sess, userID := checkAuthenticated(r, &viewVars)
 
 		// get all categories that have posts
 		allCategories, err := getCategories(app, &viewVars)
@@ -40,7 +40,7 @@ func Index(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		filter, err := getFilters(r, &viewVars, allCategories, user)
+		filter, err := getFilters(r, &viewVars, allCategories, sess.User)
 		if err != nil {
 			errors.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("getting filter failed: %v", err))
 			return
@@ -142,14 +142,15 @@ func pickCategory(categories []*model.Category, id int) *model.Category {
 	return nil
 }
 
-func checkAuthenticated(r *http.Request, viewVars *viewVarsMap) (user *model.User, userID int) {
+func checkAuthenticated(r *http.Request, viewVars *viewVarsMap) (sess *session.Session, userID int) {
 	(*viewVars)["Authenticated"] = false
-	if r.Context().Value(acl.UserKey) != nil {
-		if user = r.Context().Value(acl.UserKey).(*model.User); user != nil {
-			(*viewVars)["Authenticated"] = true
-			(*viewVars)["User"] = user
-			userID = user.ID
-		}
+	userID = 0
+	sess = r.Context().Value(acl.SessionKey).(*session.Session)
+	(*viewVars)["Session"] = sess
+	if sess.IsLoggedin() {
+		(*viewVars)["Authenticated"] = true // TODO get rid of this
+		(*viewVars)["User"] = sess.User     // TODO get rid of this
+		userID = sess.User.ID
 	}
 	return
 }

@@ -72,19 +72,13 @@ func DeleteComment(app *application.Application) http.HandlerFunc {
 		var user *model.User
 
 		// Only authenticate users can delete comments
-		if r.Context().Value(acl.UserKey) == nil { // we might want to store user id instead
+		if sess := r.Context().Value(acl.SessionKey); !sess.(*session.Session).IsLoggedin() { // we might want to store user id instead
 			errMsg := "Authentication needed"
 			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
 			app.InfoLog.Printf("Failed to delete comment: %s", errMsg)
 			return
 		}
 
-		if user = r.Context().Value(acl.UserKey).(*model.User); user == nil {
-			errMsg := "Authentication needed"
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
-			app.InfoLog.Printf("Failed to delete comment: %s", errMsg)
-			return
-		}
 
 		// Check if comment id is provided
 		if r.FormValue("id") == "" {
