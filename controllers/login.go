@@ -73,7 +73,7 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 	}
 
 	if err = conn.WriteJSON(message); err != nil {
-		return fmt.Errorf("WrriteJSON failed: %v", err)
+		return fmt.Errorf("WriteJSON failed: %v", err)
 	}
 
 	return nil
