@@ -31,8 +31,14 @@ const (
 	MaxUploadSize     = 10 * MaxFileUploadSize // 10 files by 20MB
 )
 
-var ErrNoPost = errors.New("could not find post") // TODO: perhaps ErrMissedPost would be better
+const (
+	FullPostAndCommentsRequest = "fullPostAndCommentsRequest"
+	FullPostAndCommentsReply   = "fullPostAndCommentsReply"
+	LoginRequest               = "loginRequest"
+	LoginReply                 = "loginReply"
+)
 
+var ErrNoPost = errors.New("could not find post") // TODO: perhaps ErrMissedPost would be better
 
 type userCredentials struct {
 	Username string `json:"username"`
@@ -45,4 +51,3 @@ type likesStorage struct {
 }
 
 var defaultLikesStorage = &likesStorage{model.POSTS_LIKES, model.COMMENTS_LIKES}
-

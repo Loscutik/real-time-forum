@@ -53,7 +53,7 @@ func sendFullPost(app *application.Application, conn *websocket.Conn, postId int
 	}
 	
 	message := application.Message{
-		Type:    "fullPostAndCommentsReply",
+		Type:    FullPostAndCommentsReply,
 		Payload: payload,
 	}
 

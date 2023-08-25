@@ -94,7 +94,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			}
 
 			switch message.Type {
-			case "fullPostAndCommentsRequest":
+			case FullPostAndCommentsRequest:
 				postId, ok := parsePayloadToInt(app, conn, message.Payload)
 				if !ok {
 					return // TODO: parsePayload send error	message to client, should it return an error instead?
@@ -109,8 +109,8 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 						return
 					}
 				}
-			case "loginRequest":
-				fmt.Println("message.Payload: ", message.Payload)
+			case LoginRequest:
+				fmt.Printf("message.Payload: %s\n", message.Payload)
 				userCredentials, ok := parsePayloadToUserCredential(app, conn, message.Payload)
 				if !ok {
 					return // TODO: parsePayload send error	message to client, should it return an error instead?

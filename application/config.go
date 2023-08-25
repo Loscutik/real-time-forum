@@ -20,6 +20,11 @@ type Message struct {
 	Payload json.RawMessage `json:"payload"`
 }
 
+type Payload struct {
+	Result string `json:"result"`
+	Data   any    `json:"data"`
+}
+
 type Application struct {
 	ErrLog    *log.Logger
 	InfoLog   *log.Logger
