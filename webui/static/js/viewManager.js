@@ -1,6 +1,9 @@
 import { sendPostRequest } from "./webSocket.js"
 
 const DOMElements = {
+  loginView: document.getElementById("loginView"),
+  mainView: document.getElementById("mainContainer"),
+  navBar: document.getElementById("navbar"),
   forumTitle: document.getElementById("forumTitle"),
   postsListContainer: document.getElementById("postsList"),
   fullPostContainer: document.getElementById("fullPostContainer"),
@@ -43,7 +46,14 @@ const views = { //TODO: Needs rework
   },
 };
 
-function switchView(viewName) {
+export function switchView(viewName) {
+  if (viewName==="mainView") {
+    DOMElements.loginView.classList.remove("d-flex");
+    DOMElements.loginView.style.display = "none";
+    DOMElements.navBar.style.display = "block";
+    DOMElements.mainView.style.display = "block";
+    return;
+  }
   Object.keys(views).forEach((key) => views[key].hide());
   views[viewName].show();
 }

@@ -1,4 +1,4 @@
-import { loginBtnListener, clearLoginModalAfterClosing, logoutBtnListener } from './login.js';
+import { loginBtnListener, clearLoginModalAfterClosing, logoutBtnListener } from './userSession.js';
 import {signupBtnListener, clearSignupModalAfterClosing,invalidEmailListener} from './signup.js';
 import {addHoverEffectToPosts, createPostBtnListener, deletePostBtnListener} from './post.js';
 import {enableReactionsIfLoggedIn} from './reactions.js';
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
   signupBtnListener();
 
   invalidEmailListener();
-  clearLoginModalAfterClosing();
+  // clearLoginModalAfterClosing();
   clearSignupModalAfterClosing();
   enableReactionsIfLoggedIn();
   deletePostBtnListener();

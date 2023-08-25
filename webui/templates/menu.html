@@ -1,19 +1,15 @@
 {{define "menu"}}
-<nav class="navbar navbar-expand py-0 navbar-light bg-white border-bottom">
+<nav id="navbar" class="navbar navbar-expand py-0 navbar-light bg-white border-bottom">
     <div class="container-fluid">
         <div id="forumTitle" class="navbar-brand ms-2 py-0 fs-1">FORUM</div>
         <div>
             <div class="navbar-nav">
-                <span class="navbar-text me-3 text-body {{ template "menuForAuth" .}} ">Welcome, {{ template "userName" .}}!</span>
-                <a class="nav-link me-2 {{ template "menuForAuth" .}} " href="/profile/{{ template "userName" .}}">My account</a>
-                <button class="nav-link me-2 bg-transparent border-0 {{ template "menuForAuth" .}} "
+                <span id="navbarUsername" class="navbar-text me-3 text-body"></span>
+                <span class="nav-link me-2">My account</span>
+                <button class="nav-link me-2 bg-transparent border-0"
                     data-bs-toggle="modal" data-bs-target="#createPostModal" >Create post</button>
-                <button id="logout" class="nav-link me-2 bg-transparent border-0 {{ template "menuForAuth" .}} "
+                <button id="logout" class="nav-link me-2 bg-transparent border-0"
                     href="/logout">Log out</button>
-                    <button class="btn-light me-2 bg-transparent border-0 {{ template "menuForAnon" .}} "
-                        data-bs-toggle="modal" data-bs-target="#signupModal">Sign up</button>
-                    <button class="btn-light me-2 bg-transparent border-0 {{ template "menuForAnon" .}} "
-                        data-bs-toggle="modal" data-bs-target="#loginModal">Log in</button>
             </div>
         </div>
     </div>

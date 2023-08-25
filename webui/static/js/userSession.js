@@ -1,15 +1,22 @@
 import { sendLoginRequest } from "./webSocket.js";
+import { switchView } from "./viewManager.js";
 
-// listen for log in button click
+//Listen for log in click, send login credentials
 export const loginBtnListener = () => {
-  const loginButton = document.getElementById("submitLoginForm");
-  loginButton.addEventListener("click", function (event) {
+  const loginForm = document.getElementById("loginForm");
+  loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
     const username = document.getElementById("loginUsername").value;
     const password = document.getElementById("loginPassword").value;
     sendLoginRequest(username, password);
   });
 }
+
+//Handle login response
+window.addEventListener("loginReplyReceived", function(event) {
+  document.getElementById("navbarUsername").textContent = "Welcome, " + event.detail.User.name + "!";
+  switchView("mainView");
+});
 
 function handleLoginResponse(response) {
   if (response.status === 'success') {

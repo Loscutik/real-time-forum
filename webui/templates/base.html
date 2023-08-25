@@ -14,13 +14,13 @@
         <input type="hidden" id="userId" value={{.Session.User.ID}}>
     {{end}}
     <body>
+        {{template "login" .}}
         <header class="sticky-top">
         {{template "menu" .}}
         </header>
         <main>
             <p>{{ .Error}}</p>
             {{template "register" .}}
-            {{template "login" .}}
             {{template "createPost" .}}
             <div class="container ps-2 ms-6 pe-0">
                 <div class="row ps-0 pe-0">

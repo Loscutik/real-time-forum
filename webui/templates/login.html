@@ -1,27 +1,23 @@
 {{define "login"}}
-<div class="modal" id="loginModal" tabindex="-1">
-	<div class="modal-dialog">
-	  <div class="modal-content">
-		<div class="modal-header border-0 pb-0">
-		  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-		</div>
-		<div class="modal-body border-0 pt-1">
-			<p id="loginMsgField" class="mt-2 mb-2 text-center text-danger" hidden>Error</p>
-			<form id="loginForm">
-				<div class="form-group mb-2 mx-4">
-					<label for="username fs-4">Username</label>
-					<input type="text" id="loginUsername" name="username" class="form-control"/>
-				</div>
-				<div class="form-group mx-4">
-					<label for="password fs-4">Password</label>
-					<input type="password" id="loginPassword" name="password" class="form-control"/>
-				</div>
-				<div class="form-group text-center mt-3 mb-2">
-					<input type="button" id="submitLoginForm" class="btn btn-primary" value="Log in"/>
-				</div>
-			</form>
-		</div>
-	  </div>
+<div id="loginView" class="bg-white d-flex flex-column">
+	<div class="fs-4 mb-0 pb-0">Welcome to</div>
+	<div id="loginTitle" class="fs-1 pt-0">FORUM</div>
+	<div id="loginContainer" class="d-flex align-items-center justify-content-center login-container">
+		<p id="loginMsgField" class="mt-2 mb-2 text-center text-danger" hidden>Error</p>
+		<form id="loginForm">
+			<div class="form-group mb-2">
+				<label for="username" class="fs-6">Username / E-mail</label>
+				<input type="text" id="loginUsername" name="username" class="form-control"/>
+			</div>
+			<div class="form-group">
+				<label for="password" class="fs-6">Password</label>
+				<input type="password" id="loginPassword" name="password" class="form-control"/>
+			</div>
+			<div class="form-group text-center mt-3 mb-2">
+				<input type="submit" id="submitLoginForm" class="btn btn-primary" value="Log in"/>
+			</div>
+		</form>
 	</div>
+	<div id="registerButton">I don't have an account</div>
 </div>
 {{end}}
