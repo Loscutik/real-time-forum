@@ -1,0 +1,27 @@
+package parse
+
+import (
+	"encoding/json"
+
+	"forum/wsmodel"
+)
+
+func PayloadToInt(payload json.RawMessage) (int, error) {
+	var number int
+	err := json.Unmarshal(payload, &number)
+	if err != nil {
+		return 0, err
+	}
+
+	return number, nil
+}
+
+func PayloadToUserCredential(payload json.RawMessage) (wsmodel.UserCredentials, error) {
+	var uC wsmodel.UserCredentials
+	err := json.Unmarshal(payload, &uC)
+	if err != nil {
+		return uC, err
+	}
+
+	return uC, nil
+}

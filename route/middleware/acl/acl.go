@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"forum/application"
-	"forum/errors"
+	"forum/errorhandle"
 	"forum/logger"
 	"forum/session"
 )
@@ -21,7 +21,7 @@ func DisallowAuth(app *application.Application) func(h http.Handler) http.Handle
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if sess := r.Context().Value(SessionKey); sess.(*session.Session).IsLoggedin() {
 				app.InfoLog.Printf("Unauthorized access for authenticated user")
-				errors.Forbidden(app, w, r)
+				errorhandle.Forbidden(app, w, r)
 				return
 			}
 			h.ServeHTTP(w, r)
@@ -35,7 +35,7 @@ func DisallowAnon(app *application.Application) func(h http.Handler) http.Handle
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if sess := r.Context().Value(SessionKey); !sess.(*session.Session).IsLoggedin() {
 				app.InfoLog.Printf("Unauthorized access for anonymous user")
-				errors.Forbidden(app, w, r)
+				errorhandle.Forbidden(app, w, r)
 				return
 			}
 			h.ServeHTTP(w, r)
@@ -49,7 +49,7 @@ func AddUser(app *application.Application) func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			sess, err := session.Get(app, w, r)
 			if err != nil {
-				errors.ServerError(app, w, r, fmt.Sprintf("func %s failed ", logger.GetCurrentFuncName()), err)
+				errorhandle.ServerError(app, w, r, fmt.Sprintf("func %s failed ", logger.GetCurrentFuncName()), err)
 				return
 			}
 

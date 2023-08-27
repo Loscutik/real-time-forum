@@ -6,18 +6,17 @@
 package controllers
 
 import (
-	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
 
 	"forum/application"
-	"forum/errors"
+	"forum/errorhandle"
 	"forum/model"
 	"forum/route/middleware/acl"
 	"forum/session"
-
-	"github.com/gorilla/websocket"
+	"forum/wsmodel"
 )
 
 type viewVarsMap map[string]any
@@ -29,7 +28,7 @@ func Index(app *application.Application) http.HandlerFunc {
 		viewVars := make(viewVarsMap, 5)
 
 		if r.URL.Path != "/" {
-			errors.NotFound(app, w, r)
+			errorhandle.NotFound(app, w, r)
 			return
 		}
 
@@ -38,19 +37,19 @@ func Index(app *application.Application) http.HandlerFunc {
 		// get all categories that have posts
 		allCategories, err := getCategories(app, &viewVars)
 		if err != nil {
-			errors.ServerError(app, w, r, "getting categories failed", err)
+			errorhandle.ServerError(app, w, r, "getting categories failed", err)
 			return
 		}
 
 		filter, err := getFilters(r, &viewVars, allCategories, sess.User)
 		if err != nil {
-			errors.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("getting filter failed: %v", err))
+			errorhandle.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("getting filter failed: %v", err))
 			return
 		}
 
 		posts, err := app.ForumData.GetPosts(filter, userID)
 		if err != nil {
-			errors.ServerError(app, w, r, "getting data from DB failed", err)
+			errorhandle.ServerError(app, w, r, "getting data from DB failed", err)
 			return
 		}
 
@@ -61,7 +60,7 @@ func Index(app *application.Application) http.HandlerFunc {
 
 		// render the view
 		if err = app.View.Execute(w, viewVars); err != nil {
-			errors.ServerError(app, w, r, "tamplate executing faild", err)
+			errorhandle.ServerError(app, w, r, "tamplate executing faild", err)
 			return
 		}
 	}
@@ -72,55 +71,40 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		sess, err := session.Get(app, w, r)
 		if err != nil {
-			errors.ServerError(app, w, r, "getting a session failed", err)
+			errorhandle.ServerError(app, w, r, "getting a session failed", err)
 			return
 		}
 
 		conn, err := app.Upgrader.Upgrade(w, r, nil)
 		if err != nil {
-			errors.ServerError(app, w, r, "Upgrade failed:", err)
+			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
 			return
 		}
-		defer conn.Close()
+		defer func(){
+			conn.Close()
+			app.InfoLog.Printf("connection to %s is closed", r.URL.Path)
+		}()
 		app.InfoLog.Printf("connection to %s is upgraded to the WebSocket protocol", r.URL.Path)
 
 		for {
-			var message application.Message
+			var message wsmodel.Message
 			err := conn.ReadJSON(&message)
 			fmt.Printf("message: %#v\n", message)
 			if err != nil {
-				errors.ServerError(app, w, r, "error during message reading", err)
+				errorhandle.ServerError(app, w, r, "error during message reading", err)
 				return
 			}
 
 			switch message.Type {
-			case FullPostAndCommentsRequest:
-				postId, ok := parsePayloadToInt(app, conn, message.Payload)
-				if !ok {
-					return // TODO: parsePayload send error	message to client, should it return an error instead?
+			case FullPostAndCommentsRequest: // TODO Naming:  FullPostWithCommentsRequest
+				err := replyFullPostAndComments(app, conn, sess, message.Payload)
+				if err != nil && !errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
+					return
 				}
-
-				err = sendFullPost(app, conn, postId, sess)
-				if err != nil {
-					if err == ErrNoPost {
-						errors.WebSocketError(app, conn, fmt.Sprintf("Could not find post with id %d", postId), nil) // TODO should it return(close connection)?
-					} else {
-						errors.WebSocketError(app, conn, "sending message failed", err)
-						return
-					}
-				}
+			// TODO should it return(close connection) when a post with the given ID wasn't found?
 			case LoginRequest:
-				fmt.Printf("message.Payload: %s\n", message.Payload)
-				userCredentials, ok := parsePayloadToUserCredential(app, conn, message.Payload)
-				if !ok {
-					return // TODO: parsePayload send error	message to client, should it return an error instead?
-				}
-
-				fmt.Println("userCredentials: ", userCredentials)
-
-				sess, err = sendLoginReply(app, w, conn, userCredentials, sess)
-				if err != nil {
-					errors.WebSocketError(app, conn, "Login attempt failed", err)
+				sess, err = replyLogin(app, w, conn, sess, message.Payload)
+				if err != nil && !errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
 					return
 				}
 
@@ -202,26 +186,4 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 
 	}
 	return
-}
-
-func parsePayloadToInt(app *application.Application, conn *websocket.Conn, payload json.RawMessage) (int, bool) {
-	var number int
-	err := json.Unmarshal(payload, &number)
-	if err != nil {
-		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for postID %s", payload), err)
-		return 0, false
-	}
-
-	return number, true
-}
-
-func parsePayloadToUserCredential(app *application.Application, conn *websocket.Conn, payload json.RawMessage) (userCredentials, bool) {
-	var uC userCredentials
-	err := json.Unmarshal(payload, &uC)
-	if err != nil {
-		errors.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for user credential %s", payload), err)
-		return uC, false
-	}
-
-	return uC, true
 }

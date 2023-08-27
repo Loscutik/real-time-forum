@@ -2,15 +2,18 @@ package controllers
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
 
 	"forum/application"
-	"forum/errors"
+	"forum/errorhandle"
 	"forum/logger"
 	"forum/model"
 	"forum/session"
+	"forum/wsmodel"
+	"forum/wsmodel/parse"
 
 	"github.com/gorilla/websocket"
 	"golang.org/x/crypto/bcrypt"
@@ -23,7 +26,7 @@ func HandleLoginError(app *application.Application, w http.ResponseWriter, errMs
 }
 
 // Process the login form
-func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, userCredentials userCredentials, sess *session.Session) (*session.Session, error) {
+func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, userCredentials wsmodel.UserCredentials, sess *session.Session) (*session.Session, error) {
 	if sess.IsLoggedin() {
 		return sess, fmt.Errorf("a user has already logged in")
 	}
@@ -33,19 +36,19 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 
 	// if the form values are empty, send them back to login page (needs rework for better validation)
 	if userCredentials.Username == "" || userCredentials.Username == "undefined" {
-		errors.WebSocketBadRequest(app, conn, LoginRequest, "Username missing")
-		return sess, nil
+		errorhandle.WebSocketBadRequest(app, conn, LoginRequest, "Username missing")
+		return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection,errors.New("username missing"))
 	}
 	if userCredentials.Password == "" || userCredentials.Password == "undefined" {
-		errors.WebSocketBadRequest(app, conn, LoginRequest, "Password missing")
-		return sess, nil
+		errorhandle.WebSocketBadRequest(app, conn, LoginRequest, "Password missing")
+		return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection,errors.New("password missing"))
 	}
 
 	// Does the given username exist in database?
 	if user, err = app.ForumData.GetUserByName(userCredentials.Username); err != nil {
 		if err == model.ErrNoRecord {
-			errors.WebSocketBadRequest(app, conn, LoginRequest, fmt.Sprintf("User \"%s\" doesn't exist", userCredentials.Username))
-			return sess, nil
+			errorhandle.WebSocketBadRequest(app, conn, LoginRequest, fmt.Sprintf("User \"%s\" doesn't exist", userCredentials.Username))
+			return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection,errors.New("user doesn't exist"))
 		}
 
 		return sess, fmt.Errorf("GetUserByName failed %v", err)
@@ -53,8 +56,8 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 
 	// Does the password match?
 	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(userCredentials.Password)); err != nil {
-		errors.WebSocketBadRequest(app, conn, LoginRequest, "Wrong password")
-		return sess, nil
+		errorhandle.WebSocketBadRequest(app, conn, LoginRequest, "Wrong password")
+		return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection,errors.New("wrong password"))
 	}
 
 	app.InfoLog.Printf("User %v signed in", userCredentials.Username)
@@ -65,12 +68,12 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 	}
 
 	// Create message
-	payload, err := json.Marshal(application.Payload{Result: "success", Data: newSess})
+	payload, err := json.Marshal(wsmodel.Payload{Result: "success", Data: newSess})
 	if err != nil {
 		return sess, fmt.Errorf("marshaling new session failed: %v", err)
 	}
 
-	message := application.Message{
+	message := wsmodel.Message{
 		Type:    LoginReply,
 		Payload: payload,
 	}
@@ -82,19 +85,42 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 	return newSess, nil
 }
 
+func replyLogin(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) (*session.Session, error) {
+	fmt.Printf("message.Payload: %s\n", payload)
+	userCredentials, err := parse.PayloadToUserCredential(payload)
+	if err != nil {
+		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for user credential %s", payload), err)
+		return sess, errors.New("invalid payload for user credential")
+	}
+
+	fmt.Println("userCredentials: ", userCredentials)
+
+	sess, err = sendLoginReply(app, w, conn, userCredentials, sess)
+	if errors.Is(err, wsmodel.ErrWarningAndKeepConnection){
+		app.InfoLog.Printf("incorrect login data: %v",err)
+		return sess, errors.Join(errors.New("incorrect login data"),err)
+	}
+	if err != nil {
+		errorhandle.WebSocketError(app, conn, "Login attempt failed", err)
+		return sess, err
+	}
+
+	return sess, nil
+}
+
 // Logging out handler/controller
 func Logout(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ses, err := session.Get(app, w, r)
 		if err != nil {
-			errors.ServerError(app, w, r, fmt.Sprintf("func %s failed ", logger.GetCurrentFuncName()), err)
+			errorhandle.ServerError(app, w, r, fmt.Sprintf("func %s failed ", logger.GetCurrentFuncName()), err)
 			return
 		}
 
 		if ses.IsLoggedin() {
 			err = app.ForumData.DeleteUsersSession(ses.User.ID)
 			if err != nil {
-				errors.ServerError(app, w, r, "deleting the expired session failed", err)
+				errorhandle.ServerError(app, w, r, "deleting the expired session failed", err)
 				return
 			}
 

@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"forum/application"
-	"forum/errors"
+	"forum/errorhandle"
 	"forum/model"
 	"forum/session"
 
@@ -44,17 +44,17 @@ func RegisterPOST(app *application.Application) http.HandlerFunc {
 		// password
 		passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost) // hash the password
 		if err != nil {
-			errors.ServerError(app, w, r, "password crypting failed", err)
+			errorhandle.ServerError(app, w, r, "password crypting failed", err)
 			return
 		}
 		// add a user  to DB
-		now:=time.Now()
-		user, err := app.ForumData.AddUser(username, email, passwordHash,now)
+		now := time.Now()
+		user, err := app.ForumData.AddUser(username, email, passwordHash, now)
 		if err == nil { // the user is added - redirect to success page
-			
-			 _, err := session.New(app, w, user)
+
+			_, err := session.New(app, w, user)
 			if err != nil {
-				errors.ServerError(app, w, r, "session creation failed", err)
+				errorhandle.ServerError(app, w, r, "session creation failed", err)
 				return
 			}
 
@@ -72,7 +72,7 @@ func RegisterPOST(app *application.Application) http.HandlerFunc {
 				HandleRegisterError(app, w, errMsg)
 				return
 			default:
-				errors.ServerError(app, w, r, "adding the user failed", err)
+				errorhandle.ServerError(app, w, r, "adding the user failed", err)
 				return
 			}
 		}

@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"forum/application"
-	"forum/errors"
+	"forum/errorhandle"
 	"forum/logger"
 	"forum/model"
 	"forum/route/middleware/acl"
@@ -25,7 +25,7 @@ func CreateCommentPOST(app *application.Application) http.HandlerFunc {
 
 		// check if the user is logged in
 		if sess, err = session.Get(app, w, r); err != nil {
-			errors.ServerError(app, w, r, fmt.Sprintf("func %s failed ", logger.GetCurrentFuncName()), err)
+			errorhandle.ServerError(app, w, r, fmt.Sprintf("func %s failed ", logger.GetCurrentFuncName()), err)
 			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": err.Error()})
 			w.WriteHeader(http.StatusBadRequest)
 			return
@@ -47,14 +47,14 @@ func CreateCommentPOST(app *application.Application) http.HandlerFunc {
 		}
 
 		if postId, err = strconv.Atoi(r.FormValue("postid")); err != nil {
-			errors.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("A comment creating is faild: wrong athor id: %s, err: %s", r.FormValue("postid"), err))
+			errorhandle.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("A comment creating is faild: wrong athor id: %s, err: %s", r.FormValue("postid"), err))
 			return
 		}
 
 		// add the comment to the DB
 		id, err := app.ForumData.InsertComment(postId, r.FormValue("text"), nil, sess.User.ID, time.Now())
 		if err != nil {
-			errors.ServerError(app, w, r, "insert a comment to DB failed", err)
+			errorhandle.ServerError(app, w, r, "insert a comment to DB failed", err)
 			return
 		}
 
@@ -78,7 +78,6 @@ func DeleteComment(app *application.Application) http.HandlerFunc {
 			app.InfoLog.Printf("Failed to delete comment: %s", errMsg)
 			return
 		}
-
 
 		// Check if comment id is provided
 		if r.FormValue("id") == "" {
@@ -112,12 +111,12 @@ func DeleteComment(app *application.Application) http.HandlerFunc {
 		}
 
 		if err = app.ForumData.Delete(id); err != nil {
-			errors.ServerError(app, w, r, fmt.Sprintf("comment delete failed: func %s:", logger.GetCurrentFuncName()), err)
+			errorhandle.ServerError(app, w, r, fmt.Sprintf("comment delete failed: func %s:", logger.GetCurrentFuncName()), err)
 			return
 		}
 
 		if err = app.ForumData.DeleteCommentLikeByMessageID(id); err != nil {
-			errors.ServerError(app, w, r, fmt.Sprintf("comment delete failed: func %s:", logger.GetCurrentFuncName()), err)
+			errorhandle.ServerError(app, w, r, fmt.Sprintf("comment delete failed: func %s:", logger.GetCurrentFuncName()), err)
 			return
 		}
 

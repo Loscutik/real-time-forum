@@ -5728,3 +5728,70 @@ INFO - App:  2023/08/25 16:57:07 connection to /ws is upgraded to the WebSocket 
 INFO - App:  2023/08/25 16:57:14 WebSocket: send 'Wrong password' message: 'loginRequest'
 INFO - App:  2023/08/25 16:57:22 User test1 signed in
 INFO - App:  2023/08/25 16:57:22 session tocken 45bcf929-4f6c-48c3-b4ad-c2519f9b64e4 is added for the user ID 2
+INFO - App:  2023/08/27 16:29:44 Starting server at port 8080
+INFO - App:  2023/08/27 16:29:47 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:47 Request URL: '/favicon.ico' Method: 'GET' Remote address: '[::1]:58246'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/post?id=964d711b-419d-4e58-8aaa-0f116671a577' Method: 'GET' Remote address: '[::1]:58246'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/css/custom.css' Method: 'GET' Remote address: '[::1]:58246'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/js/custom.js?v=12' Method: 'GET' Remote address: '[::1]:58244'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/images/404notfound.jpg' Method: 'GET' Remote address: '[::1]:58246'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/js/userSession.js' Method: 'GET' Remote address: '[::1]:58246'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/js/signup.js' Method: 'GET' Remote address: '[::1]:58244'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/js/layoutHelpers.js' Method: 'GET' Remote address: '[::1]:58244'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/js/reactions.js' Method: 'GET' Remote address: '[::1]:37242'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/js/viewManager.js' Method: 'GET' Remote address: '[::1]:58244'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/js/webSocket.js' Method: 'GET' Remote address: '[::1]:58246'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/js/comments.js' Method: 'GET' Remote address: '[::1]:37252'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/js/post.js' Method: 'GET' Remote address: '[::1]:37266'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/static/js/helpers.js' Method: 'GET' Remote address: '[::1]:37276'
+INFO - App:  2023/08/27 16:29:49 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:49 Request URL: '/ws' Method: 'GET' Remote address: '[::1]:37286'
+INFO - App:  2023/08/27 16:29:49 connection to /ws is upgraded to the WebSocket protocol
+INFO - App:  2023/08/27 16:29:50 session for user nil is added to the context
+INFO - App:  2023/08/27 16:29:50 Request URL: '/favicon.ico' Method: 'GET' Remote address: '[::1]:37276'
+INFO - App:  2023/08/27 16:29:54 WebSocket: send 'Wrong password' message: 'loginRequest'
+INFO - App:  2023/08/27 16:29:54 connection to /ws is closed
+INFO - App:  2023/08/27 16:41:19 Starting server at port 8080
+INFO - App:  2023/08/27 16:41:24 session for user nil is added to the context
+INFO - App:  2023/08/27 16:41:24 Request URL: '/post?id=964d711b-419d-4e58-8aaa-0f116671a577' Method: 'GET' Remote address: '[::1]:60168'
+INFO - App:  2023/08/27 16:41:24 session for user nil is added to the context
+INFO - App:  2023/08/27 16:41:24 Request URL: '/ws' Method: 'GET' Remote address: '[::1]:60176'
+INFO - App:  2023/08/27 16:41:24 connection to /ws is upgraded to the WebSocket protocol
+INFO - App:  2023/08/27 16:41:30 WebSocket: send 'Wrong password' message: 'loginRequest'
+INFO - App:  2023/08/27 16:41:30 connection to /ws is closed
+INFO - App:  2023/08/27 16:41:48 session for user nil is added to the context
+INFO - App:  2023/08/27 16:41:48 Request URL: '/' Method: 'GET' Remote address: '[::1]:52408'
+INFO - App:  2023/08/27 16:41:48 session for user nil is added to the context
+INFO - App:  2023/08/27 16:41:48 Request URL: '/ws' Method: 'GET' Remote address: '[::1]:52410'
+INFO - App:  2023/08/27 16:41:48 connection to /ws is upgraded to the WebSocket protocol
+INFO - App:  2023/08/27 16:44:37 Starting server at port 8080
+INFO - App:  2023/08/27 16:44:38 session for user nil is added to the context
+INFO - App:  2023/08/27 16:44:38 Request URL: '/' Method: 'GET' Remote address: '[::1]:34816'
+INFO - App:  2023/08/27 16:44:38 session for user nil is added to the context
+INFO - App:  2023/08/27 16:44:38 Request URL: '/ws' Method: 'GET' Remote address: '[::1]:34830'
+INFO - App:  2023/08/27 16:44:38 connection to /ws is upgraded to the WebSocket protocol
+INFO - App:  2023/08/27 16:44:44 WebSocket: send 'Wrong password' message: 'loginRequest'
+INFO - App:  2023/08/27 16:44:44 incorrect login data: &errors.joinError{errs:[]error{(*errors.errorString)(0xc000016f30), (*errors.errorString)(0xc00029b170)}}
+INFO - App:  2023/08/27 16:44:44 connection to /ws is closed
+INFO - App:  2023/08/27 16:46:58 Starting server at port 8080
+INFO - App:  2023/08/27 16:46:59 session for user nil is added to the context
+INFO - App:  2023/08/27 16:46:59 Request URL: '/' Method: 'GET' Remote address: '[::1]:45056'
+INFO - App:  2023/08/27 16:46:59 session for user nil is added to the context
+INFO - App:  2023/08/27 16:46:59 Request URL: '/ws' Method: 'GET' Remote address: '[::1]:45060'
+INFO - App:  2023/08/27 16:46:59 connection to /ws is upgraded to the WebSocket protocol
+INFO - App:  2023/08/27 16:47:03 WebSocket: send 'Wrong password' message: 'loginRequest'
+INFO - App:  2023/08/27 16:47:03 incorrect login data: Warning
+wrong password

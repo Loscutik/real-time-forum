@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"forum/application"
-	"forum/errors"
+	"forum/errorhandle"
 )
 
 func Method(app *application.Application, args ...string) func(http.Handler) http.Handler {
@@ -22,7 +22,7 @@ func Method(app *application.Application, args ...string) func(http.Handler) htt
 			}
 
 			app.InfoLog.Printf("Request denied for method: '%v'", r.Method)
-			errors.NotFound(app, w, r)
+			errorhandle.NotFound(app, w, r)
 		})
 	}
 }

@@ -1,4 +1,4 @@
-package errors
+package errorhandle
 
 import (
 	"encoding/json"
@@ -8,6 +8,7 @@ import (
 
 	"forum/application"
 	"forum/view"
+	"forum/wsmodel"
 
 	"github.com/gorilla/websocket"
 )
@@ -65,7 +66,7 @@ func WebSocketError(app *application.Application, conn *websocket.Conn, errmessa
 		return
 	}
 
-	message := application.Message{
+	message := wsmodel.Message{
 		Type:    "ERROR",
 		Payload: payload,
 	}
@@ -77,16 +78,16 @@ func WebSocketError(app *application.Application, conn *websocket.Conn, errmessa
 	}
 }
 
-func WebSocketBadRequest(app *application.Application, conn *websocket.Conn, messageType, messageText string) { // TODO naming issue
+func WebSocketBadRequest(app *application.Application, conn *websocket.Conn, messageType, messageText string) { // TODO Naming: WebSocketClientDataError  , WebSocketWarning
 	app.InfoLog.Printf("WebSocket: send '%s' message: '%s'\n", messageText, messageType)
 
-	payload, err := json.Marshal(application.Payload{Result: "error", Data: messageText})
+	payload, err := json.Marshal(wsmodel.Payload{Result: "error", Data: messageText})
 	if err != nil {
 		app.ErrLog.Output(2, fmt.Sprintf("can't serialize error message to JSON: %v\nDebug Stack:  %s", err, debug.Stack()))
 		return
 	}
 
-	message := application.Message{
+	message := wsmodel.Message{
 		Type:    messageType,
 		Payload: payload,
 	}
