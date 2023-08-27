@@ -6,7 +6,7 @@ import (
 	"forum/model"
 )
 
-const EXP_SESSION = 1200
+const EXP_SESSION = 86400
 
 // form fields
 const (

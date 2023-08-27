@@ -107,7 +107,12 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				if err != nil && !errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
 					return
 				}
-
+				
+			case LogoutRequest:
+				sess, err = replyLogout(app, w, conn, sess)
+				if err != nil && !errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
+					return
+				}
 			default:
 				app.ErrLog.Printf("unknown type message received: %s", message.Type)
 

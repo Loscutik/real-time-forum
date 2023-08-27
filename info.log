@@ -5795,3 +5795,9 @@ INFO - App:  2023/08/27 16:46:59 connection to /ws is upgraded to the WebSocket 
 INFO - App:  2023/08/27 16:47:03 WebSocket: send 'Wrong password' message: 'loginRequest'
 INFO - App:  2023/08/27 16:47:03 incorrect login data: Warning
 wrong password
+INFO - App:  2023/08/27 21:07:04 Starting server at port 8080
+INFO - App:  2023/08/27 21:07:05 session for user nil is added to the context
+INFO - App:  2023/08/27 21:07:05 Request URL: '/' Method: 'GET' Remote address: '[::1]:58830'
+INFO - App:  2023/08/27 21:07:05 session for user nil is added to the context
+INFO - App:  2023/08/27 21:07:05 Request URL: '/ws' Method: 'GET' Remote address: '[::1]:58832'
+INFO - App:  2023/08/27 21:07:05 connection to /ws is upgraded to the WebSocket protocol
