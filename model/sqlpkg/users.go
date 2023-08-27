@@ -41,7 +41,8 @@ func (f *ForumModel) GetUsers() ([]*model.User, error) {
 returns a user from DB by ID
 */
 func (f *ForumModel) GetUserByID(id int) (*model.User, error) {
-	q := `SELECT id, name, email, password, dateCreate, uuid, expirySession FROM users WHERE id=?`
+	q := `SELECT u.id, u.name, u.email, u.password, u.dateCreate, s.uuid, s.expirySession 
+	      FROM users u LEFT JOIN usersessions s ON u.id=s.userID WHERE u.id=?`
 
 	user := &model.User{}
 	var uuidInDB sql.NullString
@@ -64,7 +65,9 @@ func (f *ForumModel) GetUserByID(id int) (*model.User, error) {
 returns a user from DB by the name
 */
 func (f *ForumModel) GetUserByName(name string) (*model.User, error) {
-	q := `SELECT id, name, email, password, dateCreate, uuid, expirySession FROM users WHERE name=?`
+	q := `SELECT u.id, u.name, u.email, u.password, u.dateCreate, s.uuid, s.expirySession 
+	      FROM users u LEFT JOIN usersessions s ON u.id=s.userID
+		  WHERE u.name=?`
 
 	user := &model.User{}
 	var uuidInDB sql.NullString
@@ -89,7 +92,9 @@ func (f *ForumModel) GetUserByName(name string) (*model.User, error) {
 returns a user from DB by the email
 */
 func (f *ForumModel) GetUserByEmail(email string) (*model.User, error) {
-	q := `SELECT id, name, email, password, dateCreate, uuid, expirySession FROM users WHERE name=?`
+	q := `SELECT u.id, u.name, u.email, u.password, u.dateCreate, s.uuid, s.expirySession 
+	      FROM users u LEFT JOIN usersessions s ON u.id=s.userID 
+		  WHERE u.email=?`
 
 	user := &model.User{}
 	var uuidInDB sql.NullString
@@ -113,7 +118,8 @@ func (f *ForumModel) GetUserByEmail(email string) (*model.User, error) {
 returns a user from DB by the email
 */
 func (f *ForumModel) GetUserByUUID(uuid string) (*model.User, error) {
-	q := `SELECT id, name, email, dateCreate, uuid, expirySession FROM users WHERE uuid=?`
+	q := `SELECT u.id, u.name, u.email, u.dateCreate, s.uuid, s.expirySession 
+	FROM  users u INNER JOIN usersessions s ON u.id=s.userID WHERE s.uuid=?`
 
 	user := &model.User{}
 	var uuidInDB sql.NullString
@@ -154,21 +160,21 @@ func (f *ForumModel) InsertUser(name, email string, password []byte, dateCreate 
 adds a session uuid to the user with the given ID
 */
 func (f *ForumModel) AddUsersSession(id int, uuid string, expirySession time.Time) error {
-	q := `UPDATE users SET uuid=?, expirySession=? WHERE id=?`
-	res, err := f.DB.Exec(q, uuid, expirySession, id)
+	q := `INSERT INTO usersessions (userID, uuid,expirySession,agent) VALUES (?,?,?,?)`
+	_, err := f.DB.Exec(q, id, uuid, expirySession, "" )
 	if err != nil {
 		return err
 	}
 
-	return f.checkUnique(res)
+	return nil
 }
 
 /*
 deletes the user's session uuid
 */
-func (f *ForumModel) DeleteUsersSession(id int) error {
-	q := `UPDATE users SET uuid=NULL, expirySession=NULL WHERE id=?`
-	res, err := f.DB.Exec(q, id)
+func (f *ForumModel) DeleteUsersSession(uuid string) error {
+	q := `DELETE FROM usersessions WHERE uuid=?`
+	res, err := f.DB.Exec(q, uuid)
 	if err != nil {
 		return err
 	}

@@ -93,7 +93,7 @@ func Get(app *application.Application, w http.ResponseWriter, r *http.Request) (
 	if session.isExpired() {
 		// delete the session & return expiried status
 		session.User = nil
-		err := app.ForumData.DeleteUsersSession(user.ID)
+		err := app.ForumData.DeleteUsersSession(user.Uuid)
 		if err != nil {
 			return nil, fmt.Errorf("deleting the expired session failed: %w", err)
 		}

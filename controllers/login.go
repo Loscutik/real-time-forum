@@ -112,7 +112,7 @@ func replyLogout(app *application.Application, w http.ResponseWriter, conn *webs
 		return sess, errors.New("no logged user")
 	}
 
-	err := app.ForumData.DeleteUsersSession(sess.User.ID) // TODO 1 change to (uuid)
+	err := app.ForumData.DeleteUsersSession(sess.User.Uuid) // TODO 1 change to (uuid)
 	if err != nil {
 		errorhandle.WebSocketError(app, conn, "deleting the session failed", err)
 		return sess, err

@@ -3,9 +3,16 @@
 			name TEXT NOT NULL UNIQUE,
 			email TEXT NOT NULL UNIQUE,
 			password TEXT NOT NULL,
-			dateCreate TIMESTAMP NOT NULL,
-			uuid TEXT,
-			expirySession TIMESTAMP
+			dateCreate TIMESTAMP NOT NULL
+		);
+
+		CREATE TABLE IF NOT EXISTS usersessions (
+			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+			userID INT NOT NULL,
+			uuid TEXT NOT NULL UNIQUE,
+			expirySession TIMESTAMP NOT NULL,
+			agent TEXT,
+			FOREIGN KEY (userID) REFERENCES users(id) ON DELETE CASCADE
 		);
 		
 		CREATE TABLE IF NOT EXISTS 'posts_likes' (
@@ -63,7 +70,6 @@
 			FOREIGN KEY (postID) REFERENCES posts(id) ON DELETE CASCADE
 		);
 
-		CREATE INDEX userssession ON users (uuid);
 
 		INSERT INTO users (name,email,password, dateCreate) VALUES (?,?,?,?);
 		INSERT INTO categories (name) VALUES (?), (?), (?), (?);
