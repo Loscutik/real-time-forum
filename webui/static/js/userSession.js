@@ -31,18 +31,18 @@ window.addEventListener("loginReplyReceived", function(event) {
 });
 
 // clear form fields and remove error message if login modal is closed
-export const clearLoginModalAfterClosing = () => {
-  const loginModal = document.getElementById('loginModal');
-  loginModal.addEventListener('hidden.bs.modal', function () {
-    document.getElementById('loginForm').reset();
-    const loginMsgField = document.getElementById('loginMsgField');
-    loginMsgField.setAttribute('hidden', '');
-    if (loginMsgField.classList.contains("text-success")) {
-      loginMsgField.classList.remove("text-success");
-      loginMsgField.classList.add("text-danger");
-    }
-  });
-}
+// export const clearLoginModalAfterClosing = () => {
+//   const loginModal = document.getElementById('loginModal');
+//   loginModal.addEventListener('hidden.bs.modal', function () {
+//     document.getElementById('loginForm').reset();
+//     const loginMsgField = document.getElementById('loginMsgField');
+//     loginMsgField.setAttribute('hidden', '');
+//     if (loginMsgField.classList.contains("text-success")) {
+//       loginMsgField.classList.remove("text-success");
+//       loginMsgField.classList.add("text-danger");
+//     }
+//   });
+// }
 
 export const logoutBtnListener = () => {
   const logoutBtn = document.getElementById("logout");

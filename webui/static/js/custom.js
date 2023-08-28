@@ -1,12 +1,13 @@
-import { loginBtnListener, clearLoginModalAfterClosing, logoutBtnListener } from './userSession.js';
-import {signupBtnListener, clearSignupModalAfterClosing,invalidEmailListener} from './signup.js';
+import { loginBtnListener, logoutBtnListener } from './userSession.js';
+import {signupBtnListener,invalidEmailListener} from './signup.js';
 import {addHoverEffectToPosts, createPostBtnListener, deletePostBtnListener} from './post.js';
 import {enableReactionsIfLoggedIn} from './reactions.js';
 import {expandCommentFormListener,cancelCommentFormListener,createCommentBtnListener} from './comments.js';
 import {toggleBold} from  './helpers.js';
 import { initializeWebSocket } from './webSocket.js'
 import { getNavbarHeight, keepCategoriesStickyTop, keepOnlineUsersStickyTop, scrollToChatBottom } from './layoutHelpers.js'
-import { addPostClickListeners } from "./viewManager.js"
+import { addPostClickListeners, showLoginView } from "./viewManager.js"
+import { initializeDOMElements } from './DOMElements.js';
 
 document.addEventListener('DOMContentLoaded', function () {
   if (window.location.pathname === "/" ||
@@ -30,13 +31,13 @@ document.addEventListener('DOMContentLoaded', function () {
   logoutBtnListener();
   signupBtnListener();
 
-  invalidEmailListener();
-  // clearLoginModalAfterClosing();
-  clearSignupModalAfterClosing();
+  // invalidEmailListener();
   enableReactionsIfLoggedIn();
   deletePostBtnListener();
 
   initializeWebSocket();
+  initializeDOMElements();
+  showLoginView(); 
   addPostClickListeners(); //TODO Move to separate views js file
   scrollToChatBottom(); //TODO Move to separate views js file
 });

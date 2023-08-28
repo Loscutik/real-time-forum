@@ -66,20 +66,20 @@ function handleSignupResponse(response) {
 }
 
 // clear form fields and remove error message if signup modal is closed
-export const clearSignupModalAfterClosing = () => {
-    const signupModal = document.getElementById('signupModal');
-    signupModal.addEventListener('hidden.bs.modal', function () {
-        document.getElementById('signupForm').reset();
-        document.getElementById('signupErrorMsg').setAttribute('hidden', '');
-    });
+// export const clearSignupModalAfterClosing = () => {
+//     const signupModal = document.getElementById('signupModal');
+//     signupModal.addEventListener('hidden.bs.modal', function () {
+//         document.getElementById('signupForm').reset();
+//         document.getElementById('signupErrorMsg').setAttribute('hidden', '');
+//     });
 
-    // clear form fields and remove error message if create post modal is closed
-    const createPostModal = document.getElementById('createPostModal');
-    createPostModal.addEventListener('hidden.bs.modal', function () {
-        document.getElementById('createPostForm').reset();
-        cleanCreatePostFormErrors()
-    });
-}
+//     // clear form fields and remove error message if create post modal is closed
+//     const createPostModal = document.getElementById('createPostModal');
+//     createPostModal.addEventListener('hidden.bs.modal', function () {
+//         document.getElementById('createPostForm').reset();
+//         cleanCreatePostFormErrors()
+//     });
+// }
 
 // listen for invalid email address input
 export const invalidEmailListener = () => {
