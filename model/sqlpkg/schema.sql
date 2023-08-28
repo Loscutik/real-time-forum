@@ -6,7 +6,7 @@
 			dateCreate TIMESTAMP NOT NULL
 		);
 
-		CREATE TABLE IF NOT EXISTS usersessions (
+		CREATE TABLE IF NOT EXISTS 'usersessions' (
 			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
 			userID INT NOT NULL,
 			uuid TEXT NOT NULL UNIQUE,
@@ -69,6 +69,28 @@
 			FOREIGN KEY (categoryID) REFERENCES categories(id) ON DELETE CASCADE,
 			FOREIGN KEY (postID) REFERENCES posts(id) ON DELETE CASCADE
 		);
+
+		CREATE TABLE IF NOT EXISTS 'chats' (
+			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+			userID1 INT NOT NULL,
+			userID2 INT NOT NULL,
+			UNIQUE (userID1, userID2),
+			FOREIGN KEY (userID1) REFERENCES users(id) ON DELETE CASCADE,
+			FOREIGN KEY (userID2) REFERENCES users(id) ON DELETE CASCADE
+		);
+
+		CREATE TABLE IF NOT EXISTS 'chats_messages' (
+			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+			chatID INT NOT NULL,
+			text TEXT NOT NULL,  
+			images TEXT, 
+			authorID INT NOT NULL,
+			dateCreate TIMESTAMP NOT NULL,
+			FOREIGN KEY (authorID) REFERENCES users(id) ON DELETE CASCADE,
+			FOREIGN KEY (chatID) REFERENCES chats(id) ON DELETE CASCADE
+		);
+
+
 
 
 		INSERT INTO users (name,email,password, dateCreate) VALUES (?,?,?,?);
