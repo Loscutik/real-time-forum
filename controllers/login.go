@@ -34,18 +34,18 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 
 	// if the form values are empty, send them back to login page (needs rework for better validation)
 	if userCredentials.Username == "" || userCredentials.Username == "undefined" {
-		errorhandle.WebSocketBadRequest(app, conn, LoginRequest, "Username missing")
+		errorhandle.WebSocketBadRequest(app, conn, LoginReply, "Username missing")
 		return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("username missing"))
 	}
 	if userCredentials.Password == "" || userCredentials.Password == "undefined" {
-		errorhandle.WebSocketBadRequest(app, conn, LoginRequest, "Password missing")
+		errorhandle.WebSocketBadRequest(app, conn, LoginReply, "Password missing")
 		return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("password missing"))
 	}
 
 	// Does the given username exist in database?
 	if user, err = app.ForumData.GetUserByName(userCredentials.Username); err != nil {
 		if err == model.ErrNoRecord {
-			errorhandle.WebSocketBadRequest(app, conn, LoginRequest, fmt.Sprintf("User \"%s\" doesn't exist", userCredentials.Username))
+			errorhandle.WebSocketBadRequest(app, conn, LoginReply, fmt.Sprintf("User \"%s\" doesn't exist", userCredentials.Username))
 			return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("user doesn't exist"))
 		}
 
@@ -54,7 +54,7 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 
 	// Does the password match?
 	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(userCredentials.Password)); err != nil {
-		errorhandle.WebSocketBadRequest(app, conn, LoginRequest, "Wrong password")
+		errorhandle.WebSocketBadRequest(app, conn, LoginReply, "Wrong password")
 		return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("wrong password"))
 	}
 
