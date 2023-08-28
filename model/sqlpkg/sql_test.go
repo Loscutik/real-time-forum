@@ -10,9 +10,10 @@ import (
 	"github.com/mattn/go-sqlite3"
 )
 
+const DBPath =  "../../forumDB.db"
 func TestCreateDB(t *testing.T) {
-	db, err := CreateDB("database.db", model.ADM_NAME, model.ADM_EMAIL, model.ADM_PASS)
-	// db, err := OpenDB("database.db","webuser","webuser")
+	db, err := CreateDB(DBPath, model.ADM_NAME, model.ADM_EMAIL, model.ADM_PASS)
+	// db, err := OpenDB(DBPath,"webuser","webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +49,7 @@ func TestCreateDB(t *testing.T) {
 }
 
 func TestDeletePost(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +72,7 @@ func TestDeletePost(t *testing.T) {
 }
 
 func TestInsertPost(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +89,7 @@ func TestInsertPost(t *testing.T) {
 }
 
 func TestLikes(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,7 +129,7 @@ func TestLikes(t *testing.T) {
 }
 
 func TestGetLikes(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,7 +194,7 @@ func (f *ForumModel) printLikes(table string) error {
 }
 
 func TestGetPosts(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -300,7 +301,7 @@ func TestGetPosts(t *testing.T) {
 }
 
 func TestGetPostsByCategory(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -329,7 +330,7 @@ func TestGetPostsByCategory(t *testing.T) {
 }
 
 func TestGetPostsLikedByUser(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -368,7 +369,7 @@ func TestGetPostsLikedByUser(t *testing.T) {
 }
 
 func TestGetPostByDI(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -393,7 +394,7 @@ func TestGetPostByDI(t *testing.T) {
 }
 
 func TestInsertComment(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -410,7 +411,7 @@ func TestInsertComment(t *testing.T) {
 }
 
 func TestAddUserSession(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -423,8 +424,21 @@ func TestAddUserSession(t *testing.T) {
 	fmt.Println(f.AddUsersSession(10, "ses1", time.Now()))
 }
 
+func TestDeleteUsersSession(t *testing.T) {
+	db, err := OpenDB(DBPath, "webuser", "webuser")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := ForumModel{db}
+
+	fmt.Println("--- delete the session ses1 ---")
+	fmt.Println(f.DeleteUsersSession("ses1"))
+	fmt.Println("--- delete the session d8ce41bc-a504-4c4d-9285-c560a4bcaa7b ---")
+	fmt.Println(f.DeleteUsersSession("d8ce41bc-a504-4c4d-9285-c560a4bcaa7b"))
+}
 func TestInsertUser(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -439,8 +453,8 @@ func TestInsertUser(t *testing.T) {
 	fmt.Printf("user= %v, err= %v\n", user, err)
 }
 
-func TestGetUserBySession(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+func TestGetUserByUUID(t *testing.T) {
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -457,7 +471,7 @@ func TestGetUserBySession(t *testing.T) {
 }
 
 func TestGetUserByID(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser")
+	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -473,8 +487,42 @@ func TestGetUserByID(t *testing.T) {
 	fmt.Printf("user= %v, \nerr= %v\n", u, err)
 }
 
+func TestGetUserByName(t *testing.T) {
+	db, err := OpenDB(DBPath, "webuser", "webuser")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := ForumModel{db}
+
+	fmt.Println("---name test1---")
+	u, err := f.GetUserByName("test1")
+	fmt.Printf("user= %v, \nerr= %v\n", u, err)
+
+	fmt.Println("---name test4---")
+	u, err = f.GetUserByName("test4")
+	fmt.Printf("user= %v, \nerr= %v\n", u, err)
+}
+
+func TestGetUserByEmail(t *testing.T) {
+	db, err := OpenDB(DBPath, "webuser", "webuser")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := ForumModel{db}
+
+	fmt.Println("---Email test1---")
+	u, err := f.GetUserByEmail("test1@forum")
+	fmt.Printf("user= %v, \nerr= %v\n", u, err)
+
+	fmt.Println("---Email test4---")
+	u, err = f.GetUserByEmail("test@ff.f4")
+	fmt.Printf("user= %v, \nerr= %v\n", u, err)
+}
+
 func TestAuthenDB(t *testing.T) {
-	db, err := OpenDB("database.db", "webuser", "webuser") // open as not admin
+	db, err := OpenDB(DBPath, "webuser", "webuser") // open as not admin
 	if err != nil {
 		t.Fatal(err)
 	}

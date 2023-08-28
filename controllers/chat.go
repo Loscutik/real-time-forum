@@ -8,7 +8,7 @@ import (
 
 	"forum/application"
 	"forum/controllers/chat"
-	"forum/errors"
+	"forum/errorhandle"
 	"forum/logger"
 )
 
@@ -21,7 +21,7 @@ func OpenChat(app *application.Application) http.HandlerFunc {
 		var ok bool
 
 		if chatID, ok = strings.CutPrefix(r.URL.Path, "/chat/"); !ok {
-			errors.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("wrong chat URL: %s", r.URL.Path))
+			errorhandle.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("wrong chat URL: %s", r.URL.Path))
 			return
 		}
 
@@ -45,18 +45,18 @@ func HandleChatWs(app *application.Application) http.HandlerFunc {
 		var ok bool
 
 		if chatID, ok = strings.CutPrefix(r.URL.Path, "/chatws/"); !ok {
-			errors.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("wrong chatws URL: %s", r.URL.Path))
+			errorhandle.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("wrong chatws URL: %s", r.URL.Path))
 			return
 		}
 
 		if hub, ok = app.Chats[chatID]; !ok {
-			errors.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("wrong chatID %s", chatID))
+			errorhandle.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("wrong chatID %s", chatID))
 			return
 		}
 
 		conn, err := app.Upgrader.Upgrade(w, r, nil)
 		if err != nil {
-			errors.ServerError(app, w, r, "Upgrade failed in "+logger.GetCurrentFuncName(), err)
+			errorhandle.ServerError(app, w, r, "Upgrade failed in "+logger.GetCurrentFuncName(), err)
 			return
 		}
 

@@ -1,4 +1,4 @@
-package errors
+package errorhandle
 
 import (
 	"encoding/json"
@@ -8,6 +8,7 @@ import (
 
 	"forum/application"
 	"forum/view"
+	"forum/wsmodel"
 
 	"github.com/gorilla/websocket"
 )
@@ -58,14 +59,14 @@ func Forbidden(app *application.Application, w http.ResponseWriter, r *http.Requ
 
 func WebSocketError(app *application.Application, conn *websocket.Conn, errmessage string, err error) {
 	app.ErrLog.Output(2, fmt.Sprintf("handling websocket connection to %s faild: %s. ERR: %v\nDebug Stack:  %s", conn.LocalAddr(), errmessage, err, debug.Stack()))
-	
-	payload,err:=json.Marshal(errmessage)
+
+	payload, err := json.Marshal(errmessage)
 	if err != nil {
 		app.ErrLog.Output(2, fmt.Sprintf("can't serialize error message to JSON: %v\nDebug Stack:  %s", err, debug.Stack()))
-		return 
+		return
 	}
 
-	message := application.Message{
+	message := wsmodel.Message{
 		Type:    "ERROR",
 		Payload: payload,
 	}
@@ -77,23 +78,23 @@ func WebSocketError(app *application.Application, conn *websocket.Conn, errmessa
 	}
 }
 
-func WebSocketInfo(app *application.Application, conn *websocket.Conn, errmessage string) {
-	app.InfoLog.Printf("send a message through websocket connection: %s\n", errmessage)
+func WebSocketBadRequest(app *application.Application, conn *websocket.Conn, messageType, messageText string) { // TODO Naming: WebSocketClientDataError  , WebSocketWarning
+	app.InfoLog.Printf("WebSocket: send '%s' message: '%s'\n", messageText, messageType)
 
-	payload,err:=json.Marshal(errmessage)
+	payload, err := json.Marshal(wsmodel.Payload{Result: "error", Data: messageText})
 	if err != nil {
 		app.ErrLog.Output(2, fmt.Sprintf("can't serialize error message to JSON: %v\nDebug Stack:  %s", err, debug.Stack()))
-		return 
+		return
 	}
 
-	message := application.Message{
-		Type:    "ERROR",
+	message := wsmodel.Message{
+		Type:    messageType,
 		Payload: payload,
 	}
 	fmt.Printf("payload for sending: %s\n", payload)
-	// Send scores to front-end
+
 	if err := conn.WriteJSON(message); err != nil {
-		app.ErrLog.Output(2, fmt.Sprintf("can't send error message to websocket connecton to %s: %v\nDebug Stack:  %s", conn.RemoteAddr(), err, debug.Stack()))
+		app.ErrLog.Output(2, fmt.Sprintf("can't send a message %#v to the websocket connection to %s: %v\nDebug Stack:  %s", message, conn.RemoteAddr(), err, debug.Stack()))
 		return
 	}
 }

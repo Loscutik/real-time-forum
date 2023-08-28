@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -9,9 +10,11 @@ import (
 	"time"
 
 	"forum/application"
-	"forum/errors"
+	"forum/errorhandle"
 	"forum/model"
 	"forum/session"
+	"forum/wsmodel"
+	"forum/wsmodel/parse"
 
 	"github.com/gorilla/websocket"
 )
@@ -38,6 +41,9 @@ func sendFullPost(app *application.Application, conn *websocket.Conn, postId int
 	}
 
 	post, err := app.ForumData.GetPostByID(postId, userID)
+	if errors.Is(err, model.ErrNoRecord) {
+		return ErrNoPost
+	}
 	if err != nil {
 		return fmt.Errorf("GetPostByID failed: %v", err)
 	}
@@ -47,13 +53,13 @@ func sendFullPost(app *application.Application, conn *websocket.Conn, postId int
 	}
 
 	// Create message
-	payload,err:=json.Marshal(post)
+	payload, err := json.Marshal(post)
 	if err != nil {
 		return fmt.Errorf("marshaling post failed: %v", err)
 	}
-	
-	message := application.Message{
-		Type:    "fullPostAndCommentsReply",
+
+	message := wsmodel.Message{
+		Type:    FullPostAndCommentsReply,
 		Payload: payload,
 	}
 
@@ -61,6 +67,26 @@ func sendFullPost(app *application.Application, conn *websocket.Conn, postId int
 		return fmt.Errorf("WriteJSON failed: %v", err)
 	}
 
+	return nil
+}
+
+func replyFullPostAndComments(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
+	postId, err := parse.PayloadToInt(payload)
+	if err != nil {
+		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for postID %s", payload), err)
+		return fmt.Errorf("cannot parse the post ID: %v", err)
+	}
+
+	err = sendFullPost(app, conn, postId, sess)
+	if err != nil {
+		if err == ErrNoPost {
+			errorhandle.WebSocketError(app, conn, fmt.Sprintf("cannot find a post with id %d", postId), nil)
+			return errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("cannot find a post"))
+		} else {
+			errorhandle.WebSocketError(app, conn, "cannot send the message with the post", err)
+			return fmt.Errorf("cannot send the message with the post: %v", err)
+		}
+	}
 	return nil
 }
 
@@ -73,7 +99,7 @@ func CreatePostPOST(app *application.Application) http.HandlerFunc {
 		// check if the user is logged in
 
 		if sess, err = session.Get(app, w, r); err != nil {
-			errors.ServerError(app, w, r, "getting a session failed", err)
+			errorhandle.ServerError(app, w, r, "getting a session failed", err)
 			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": err.Error()})
 			w.WriteHeader(http.StatusBadRequest)
 			return
@@ -137,7 +163,7 @@ func CreatePostPOST(app *application.Application) http.HandlerFunc {
 		// add post to the DB
 		id, err := app.ForumData.InsertPost(title, text, nil, sess.User.ID, dateCreate, categoriesID)
 		if err != nil {
-			errors.ServerError(app, w, r, "insert to DB failed", err)
+			errorhandle.ServerError(app, w, r, "insert to DB failed", err)
 			return
 		}
 

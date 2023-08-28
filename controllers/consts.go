@@ -6,7 +6,7 @@ import (
 	"forum/model"
 )
 
-const EXP_SESSION = 1200
+const EXP_SESSION = 86400
 
 // form fields
 const (
@@ -31,18 +31,32 @@ const (
 	MaxUploadSize     = 10 * MaxFileUploadSize // 10 files by 20MB
 )
 
-var ErrNoPost = errors.New("could not find post") // TODO: perhaps ErrMissedPost would be better
+const (
+	FullPostAndCommentsRequest = "fullPostAndCommentsRequest"
+	FullPostAndCommentsReply   = "fullPostAndCommentsReply"
+	LoginRequest               = "loginRequest"
+	LoginReply                 = "loginReply"
+	LogoutRequest               = "logoutRequest"
+	LogoutReply                 = "logoutReply"
 
+	/*
+3) allPosts (Server to client) (Also categories to show, but these could be taken from allPosts as well client side)
+4) categoryRequest (Client to server)
+5) postsByCategory (Server to client)
+6) onlineUsers (Server to client) (needed together with 3) allPosts)
+9) newComment (Client to server) (Not sure if it needs a reply too, probably yes at least to be validated server side)
+10) chatHistoryRequest (Client to server, to see past sent messages)
+11) chatHistoryReply (Server to client)
+12) outgoingMessage (Client to server)
+13) incomingMessage (Server to client)
+	*/
+)
 
-type userCredentials struct {
-	Username string `json:"username"`
-	Email    string `json:"email,omitempty"`
-	Password string `json:"password"`
-}
+var ErrNoPost = errors.New("could not find post") // TODO Naming:  perhaps ErrMissedPost would be better
+
 
 type likesStorage struct {
 	Post, Comment string
 }
 
 var defaultLikesStorage = &likesStorage{model.POSTS_LIKES, model.COMMENTS_LIKES}
-

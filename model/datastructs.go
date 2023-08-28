@@ -95,8 +95,8 @@ func (u *User) String() string {
 	if u == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("user: { id: %d |  name: %s |  email: %s |  password: %s |  DataCreate: %s |  session: %s }\n",
-		u.ID, u.Name, u.Email, "****", u.DateCreate.String(), u.Uuid)
+	return fmt.Sprintf("user: { id: %d |  name: %s |  email: %s |  password: %s |  DataCreate: %s |  session: uuid %s till %v  }\n",
+		u.ID, u.Name, u.Email, "****", u.DateCreate.String(), u.Uuid, u.ExpirySession)
 }
 
 func (p *Post) String() string {
