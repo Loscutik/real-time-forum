@@ -17,11 +17,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-func HandleLoginError(app *application.Application, w http.ResponseWriter, errMsg string) {
-	app.InfoLog.Printf("Failed login attempt: %s", errMsg)
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
-}
 
 // Process the login form
 func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, userCredentials wsmodel.UserCredentials, sess *session.Session) (*session.Session, error) {

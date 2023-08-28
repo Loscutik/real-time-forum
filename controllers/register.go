@@ -26,6 +26,11 @@ func RegisterPOST(app *application.Application) http.HandlerFunc {
 		username := r.PostFormValue("username")
 		email := r.PostFormValue("email")
 		password := r.PostFormValue("password")
+		dateBirth := time.Date(2001, time.January,1,1,1,1,1,time.UTC)
+gender:="He"
+firstName:="John"
+lastName:="Doe"
+
 		// if the form values are empty, send them back to login page (needs rework for better validation)
 		if username == "" {
 			errMsg := "Username missing"
@@ -49,10 +54,20 @@ func RegisterPOST(app *application.Application) http.HandlerFunc {
 		}
 		// add a user  to DB
 		now := time.Now()
-		user, err := app.ForumData.AddUser(username, email, passwordHash, now)
-		if err == nil { // the user is added - redirect to success page
+		user := model.User{
+			Name:       username,
+			Email:      email,
+			DateCreate: now,
+			DateBirth:  dateBirth, // TODO: convert to datetime
+			Gender:     gender,
+			FirstName:  firstName,
+			LastName:   lastName,
+		}
 
-			_, err := session.New(app, w, user)
+		id, err := app.ForumData.AddUser(&user, passwordHash)
+		if err == nil { // the user is added - redirect to success page
+			user.ID = id
+			_, err := session.New(app, w, &user)
 			if err != nil {
 				errorhandle.ServerError(app, w, r, "session creation failed", err)
 				return

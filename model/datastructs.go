@@ -6,12 +6,6 @@ import (
 	"time"
 )
 
-const (
-	ADM_NAME  = "admin"
-	ADM_EMAIL = "admin@forum.com"
-	ADM_PASS  = "admin"
-)
-
 type Time time.Time
 
 // Tables' names for likes
@@ -42,8 +36,12 @@ type User struct {
 	Password      []byte    `json:"-"`
 	Email         string    `json:"email"`
 	DateCreate    time.Time `json:"dateCreate"`
-	Uuid          string    `json:"uuid"`
-	ExpirySession time.Time `json:"expirySession"`
+	DateBirth     time.Time `json:"dateBirth,omitempty"`
+	Gender        string    `json:"gender,omitempty"`
+	FirstName     string    `json:"firstName,omitempty"`
+	LastName      string    `json:"lastName,omitempty"`
+	Uuid          string    `json:"uuid,omitempty"`
+	ExpirySession time.Time `json:"expirySession,omitempty"`
 }
 
 type message struct {
@@ -91,12 +89,25 @@ func (f *Filter) IsCheckedCategory(id int) bool {
 	return false
 }
 
+
 func (u *User) String() string {
 	if u == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("user: { id: %d |  name: %s |  email: %s |  password: %s |  DataCreate: %s |  session: uuid %s till %v  }\n",
-		u.ID, u.Name, u.Email, "****", u.DateCreate.String(), u.Uuid, u.ExpirySession)
+	return fmt.Sprintf(`user: {
+		    id:           %d
+		    name:         %s
+		    email:        %s
+		    password:     %s
+		    DataCreate:   %s
+		    session: uuid %s
+			till:         %v
+		    DateBirth:    %s
+		    Gender:       %s
+		    First Name:   %s
+		    Last Name:    %s
+			}`,
+		u.ID, u.Name, u.Email, "****", u.DateCreate.String(), u.Uuid, u.ExpirySession, u.DateBirth, u.Gender, u.FirstName, u.LastName)
 }
 
 func (p *Post) String() string {

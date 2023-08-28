@@ -6723,3 +6723,9 @@ INFO - App:  2023/08/28 14:52:29 connection to /ws is upgraded to the WebSocket 
 INFO - App:  2023/08/28 14:52:36 WebSocket: send 'Wrong password' message: 'loginReply'
 INFO - App:  2023/08/28 14:52:36 incorrect login data: Warning
 wrong password
+INFO - App:  2023/08/28 15:29:39 Starting server at port 8080
+INFO - App:  2023/08/28 19:02:57 DB has been created
+INFO - App:  2023/08/28 19:02:57 Starting server at port 8080
+INFO - App:  2023/08/28 19:04:25 DB has been created
+INFO - App:  2023/08/28 19:04:25 DB has been filled by examles of data
+INFO - App:  2023/08/28 19:04:25 Starting server at port 8080

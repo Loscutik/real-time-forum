@@ -3,7 +3,11 @@
 			name TEXT NOT NULL UNIQUE,
 			email TEXT NOT NULL UNIQUE,
 			password TEXT NOT NULL,
-			dateCreate TIMESTAMP NOT NULL
+			dateCreate TIMESTAMP NOT NULL,
+			dateBirth TIMESTAMP NOT NULL,
+			gender TEXT NOT NULL,    
+			firstName TEXT NOT NULL,
+			lastName TEXT NOT NULL
 		);
 
 		CREATE TABLE IF NOT EXISTS 'usersessions' (
@@ -93,7 +97,7 @@
 
 
 
-		INSERT INTO users (name,email,password, dateCreate) VALUES (?,?,?,?);
+		INSERT INTO users (name,email,password, dateCreate, dateBirth, gender, firstName, lastName) VALUES (?,?,?,?,?,?,?,?);
 		INSERT INTO categories (name) VALUES (?), (?), (?), (?);
 		
         SELECT auth_user_add('webuser', 'webuser', 0);

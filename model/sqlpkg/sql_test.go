@@ -10,9 +10,20 @@ import (
 	"github.com/mattn/go-sqlite3"
 )
 
-const DBPath =  "../../forumDB.db"
+const DBPath = "../../forumDB.db"
+
 func TestCreateDB(t *testing.T) {
-	db, err := CreateDB(DBPath, model.ADM_NAME, model.ADM_EMAIL, model.ADM_PASS)
+	admin := model.User{
+		ID:        1,
+		Name:      "admin",
+		Email:     "admin@forum.com",
+		Password:  []byte("admin"),
+		DateBirth: time.Date(2001, time.January, 1, 0, 0, 0, 0, time.UTC),
+		Gender:    "They",
+		FirstName: "AD",
+		LastName:  "MIN",
+	}
+	db, err := CreateDB("test.db", &admin)
 	// db, err := OpenDB(DBPath,"webuser","webuser")
 	if err != nil {
 		t.Fatal(err)
@@ -31,7 +42,16 @@ func TestCreateDB(t *testing.T) {
 	}
 	fmt.Println("------------")
 
-	id, err := f.InsertUser("test11", "test1@email", []byte("pass"), time.Date(2023, time.March, 3, 12, 12, 21, 0, time.UTC))
+	user := model.User{
+		Name:       "test11",
+		Email:      "test1@email",
+		DateCreate: time.Date(2023, time.March, 3, 12, 12, 21, 0, time.UTC),
+		DateBirth:  time.Date(2003, time.March, 3, 12, 12, 21, 0, time.UTC),
+		Gender:     "He",
+		FirstName:  "John",
+		LastName:   "Test",
+	}
+	id, err := f.InsertUser(&user, []byte("pass"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -208,7 +228,7 @@ func TestGetPosts(t *testing.T) {
 		CategoryID:    nil,
 		LikedByUserID: 0,
 	}
-	posts, err := f.GetPosts(filter,0)
+	posts, err := f.GetPosts(filter, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,7 +242,7 @@ func TestGetPosts(t *testing.T) {
 		CategoryID:    nil,
 		LikedByUserID: 0,
 	}
-	posts, err = f.GetPosts(filter,0)
+	posts, err = f.GetPosts(filter, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -236,7 +256,7 @@ func TestGetPosts(t *testing.T) {
 		CategoryID:    []int{2},
 		LikedByUserID: 0,
 	}
-	posts, err = f.GetPosts(filter,0)
+	posts, err = f.GetPosts(filter, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -250,7 +270,7 @@ func TestGetPosts(t *testing.T) {
 		CategoryID:    nil,
 		LikedByUserID: 1,
 	}
-	posts, err = f.GetPosts(filter,0)
+	posts, err = f.GetPosts(filter, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -263,7 +283,7 @@ func TestGetPosts(t *testing.T) {
 		CategoryID:    []int{2},
 		LikedByUserID: 0,
 	}
-	posts, err = f.GetPosts(filter,0)
+	posts, err = f.GetPosts(filter, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -277,7 +297,7 @@ func TestGetPosts(t *testing.T) {
 		CategoryID:    []int{2},
 		LikedByUserID: 1,
 	}
-	posts, err = f.GetPosts(filter,0)
+	posts, err = f.GetPosts(filter, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -291,7 +311,7 @@ func TestGetPosts(t *testing.T) {
 		CategoryID:    []int{1, 2},
 		LikedByUserID: 0,
 	}
-	posts, err = f.GetPosts(filter,0)
+	posts, err = f.GetPosts(filter, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -310,7 +330,7 @@ func TestGetPostsByCategory(t *testing.T) {
 
 	fmt.Println("--get posts cat 2--")
 
-	posts, err := f.GetPostsByCategory(2,0)
+	posts, err := f.GetPostsByCategory(2, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -320,7 +340,7 @@ func TestGetPostsByCategory(t *testing.T) {
 
 	fmt.Println("--get posts cat 0--")
 
-	posts, err = f.GetPostsByCategory(0,0)
+	posts, err = f.GetPostsByCategory(0, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -378,7 +398,7 @@ func TestGetPostByDI(t *testing.T) {
 
 	fmt.Println("--get post 1--")
 
-	post, err := f.GetPostByID(1,0)
+	post, err := f.GetPostByID(1, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -386,7 +406,7 @@ func TestGetPostByDI(t *testing.T) {
 
 	fmt.Println("--get post 3--")
 
-	post, err = f.GetPostByID(3,0)
+	post, err = f.GetPostByID(3, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -437,6 +457,7 @@ func TestDeleteUsersSession(t *testing.T) {
 	fmt.Println("--- delete the session d8ce41bc-a504-4c4d-9285-c560a4bcaa7b ---")
 	fmt.Println(f.DeleteUsersSession("d8ce41bc-a504-4c4d-9285-c560a4bcaa7b"))
 }
+
 func TestInsertUser(t *testing.T) {
 	db, err := OpenDB(DBPath, "webuser", "webuser")
 	if err != nil {
@@ -445,12 +466,31 @@ func TestInsertUser(t *testing.T) {
 	defer db.Close()
 	f := ForumModel{db}
 
-	fmt.Println("--- add a user with the existing name ---")
-	n, err := f.InsertUser("ussertets1", "emailt1", []byte("pas"), time.Now())
-	fmt.Printf("n= %d, err= %v\n", n, err)
-	user, err := f.AddUser("ussertetsA", "emailtA", []byte("pas"), time.Now())
+	user := model.User{
+		Name:       "ussertest1",
+		Email:      "emailt1@email",
+		DateCreate: time.Now(),
+		DateBirth:  time.Date(2001, time.March, 3, 12, 12, 21, 0, time.UTC),
+		Gender:     "He",
+		FirstName:  "John",
+		LastName:   "First",
+	}
 
-	fmt.Printf("user= %v, err= %v\n", user, err)
+	fmt.Println("--- add a user with the existing name ---")
+	n, err := f.InsertUser(&user, []byte("pas"))
+	fmt.Printf("n= %d, err= %v\n", n, err)
+	
+	user = model.User{
+		Name:       "usserAdd",
+		Email:      "emailtAdd@email",
+		DateCreate: time.Now(),
+		DateBirth:  time.Date(2002, time.March, 3, 12, 12, 21, 0, time.UTC),
+		Gender:     "He",
+		FirstName:  "John",
+		LastName:   "second",
+	}
+	id, err := f.AddUser(&user, []byte("pas"))
+	fmt.Printf("user= %v, err= %v\n", id, err)
 }
 
 func TestGetUserByUUID(t *testing.T) {

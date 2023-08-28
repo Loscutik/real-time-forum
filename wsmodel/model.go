@@ -8,9 +8,13 @@ import (
 var ErrWarningAndKeepConnection = errors.New("Warning")
 
 type UserCredentials struct {
-	Username string `json:"username"`
-	Email    string `json:"email,omitempty"`
-	Password string `json:"password"`
+	Username  string `json:"username"`
+	Email     string `json:"email,omitempty"`
+	Password  string `json:"password"`
+	DateBirth string `json:"dateBirth"`
+	Gender    string `json:"gender"`
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
 }
 
 type Message struct {
