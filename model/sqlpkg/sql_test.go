@@ -8,6 +8,7 @@ import (
 	"forum/model"
 
 	"github.com/mattn/go-sqlite3"
+	"golang.org/x/crypto/bcrypt"
 )
 
 const DBPath = "../../forumDB.db"
@@ -43,15 +44,17 @@ func TestCreateDB(t *testing.T) {
 	fmt.Println("------------")
 
 	user := model.User{
-		Name:       "test11",
-		Email:      "test1@email",
+		Name:  "test11",
+		Email: "test1@email",
 		DateCreate: time.Date(2023, time.March, 3, 12, 12, 21, 0, time.UTC),
 		DateBirth:  time.Date(2003, time.March, 3, 12, 12, 21, 0, time.UTC),
 		Gender:     "He",
 		FirstName:  "John",
 		LastName:   "Test",
 	}
-	id, err := f.InsertUser(&user, []byte("pass"))
+	user.Password, _ = bcrypt.GenerateFromPassword([]byte("pass"), bcrypt.DefaultCost) // hash the password
+
+	id, err := f.InsertUser(&user)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -475,11 +478,13 @@ func TestInsertUser(t *testing.T) {
 		FirstName:  "John",
 		LastName:   "First",
 	}
+	user.Password, _ = bcrypt.GenerateFromPassword([]byte("pass"), bcrypt.DefaultCost) // hash the password
+
 
 	fmt.Println("--- add a user with the existing name ---")
-	n, err := f.InsertUser(&user, []byte("pas"))
+	n, err := f.InsertUser(&user)
 	fmt.Printf("n= %d, err= %v\n", n, err)
-	
+
 	user = model.User{
 		Name:       "usserAdd",
 		Email:      "emailtAdd@email",
@@ -489,7 +494,9 @@ func TestInsertUser(t *testing.T) {
 		FirstName:  "John",
 		LastName:   "second",
 	}
-	id, err := f.AddUser(&user, []byte("pas"))
+	user.Password, _ = bcrypt.GenerateFromPassword([]byte("pass"), bcrypt.DefaultCost) // hash the password
+
+	id, err := f.AddUser(&user)
 	fmt.Printf("user= %v, err= %v\n", id, err)
 }
 

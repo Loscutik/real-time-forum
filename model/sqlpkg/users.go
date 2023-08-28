@@ -144,9 +144,9 @@ func (f *ForumModel) GetUserByUUID(uuid string) (*model.User, error) {
 /*
 inserts the new user into DB. It doesn't do any check of unique data. But if DB have some restricts, it will return an error
 */
-func (f *ForumModel) InsertUser(user *model.User, password []byte) (int, error) {
+func (f *ForumModel) InsertUser(user *model.User) (int, error) {
 	q := `INSERT INTO users  (name, email, password, dateCreate, dateBirth, gender, firstName, lastName) VALUES (?,?,?,?,?,?,?,?)`
-	res, err := f.DB.Exec(q, user.Name, user.Email, password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName)
+	res, err := f.DB.Exec(q, user.Name, user.Email, user.Password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName)
 	if err != nil {
 		return 0, err
 	}
@@ -209,8 +209,8 @@ func (f *ForumModel) CheckUserByEmail(email string) error {
 /*
 adds the user to DB
 */
-func (f *ForumModel) AddUser(user *model.User, password []byte) (int, error) {
-	id, err := f.InsertUser(user, password)
+func (f *ForumModel) AddUser(user *model.User) (int, error) {
+	id, err := f.InsertUser(user)
 	if err != nil {
 		errUnique := f.CheckUserByName(user.Name)
 		if errUnique == nil {

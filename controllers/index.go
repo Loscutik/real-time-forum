@@ -80,7 +80,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
 			return
 		}
-		defer func(){
+		defer func() {
 			conn.Close()
 			app.InfoLog.Printf("connection to %s is closed", r.URL.Path)
 		}()
@@ -101,13 +101,19 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				if err != nil && !errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
 					return
 				}
+			case RegisterRequest:
+				err = replyRegister(app, conn, sess, message.Payload)
+				if err != nil && !errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
+					return
+				}
+
 			// TODO should it return(close connection) when a post with the given ID wasn't found?
 			case LoginRequest:
 				sess, err = replyLogin(app, w, conn, sess, message.Payload)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
 					return
 				}
-				
+
 			case LogoutRequest:
 				sess, err = replyLogout(app, w, conn, sess)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {

@@ -76,7 +76,6 @@ func routes(app *application.Application) *http.ServeMux {
 	r.Handle("/comment/delete", POST, acl.DisallowAnon(app)).ThenFunc(controllers.DeleteComment(app))
 
 
-	r.Handle("/register", POST, acl.DisallowAuth(app)).ThenFunc(controllers.RegisterPOST(app))
 
 	// r.Handle("/profile/", GET, acl.DisallowAnon(app)).ThenFunc(controllers.ProfileGET(app))
 

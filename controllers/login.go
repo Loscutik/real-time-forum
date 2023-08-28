@@ -26,7 +26,7 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 
 	var err error
 	var user *model.User
-
+//TODO: implement login with email
 	// if the form values are empty, send them back to login page (needs rework for better validation)
 	if userCredentials.Username == "" || userCredentials.Username == "undefined" {
 		errorhandle.WebSocketBadRequest(app, conn, LoginReply, "Username missing")
@@ -79,14 +79,11 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 }
 
 func replyLogin(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) (*session.Session, error) {
-	fmt.Printf("message.Payload: %s\n", payload)
 	userCredentials, err := parse.PayloadToUserCredential(payload)
 	if err != nil {
 		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for user credential %s", payload), err)
 		return sess, errors.New("invalid payload for user credential")
 	}
-
-	fmt.Println("userCredentials: ", userCredentials)
 
 	sess, err = sendLoginReply(app, w, conn, userCredentials, sess)
 	if errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
