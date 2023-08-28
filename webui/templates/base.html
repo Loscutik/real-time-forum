@@ -14,7 +14,7 @@
         <input type="hidden" id="userId" value={{.Session.User.ID}}>
     {{end}}
     <body>
-        <div id="loginRegisterView" class="bg-white">
+        <div id="loginRegisterWrapper" class="bg-white">
             {{template "login" .}}
             {{template "register" .}}
         </div>
