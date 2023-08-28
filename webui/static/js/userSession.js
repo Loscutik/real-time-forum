@@ -14,6 +14,7 @@ export const loginBtnListener = () => {
 
 //Handle login response
 window.addEventListener("loginReplyReceived", function(event) {
+  //TODO: Showing username could be handled in viewManager
   document.getElementById("navbarUsername").textContent = "Welcome, " + event.detail.User.name + "!";
   switchView("mainView");
 });
