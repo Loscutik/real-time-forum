@@ -1,7 +1,11 @@
 import { sendPostRequest } from "./webSocket.js"
 
 const DOMElements = {
-  loginView: document.getElementById("loginView"),
+  loginRegisterWrapper: document.getElementById("loginRegisterWrapper"),
+  showRegisterButton: document.getElementById("goToRegisterButton"),
+  showLoginButton: document.getElementById("goBackToLoginButton"),
+  loginContainer: document.getElementById("loginContainer"),
+  registerContainer: document.getElementById("registerContainer"),
   mainView: document.getElementById("mainContainer"),
   navBar: document.getElementById("navbar"),
   forumTitle: document.getElementById("forumTitle"),
@@ -16,7 +20,37 @@ const DOMElements = {
   arrowBackButton: document.getElementById("backBtn"),
 }
 
+let currentView = "login";
+
 const views = { //TODO: Needs rework
+  login: {
+    show: function() {
+      currentView = "login";
+      DOMElements.loginContainer.classList.add("d-flex");
+      DOMElements.loginContainer.style.display = "none";
+      document.getElementById("loginUsername").focus();
+    },
+    hide: function() {
+      DOMElements.loginContainer.classList.remove("d-flex");
+      DOMElements.loginContainer.style.display = "none";
+    },
+  },
+  register: {
+    show: function() {
+      currentView = "register";
+      DOMElements.registerContainer.classList.add("d-flex");
+      DOMElements.registerContainer.style.display = "block";
+      document.getElementById("registerUsername").focus();
+      this.listeners();
+    },
+    hide: function() {
+      DOMElements.registerContainer.classList.remove("d-flex");
+      DOMElements.registerContainer.style.display = "none";
+    },
+    listeners: function() {
+      goToLoginButtonListener();
+    }
+  },
   postsList: {
     show: function() {
       DOMElements.postsListContainer.style.display = "block";
@@ -48,13 +82,12 @@ const views = { //TODO: Needs rework
 
 export function switchView(viewName) {
   if (viewName==="mainView") {
-    DOMElements.loginView.classList.remove("d-flex");
-    DOMElements.loginView.style.display = "none";
+    DOMElements.loginRegisterWrapper.style.display = "none";
     DOMElements.navBar.style.display = "block";
     DOMElements.mainView.style.display = "block";
     return;
   }
-  Object.keys(views).forEach((key) => views[key].hide());
+  views[currentView].hide();
   views[viewName].show();
 }
 
@@ -72,6 +105,45 @@ export function addPostClickListeners() { //TODO: Rename function or remove back
         sendPostRequest(postId);
       }
   }); 
+}
+
+export function showRegisterButtonListener() {
+  DOMElements.showRegisterButton.addEventListener("click", () => {
+    switchView("register");
+  })
+}
+
+function goToLoginButtonListener() {
+  DOMElements.showLoginButton.addEventListener("click", () => {
+    switchView("login");
+  })
+}
+
+//Create option elements from choosing age between 14-99 when creating a new account
+export function createAgeOptions() { //TODO: This could only execute when switching to register view
+  const ageSelectContainer = document.getElementById("registerAge");
+  for (let i = 14; i<=99; i++) {
+    const ageOption = document.createElement("option");
+    ageOption.value = i;
+    ageOption.textContent = i;
+    ageSelectContainer.appendChild(ageOption);
+  }
+}
+
+//Show password when registering and hovering over peeking icon
+export function peekPassword() {
+  const passwordField = document.getElementById('registerPassword');
+  const toggleIcon = document.getElementById('togglePassword');
+
+  toggleIcon.addEventListener('mouseover', function() {
+    passwordField.type = 'text';
+  });
+
+  toggleIcon.addEventListener('mouseout', function() {
+    passwordField.type = 'password';
+  });
+
+
 }
 
 //When reveiving full post, fill the DOM with received data and show full post
@@ -105,6 +177,7 @@ window.addEventListener("fullPostReceived", function(event) {
   switchView("fullPost");
 })
 
+//Creates DOM elements with author and text for a comment
 function fullPostAddCommentToDOM(commentAuthor, commentText) {
   let commentHTML = `
   <div class="comment-box card mb-3 p-3 pt-1 border-0">

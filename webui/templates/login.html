@@ -1,23 +1,21 @@
 {{define "login"}}
-<div id="loginView" class="bg-white">
-	<div id="loginContainer" class="d-flex flex-column align-items-center">
-		<div class="fs-4 mb-0 pb-0">Welcome to</div>
-		<div id="loginTitle" class="fs-1 pt-0">FORUM</div>
-		<form id="loginForm" class="d-flex flex-column align-items-center justify-content-center login-container">
-			<div class="form-group mb-2">
-				<label for="username" class="fs-6">Username / E-mail</label>
-				<input type="text" id="loginUsername" name="username" class="form-control"/>
-			</div>
-			<div class="form-group">
-				<label for="password" class="fs-6">Password</label>
-				<input type="password" id="loginPassword" name="password" class="form-control"/>
-			</div>
-			<p id="loginMsgField" class="text-center text-danger" hidden>Error</p>
-			<div class="form-group text-center mt-3 mb-2">
-				<input type="submit" id="submitLoginForm" class="btn btn-primary" value="Log in"/>
-			</div>
-		</form>
-		<div id="registerButton">I don't have an account</div>
-	</div>
+<div id="loginContainer" class="d-flex flex-column align-items-center">
+	<div class="fs-4 mb-0 pb-0">Welcome to</div>
+	<div id="loginTitle" class="fs-1 pt-0">FORUM</div>
+	<form id="loginForm" class="d-flex flex-column align-items-center justify-content-center">
+		<div class="form-group mb-2">
+			<label for="username" class="fs-6">Username / E-mail</label>
+			<input type="text" id="loginUsername" name="username" class="form-control" autofocus/>
+		</div>
+		<div class="form-group">
+			<label for="password" class="fs-6">Password</label>
+			<input type="password" id="loginPassword" name="password" class="form-control"/>
+		</div>
+		<p id="loginMsgField" class="text-center text-danger" hidden>Error</p>
+		<div class="form-group text-center mt-3 mb-2">
+			<input type="submit" id="submitLoginForm" class="btn btn-primary" value="Log in"/>
+		</div>
+	</form>
+	<div id="goToRegisterButton" class="textLink">I don't have an account</div>
 </div>
 {{end}}

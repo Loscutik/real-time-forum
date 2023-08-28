@@ -6,9 +6,9 @@
 
 }
 
-/* ------------------------------- LOGIN VIEW --------------------------- */
+/* -------------------------- LOGIN/REGISTER VIEW ----------------------- */
 
-#loginView {
+#loginRegisterWrapper {
     position: fixed;
     top: 0;
     left: 0;
@@ -16,6 +16,23 @@
     height: 100%;
     z-index: 9999;
 }
+
+.form-control, .form-select {
+    box-sizing: border-box;
+    width: 20vw;
+    padding: .375rem .75rem;
+    border: 1px solid #ced4da;
+  }
+
+.textLink {
+    cursor: pointer;
+}
+
+.textLink:hover {
+    color: #0d6efd;
+}
+
+/* ------------------- LOGIN VIEW ---------------- */
 
 #loginContainer {
     margin-top: 25vh;
@@ -39,12 +56,34 @@
     margin-bottom: -0.4vh;
 }
 
-#registerButton {
-    cursor: pointer;
+/* ------------------- REGISTER VIEW ---------------- */
+
+#registerContainer {
+    display: none;
+    margin-top: 5vh;
 }
 
-#registerButton:hover {
-    color: #0d6efd;
+#registerForm {
+    width: 20%;
+    margin-bottom: 3vh;
+}
+
+#passwordInputWrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+#togglePassword {
+    position: absolute;
+    right: -27px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-gray);
+}
+
+#togglePassword:hover {
+    color: var(--hover-blue);
 }
 
 /* ------------------------------- NAVBAR ------------------------------- */

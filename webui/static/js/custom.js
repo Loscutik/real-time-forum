@@ -6,7 +6,7 @@ import {expandCommentFormListener,cancelCommentFormListener,createCommentBtnList
 import {toggleBold} from  './helpers.js';
 import { initializeWebSocket } from './webSocket.js'
 import { getNavbarHeight, keepCategoriesStickyTop, keepOnlineUsersStickyTop, scrollToChatBottom } from './layoutHelpers.js'
-import { addPostClickListeners } from "./viewManager.js"
+import { addPostClickListeners, createAgeOptions, peekPassword, showRegisterButtonListener } from "./viewManager.js"
 
 document.addEventListener('DOMContentLoaded', function () {
   if (window.location.pathname === "/" ||
@@ -30,13 +30,16 @@ document.addEventListener('DOMContentLoaded', function () {
   logoutBtnListener();
   signupBtnListener();
 
-  invalidEmailListener();
+  // invalidEmailListener();
   // clearLoginModalAfterClosing();
-  clearSignupModalAfterClosing();
+  // clearSignupModalAfterClosing();
   enableReactionsIfLoggedIn();
   deletePostBtnListener();
 
   initializeWebSocket();
+  showRegisterButtonListener();
+  peekPassword(); //TODO: Execute only when switching to register
+  createAgeOptions(); //TODO: Execute only when switching to register
   addPostClickListeners(); //TODO Move to separate views js file
   scrollToChatBottom(); //TODO Move to separate views js file
 });

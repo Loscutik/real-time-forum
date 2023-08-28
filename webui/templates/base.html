@@ -14,7 +14,10 @@
         <input type="hidden" id="userId" value={{.Session.User.ID}}>
     {{end}}
     <body>
-        {{template "login" .}}
+        <div id="loginRegisterView" class="bg-white">
+            {{template "login" .}}
+            {{template "register" .}}
+        </div>
         <header class="sticky-top">
         {{template "menu" .}}
         </header>
