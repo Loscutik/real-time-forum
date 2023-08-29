@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"time"
 
 	"forum/application"
 	"forum/errorhandle"
@@ -17,6 +18,8 @@ import (
 	"forum/route/middleware/acl"
 	"forum/session"
 	"forum/wsmodel"
+
+	"github.com/gorilla/websocket"
 )
 
 type viewVarsMap map[string]any
@@ -68,6 +71,13 @@ func Index(app *application.Application) http.HandlerFunc {
 
 // IndexWs handles websocket requests from the main page. URL: /ws
 func IndexWs(app *application.Application) http.HandlerFunc {
+	const (
+		// Time allowed to read the next pong message from the peer.
+		pongWait = 60 * time.Second
+
+		// Send pings to peer with this period. Must be less than pongWait.
+		pingPeriod = (pongWait * 9) / 10
+	)
 	return func(w http.ResponseWriter, r *http.Request) {
 		sess, err := session.Get(app, w, r)
 		if err != nil {
@@ -80,18 +90,24 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
 			return
 		}
+		ticker := time.NewTicker(pingPeriod)
 		defer func() {
-			conn.Close()
-			app.InfoLog.Printf("connection to %s is closed", r.URL.Path)
+			ticker.Stop()
+			conn.Close() 
+			app.InfoLog.Printf("connection to '%s' is closed", r.URL.Path)
 		}()
-		app.InfoLog.Printf("connection to %s is upgraded to the WebSocket protocol", r.URL.Path)
+
+		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
 
 		for {
 			var message wsmodel.Message
 			err := conn.ReadJSON(&message)
 			fmt.Printf("message: %#v\n", message)
 			if err != nil {
-				errorhandle.ServerError(app, w, r, "error during message reading", err)
+				if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
+					app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", conn, conn.LocalAddr(), err)
+				}
+				app.InfoLog.Printf("websocket connection '%p' to '%s' is closing: %#v", conn, conn.LocalAddr(), err)
 				return
 			}
 
