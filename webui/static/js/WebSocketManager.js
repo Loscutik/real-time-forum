@@ -5,6 +5,7 @@ export default class WebSocketManager {
         this.eventListeners = {};
     }
 
+    //Function to register callback functions for incoming messages (by message type)
     on(event, callback) {
         if (!this.eventListeners[event]) {
             this.eventListeners[event] = [];
@@ -12,6 +13,7 @@ export default class WebSocketManager {
         this.eventListeners[event].push(callback);
     }
 
+    //If message is received, executes all functions which are binded to given message type
     emit(event, data) {
         if (this.eventListeners[event]) {
             this.eventListeners[event].forEach(callback => callback(data));
@@ -24,9 +26,9 @@ export default class WebSocketManager {
         this.socket.onmessage = this.handleMessage;
     }
 
+    //If receiving message, parse it and send to execute with binded functions
     handleMessage = (event) => {
         const message = JSON.parse(event.data);
-        console.log(message);
         this.emit(message.type, message.payload);
     }
 

@@ -2,22 +2,24 @@ import { DOMElements } from "./DOMElements.js";
 import WebSocketManager from "./WebSocketManager.js";
 import RegisterView from "./RegisterView.js";
 import LoginView from "./LoginView.js";
+import DashboardView from "./DashboardView.js";
 
 let currentView = "login";
 
 const webSocketManager = new WebSocketManager();
 const loginView = new LoginView(DOMElements, switchView, webSocketManager);
 const registerView = new RegisterView(DOMElements, switchView, webSocketManager);
+const dashboardView = new DashboardView(DOMElements, switchView, webSocketManager);
 
 const views = { //TODO: Needs rework
   login: loginView,
   register: registerView,
+  dashboard: dashboardView,
 
   postsList: {
     show: function() {
       DOMElements.postsListContainer.style.display = "block";
       // Attach event listeners specific to this view
-      this.listeners();
     },
     hide: function() {
       DOMElements.postsListContainer.style.display = "none";
@@ -44,13 +46,6 @@ const views = { //TODO: Needs rework
 };
 
 export function switchView(newView) {
-  if (newView==="mainView") {
-    views[currentView].hide();
-    DOMElements.loginRegisterWrapper.style.display = "none";
-    DOMElements.navBar.style.display = "block";
-    DOMElements.mainView.style.display = "block";
-    return;
-  }
   views[currentView].hide();
   currentView = newView;
   views[newView].show();

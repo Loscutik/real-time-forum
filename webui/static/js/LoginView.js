@@ -14,6 +14,7 @@ export default class LoginView {
   }
 
   show() {
+    this.DOMElements.loginRegisterWrapper.style.display = "block";
     this.DOMElements.loginContainer.classList.add("d-flex");
     this.DOMElements.loginContainer.style.display = "block";
     document.getElementById("loginUsername").focus();
@@ -22,6 +23,7 @@ export default class LoginView {
   }
 
   hide() {
+    this.DOMElements.loginRegisterWrapper.style.display = "none";
     this.DOMElements.loginContainer.classList.remove("d-flex");
     this.DOMElements.loginContainer.style.display = "none";
     this.DOMElements.loginForm.removeEventListener("submit", this.handleLoginFormSubmit);
@@ -42,7 +44,7 @@ export default class LoginView {
 
   handleLoginReply = (payload) => {
     if (payload.result === "success") {
-      this.switchView("mainView");
+      this.switchView("dashboard");
       document.getElementById("navbarUsername").textContent = "Welcome, " + payload.data.User.name + "!"; //TODO: Showing username could be handled in viewManager?
     } else {
       const loginMsgField = document.getElementById("loginMsgField");
