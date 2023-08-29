@@ -8806,3 +8806,50 @@ INFO - App:  2023/08/28 23:25:30 Request URL: '/favicon.ico' Method: 'GET' Remot
 INFO - App:  2023/08/28 23:25:31 session for user nil is added to the context
 INFO - App:  2023/08/28 23:25:31 Request URL: '/favicon.ico' Method: 'GET' Remote address: '[::1]:42644'
 INFO - App:  2023/08/28 23:25:35 connection to /ws is closed
+INFO - App:  2023/08/29 12:31:17 Starting server at port 8080
+INFO - App:  2023/08/29 12:31:25 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:25 Request URL: '/' Method: 'GET' Remote address: '[::1]:58214'
+INFO - App:  2023/08/29 12:31:25 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:25 Request URL: '/static/js/custom.js?v=12' Method: 'GET' Remote address: '[::1]:58214'
+INFO - App:  2023/08/29 12:31:25 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:25 Request URL: '/static/css/custom.css' Method: 'GET' Remote address: '[::1]:58204'
+INFO - App:  2023/08/29 12:31:25 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:25 Request URL: '/static/js/userSession.js' Method: 'GET' Remote address: '[::1]:58214'
+INFO - App:  2023/08/29 12:31:25 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:25 Request URL: '/static/js/signup.js' Method: 'GET' Remote address: '[::1]:58204'
+INFO - App:  2023/08/29 12:31:26 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:26 Request URL: '/static/js/helpers.js' Method: 'GET' Remote address: '[::1]:58214'
+INFO - App:  2023/08/29 12:31:26 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:26 Request URL: '/static/js/webSocket.js' Method: 'GET' Remote address: '[::1]:58204'
+INFO - App:  2023/08/29 12:31:26 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:26 Request URL: '/static/js/viewManager.js' Method: 'GET' Remote address: '[::1]:58204'
+INFO - App:  2023/08/29 12:31:26 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:26 Request URL: '/static/js/DOMElements.js' Method: 'GET' Remote address: '[::1]:58214'
+INFO - App:  2023/08/29 12:31:26 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:26 Request URL: '/static/js/post.js' Method: 'GET' Remote address: '[::1]:58218'
+INFO - App:  2023/08/29 12:31:26 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:26 Request URL: '/static/js/layoutHelpers.js' Method: 'GET' Remote address: '[::1]:58226'
+INFO - App:  2023/08/29 12:31:26 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:26 Request URL: '/ws' Method: 'GET' Remote address: '[::1]:58242'
+INFO - App:  2023/08/29 12:31:26 connection to /ws is upgraded to the WebSocket protocol
+INFO - App:  2023/08/29 12:31:52 User test1@forum signed in
+INFO - App:  2023/08/29 12:31:52 session tocken b6e04895-c62e-422a-b973-25a1b60def8b is added for the user ID 2
+INFO - App:  2023/08/29 12:31:52 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:52 Request URL: '/favicon.ico' Method: 'GET' Remote address: '[::1]:47762'
+INFO - App:  2023/08/29 12:31:52 session for user nil is added to the context
+INFO - App:  2023/08/29 12:31:52 Request URL: '/favicon.ico' Method: 'GET' Remote address: '[::1]:47762'
+INFO - App:  2023/08/29 12:32:00 session for user nil is added to the context
+INFO - App:  2023/08/29 12:32:00 Request URL: '/' Method: 'GET' Remote address: '[::1]:42498'
+INFO - App:  2023/08/29 12:32:00 connection to /ws is closed
+INFO - App:  2023/08/29 12:32:00 session for user nil is added to the context
+INFO - App:  2023/08/29 12:32:00 Request URL: '/ws' Method: 'GET' Remote address: '[::1]:42512'
+INFO - App:  2023/08/29 12:32:00 connection to /ws is upgraded to the WebSocket protocol
+INFO - App:  2023/08/29 12:32:13 WebSocket: send 'Wrong password' message: 'loginReply'
+INFO - App:  2023/08/29 12:32:13 incorrect login data: Warning
+wrong password
+INFO - App:  2023/08/29 12:32:18 User test2 signed in
+INFO - App:  2023/08/29 12:32:18 session tocken 02f3d9cf-527d-42bf-8945-a2e5ab3672d0 is added for the user ID 3
+INFO - App:  2023/08/29 12:32:18 session for user nil is added to the context
+INFO - App:  2023/08/29 12:32:18 Request URL: '/favicon.ico' Method: 'GET' Remote address: '[::1]:53534'
+INFO - App:  2023/08/29 12:32:18 session for user nil is added to the context
+INFO - App:  2023/08/29 12:32:18 Request URL: '/favicon.ico' Method: 'GET' Remote address: '[::1]:53534'
