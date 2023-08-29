@@ -27,4 +27,4 @@ export function initializeDOMElements() {
         fullPostCommentsContainer: document.getElementById("fullPostCommentsContainer"),
         arrowBackButton: document.getElementById("backBtn"),
     };
-};
+};3
