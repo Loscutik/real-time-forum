@@ -17,12 +17,12 @@
     z-index: 9999;
 }
 
-.form-control, .form-select {
+/* .form-control, .form-select {
     box-sizing: border-box;
     width: 20vw;
     padding: .375rem .75rem;
     border: 1px solid #ced4da;
-  }
+  } */
 
 .textLink {
     cursor: pointer;
@@ -47,8 +47,12 @@
 }
 
 #loginForm {
-    width: 20%;
+    width: 25%;
     margin-bottom: 3vh;
+}
+
+#loginForm .form-group {
+    width: 100%;
 }
 
 #loginMsgField {
@@ -64,8 +68,18 @@
 }
 
 #registerForm {
-    width: 20%;
+    width: 25%;
     margin-bottom: 3vh;
+}
+
+#registerForm .form-group {
+    width: 100%;
+}
+
+#birthDateSelect .form-select {
+    padding-right: 1.7rem;
+    text-align: center;
+    text-align-last: center;
 }
 
 #passwordInputWrapper {
