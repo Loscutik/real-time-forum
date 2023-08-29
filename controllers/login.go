@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/mail"
 
 	"forum/application"
 	"forum/errorhandle"
@@ -17,7 +18,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-
 // Process the login form
 func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, userCredentials wsmodel.UserCredentials, sess *session.Session) (*session.Session, error) {
 	if sess.IsLoggedin() {
@@ -26,7 +26,7 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 
 	var err error
 	var user *model.User
-//TODO: implement login with email
+
 	// if the form values are empty, send them back to login page (needs rework for better validation)
 	if userCredentials.Username == "" || userCredentials.Username == "undefined" {
 		errorhandle.WebSocketBadRequest(app, conn, LoginReply, "Username missing")
@@ -37,14 +37,21 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 		return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("password missing"))
 	}
 
-	// Does the given username exist in database?
-	if user, err = app.ForumData.GetUserByName(userCredentials.Username); err != nil {
+	address, err := mail.ParseAddress(userCredentials.Username)
+	if err == nil {
+		user, err = app.ForumData.GetUserByEmail(address.Address)
+	} else { // get the user by name
+		user, err = app.ForumData.GetUserByName(userCredentials.Username)
+	}
+
+	// Does the given user exist in database?
+	if err != nil {
 		if err == model.ErrNoRecord {
 			errorhandle.WebSocketBadRequest(app, conn, LoginReply, fmt.Sprintf("User \"%s\" doesn't exist", userCredentials.Username))
 			return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("user doesn't exist"))
 		}
 
-		return sess, fmt.Errorf("GetUserByName failed %v", err)
+		return sess, fmt.Errorf("get the user from DB failed %v", err)
 	}
 
 	// Does the password match?

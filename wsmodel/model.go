@@ -50,7 +50,7 @@ func (u *UserCredentials) CreateUser() (*model.User, error) {
 		return nil, fmt.Errorf("failed to generate crypto password: %v", err)
 	}
 
-	user.DateBirth, err = time.Parse(time.DateOnly, u.DateBirth) // TODO !!! date format "2006-01-02"
+	user.DateBirth, err = time.Parse(time.DateOnly, u.DateBirth) // date must by in the format  "2006-01-02"
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse the date of birth: %v", err)
 	}
@@ -62,16 +62,17 @@ func (u *UserCredentials) Validate() string {
 	if validateField(u.Username) {
 		return "username missing"
 	}
-	if validateField(u.Email) { // TODO: valid the email
+	if validateField(u.Email) { 
 		return "email missing"
 	}
 
 	// check email
 	// mail.ParseAddress accepts also local domens e.g. witout .(dot)
-	_, err := mail.ParseAddress(u.Email)
+	address, err := mail.ParseAddress(u.Email)
 	if err != nil {
 		return "wrong email"
 	}
+	u.Email = address.Address //in case of full address like "Barry Gibbs <bg@example.com>"
 	// the regex allows only Internet emails, e.g. with dot-atom domain (https://www.rfc-editor.org/rfc/rfc5322.html#section-3.4)
 	// if !regexp.MustCompile(`\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b`).Match([]byte(email)) {
 	// 	return "wrong email"
