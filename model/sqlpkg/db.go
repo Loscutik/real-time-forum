@@ -40,7 +40,7 @@ func handleErrAndCloseDB(db *sql.DB, operation string, err error) error {
 	return fmt.Errorf("DB was closed cause %s failed: %v", operation, err)
 }
 
-func CreateDB(name, admName, admEmail, admPass string) (*sql.DB, error) {
+func CreateDB(name string, admin *model.User) (*sql.DB, error) {
 	// init pull (not connection)
 	db, err := OpenDB(name, "admin", "adminpass")
 	if err != nil {
@@ -60,7 +60,7 @@ func CreateDB(name, admName, admEmail, admPass string) (*sql.DB, error) {
 	}
 
 	// try exec transaction
-	_, errExec := tx.Exec(string(createQuery), admName, admEmail, admPass, time.Now(), "cats", "dogs", "pets", "savage")
+	_, errExec := tx.Exec(string(createQuery), admin.Name, admin.Email, admin.Password, time.Now(), admin.DateBirth, admin.Gender, admin.FirstName, admin.LastName, "cats", "dogs", "pets", "savage")
 	if errExec != nil {
 		errRoll := tx.Rollback()
 		if errRoll != nil {

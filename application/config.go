@@ -3,6 +3,7 @@ package application
 import (
 	"fmt"
 	"log"
+	"time"
 
 	"forum/controllers/chat"
 	"forum/logger"
@@ -12,6 +13,20 @@ import (
 
 	"github.com/gorilla/websocket"
 	"golang.org/x/crypto/bcrypt"
+)
+
+var (
+	ADMIN = model.User{
+		ID:        1,
+		Name:      "admin",
+		Email:     "admin@forum.com",
+		Password:  []byte("admin"),
+		DateBirth: time.Date(2001, time.January, 1, 0, 0, 0, 0, time.UTC),
+		Gender:    "They",
+		FirstName: "AD",
+		LastName:  "MIN",
+	}
+	ADM_PASS  = "admin"
 )
 
 type Application struct {
@@ -45,11 +60,13 @@ func New() (*Application, error) {
 }
 
 func (app *Application) CreateDB(fileName string) error {
-	hashPassword, err := bcrypt.GenerateFromPassword([]byte(model.ADM_PASS), 8)
+	hashPassword, err := bcrypt.GenerateFromPassword([]byte(ADMIN.Password), 8)
 	if err != nil {
 		return fmt.Errorf("password crypting failed: %v", err)
 	}
-	db, err := sqlpkg.CreateDB(fileName, model.ADM_NAME, model.ADM_EMAIL, string(hashPassword))
+
+	ADMIN.Password = hashPassword
+	db, err := sqlpkg.CreateDB(fileName, &ADMIN)
 	if err != nil {
 		return fmt.Errorf("creating DB faild: %v", err)
 	}

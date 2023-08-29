@@ -8,11 +8,13 @@ import (
 	"forum/model"
 )
 
+const ConstFields = ` u.id, u.name, u.email, u.dateCreate, u.dateBirth, u.gender, u.firstName, u.lastName `
+
 /*
 returns list of all users in DB
 */
 func (f *ForumModel) GetUsers() ([]*model.User, error) {
-	q := `SELECT id, name, dateCreate FROM users`
+	q := `SELECT ` + ConstFields + ` FROM users u`
 
 	rows, err := f.DB.Query(q)
 	if err != nil {
@@ -23,7 +25,7 @@ func (f *ForumModel) GetUsers() ([]*model.User, error) {
 	var users []*model.User
 	for rows.Next() {
 		user := &model.User{}
-		err := rows.Scan(&user.ID, &user.Name, &user.DateCreate)
+		err := rows.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName)
 		if err != nil {
 			return nil, err
 		}
@@ -41,14 +43,14 @@ func (f *ForumModel) GetUsers() ([]*model.User, error) {
 returns a user from DB by ID
 */
 func (f *ForumModel) GetUserByID(id int) (*model.User, error) {
-	q := `SELECT u.id, u.name, u.email, u.password, u.dateCreate, s.uuid, s.expirySession 
+	q := `SELECT ` + ConstFields + `, u.password, s.uuid, s.expirySession 
 	      FROM users u LEFT JOIN usersessions s ON u.id=s.userID WHERE u.id=?`
 
 	user := &model.User{}
 	var uuidInDB sql.NullString
 	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, id)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &expirySessionInDB)
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, model.ErrNoRecord
@@ -65,7 +67,7 @@ func (f *ForumModel) GetUserByID(id int) (*model.User, error) {
 returns a user from DB by the name
 */
 func (f *ForumModel) GetUserByName(name string) (*model.User, error) {
-	q := `SELECT u.id, u.name, u.email, u.password, u.dateCreate, s.uuid, s.expirySession 
+	q := `SELECT ` + ConstFields + `, u.password, s.uuid, s.expirySession  
 	      FROM users u LEFT JOIN usersessions s ON u.id=s.userID
 		  WHERE u.name=?`
 
@@ -73,7 +75,7 @@ func (f *ForumModel) GetUserByName(name string) (*model.User, error) {
 	var uuidInDB sql.NullString
 	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, name)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &expirySessionInDB)
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, model.ErrNoRecord
@@ -92,7 +94,7 @@ func (f *ForumModel) GetUserByName(name string) (*model.User, error) {
 returns a user from DB by the email
 */
 func (f *ForumModel) GetUserByEmail(email string) (*model.User, error) {
-	q := `SELECT u.id, u.name, u.email, u.password, u.dateCreate, s.uuid, s.expirySession 
+	q := `SELECT ` + ConstFields + `, u.password, s.uuid, s.expirySession 
 	      FROM users u LEFT JOIN usersessions s ON u.id=s.userID 
 		  WHERE u.email=?`
 
@@ -100,7 +102,7 @@ func (f *ForumModel) GetUserByEmail(email string) (*model.User, error) {
 	var uuidInDB sql.NullString
 	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, email)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Password, &user.DateCreate, &uuidInDB, &expirySessionInDB)
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, model.ErrNoRecord
@@ -118,14 +120,14 @@ func (f *ForumModel) GetUserByEmail(email string) (*model.User, error) {
 returns a user from DB by the email
 */
 func (f *ForumModel) GetUserByUUID(uuid string) (*model.User, error) {
-	q := `SELECT u.id, u.name, u.email, u.dateCreate, s.uuid, s.expirySession 
+	q := `SELECT ` + ConstFields + `, s.uuid, s.expirySession 
 	FROM  users u INNER JOIN usersessions s ON u.id=s.userID WHERE s.uuid=?`
 
 	user := &model.User{}
 	var uuidInDB sql.NullString
 	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, uuid)
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &uuidInDB, &expirySessionInDB)
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, model.ErrNoRecord
@@ -142,9 +144,9 @@ func (f *ForumModel) GetUserByUUID(uuid string) (*model.User, error) {
 /*
 inserts the new user into DB. It doesn't do any check of unique data. But if DB have some restricts, it will return an error
 */
-func (f *ForumModel) InsertUser(name, email string, password []byte, dateCreate time.Time) (int, error) {
-	q := `INSERT INTO users (name, email, password, dateCreate) VALUES (?,?,?,?)`
-	res, err := f.DB.Exec(q, name, email, password, dateCreate)
+func (f *ForumModel) InsertUser(user *model.User) (int, error) {
+	q := `INSERT INTO users  (name, email, password, dateCreate, dateBirth, gender, firstName, lastName) VALUES (?,?,?,?,?,?,?,?)`
+	res, err := f.DB.Exec(q, user.Name, user.Email, user.Password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName)
 	if err != nil {
 		return 0, err
 	}
@@ -207,26 +209,20 @@ func (f *ForumModel) CheckUserByEmail(email string) error {
 /*
 adds the user to DB
 */
-func (f *ForumModel) AddUser(name, email string, password []byte, dateCreate time.Time) (*model.User, error) {
-	id, err := f.InsertUser(name, email, password, dateCreate)
+func (f *ForumModel) AddUser(user *model.User) (int, error) {
+	id, err := f.InsertUser(user)
 	if err != nil {
-		errUnique := f.CheckUserByName(name)
+		errUnique := f.CheckUserByName(user.Name)
 		if errUnique == nil {
-			return nil, model.ErrUniqueUserName
+			return 0, model.ErrUniqueUserName
 		}
-		errUnique = f.CheckUserByEmail(email)
+		errUnique = f.CheckUserByEmail(user.Email)
 		if errUnique == nil {
-			return nil, model.ErrUniqueUserEmail
+			return 0, model.ErrUniqueUserEmail
 		}
 	}
-	user:=model.User{
-		ID: id,
-		Name: name, 
-		Email: email, 
-		DateCreate: dateCreate,
-	}
-
-	return &user, nil
+	
+	return id, nil
 }
 
 /*

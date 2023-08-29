@@ -3,10 +3,14 @@
 			name TEXT NOT NULL UNIQUE,
 			email TEXT NOT NULL UNIQUE,
 			password TEXT NOT NULL,
-			dateCreate TIMESTAMP NOT NULL
+			dateCreate TIMESTAMP NOT NULL,
+			dateBirth TIMESTAMP NOT NULL,
+			gender TEXT NOT NULL,    
+			firstName TEXT NOT NULL,
+			lastName TEXT NOT NULL
 		);
 
-		CREATE TABLE IF NOT EXISTS usersessions (
+		CREATE TABLE IF NOT EXISTS 'usersessions' (
 			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
 			userID INT NOT NULL,
 			uuid TEXT NOT NULL UNIQUE,
@@ -70,8 +74,30 @@
 			FOREIGN KEY (postID) REFERENCES posts(id) ON DELETE CASCADE
 		);
 
+		CREATE TABLE IF NOT EXISTS 'chats' (
+			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+			userID1 INT NOT NULL,
+			userID2 INT NOT NULL,
+			UNIQUE (userID1, userID2),
+			FOREIGN KEY (userID1) REFERENCES users(id) ON DELETE CASCADE,
+			FOREIGN KEY (userID2) REFERENCES users(id) ON DELETE CASCADE
+		);
 
-		INSERT INTO users (name,email,password, dateCreate) VALUES (?,?,?,?);
+		CREATE TABLE IF NOT EXISTS 'chats_messages' (
+			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+			chatID INT NOT NULL,
+			text TEXT NOT NULL,  
+			images TEXT, 
+			authorID INT NOT NULL,
+			dateCreate TIMESTAMP NOT NULL,
+			FOREIGN KEY (authorID) REFERENCES users(id) ON DELETE CASCADE,
+			FOREIGN KEY (chatID) REFERENCES chats(id) ON DELETE CASCADE
+		);
+
+
+
+
+		INSERT INTO users (name,email,password, dateCreate, dateBirth, gender, firstName, lastName) VALUES (?,?,?,?,?,?,?,?);
 		INSERT INTO categories (name) VALUES (?), (?), (?), (?);
 		
         SELECT auth_user_add('webuser', 'webuser', 0);
