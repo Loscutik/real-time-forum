@@ -1,45 +1,17 @@
-import { sendPostRequest } from "./webSocket.js"
 import { DOMElements } from "./DOMElements.js";
+import WebSocketManager from "./WebSocketManager.js";
+import RegisterView from "./RegisterView.js";
+import LoginView from "./LoginView.js";
 
 let currentView = "login";
 
-const views = { //TODO: Needs rework
-  login: {
-    show: function() {
-      currentView = "login";
-      DOMElements.loginContainer.classList.add("d-flex");
-      DOMElements.loginContainer.style.display = "block";
-      document.getElementById("loginUsername").focus();
-      DOMElements.goToRegisterButton.addEventListener("click", handleGoToRegisterClick);
-    },
-    hide: function() {
-      DOMElements.loginContainer.classList.remove("d-flex");
-      DOMElements.loginContainer.style.display = "none";
-      DOMElements.goToRegisterButton.removeEventListener("click", handleGoToRegisterClick);
-      clearLoginForm();
-    },
-  },
+const webSocketManager = new WebSocketManager();
+const loginView = new LoginView(DOMElements, switchView, webSocketManager);
+const registerView = new RegisterView(DOMElements, switchView, webSocketManager);
 
-  register: {
-    show: function() {
-      currentView = "register";
-      DOMElements.registerContainer.classList.add("d-flex");
-      DOMElements.registerContainer.style.display = "block";
-      document.getElementById("registerUsername").focus();
-      if (DOMElements.ageSelectContainer.children.length === 1) {
-        createAgeOptions();
-      }
-      DOMElements.goToLoginButton.addEventListener("click", handleGoToLoginClick);
-      enablePeekPassword();
-    },
-    hide: function() {
-      DOMElements.registerContainer.classList.remove("d-flex");
-      DOMElements.registerContainer.style.display = "none";
-      DOMElements.goToLoginButton.removeEventListener("click", handleGoToLoginClick);
-      disablePeekPassword();
-      clearRegisterForm();
-    },
-  },
+const views = { //TODO: Needs rework
+  login: loginView,
+  register: registerView,
 
   postsList: {
     show: function() {
@@ -71,8 +43,8 @@ const views = { //TODO: Needs rework
   },
 };
 
-export function switchView(viewName) {
-  if (viewName==="mainView") {
+export function switchView(newView) {
+  if (newView==="mainView") {
     views[currentView].hide();
     DOMElements.loginRegisterWrapper.style.display = "none";
     DOMElements.navBar.style.display = "block";
@@ -80,22 +52,12 @@ export function switchView(viewName) {
     return;
   }
   views[currentView].hide();
-  views[viewName].show();
+  currentView = newView;
+  views[newView].show();
 }
 
 export function showLoginView() {
   views["login"].show();
-}
-
-function clearLoginForm() {
-  document.getElementById('loginForm').reset();
-  const loginMsgField = document.getElementById('loginMsgField');
-  loginMsgField.setAttribute('hidden', '');
-}
-
-function clearRegisterForm() {
-  document.getElementById('registerForm').reset();
-  // document.getElementById('signupErrorMsg').setAttribute('hidden', '');
 }
 
 export function addPostClickListeners() { //TODO: Rename function or remove backBtn & pageTitle click listeners from here
@@ -112,47 +74,6 @@ export function addPostClickListeners() { //TODO: Rename function or remove back
         sendPostRequest(postId);
       }
   }); 
-}
-
-function handleGoToRegisterClick() {
-  switchView("register");
-}
-
-function handleGoToLoginClick() {
-  switchView("login");
-};
-
-//Create option elements for choosing age between 14-99 when creating a new account
-function createAgeOptions() {
-  for (let i = 14; i<=99; i++) {
-    const ageOption = document.createElement("option");
-    ageOption.value = i;
-    ageOption.textContent = i;
-    DOMElements.ageSelectContainer.appendChild(ageOption);
-  }
-}
-
-//Helper function to enable and disable peeking password field when registering
-function togglePasswordFieldPeeking(action) {
-  if (action === 'show') {
-    DOMElements.passwordFieldForRegister.type = 'text';
-  } else if (action === 'hide') {
-    DOMElements.passwordFieldForRegister.type = 'password';
-  }
-}
-
-function enablePeekPassword() {
-  // Attach listeners as properties of the DOM element
-  DOMElements.peekPasswordIcon.showPassword = () => togglePasswordFieldPeeking('show');
-  DOMElements.peekPasswordIcon.hidePassword = () => togglePasswordFieldPeeking('hide');
-  
-  DOMElements.peekPasswordIcon.addEventListener('mouseover', DOMElements.peekPasswordIcon.showPassword);
-  DOMElements.peekPasswordIcon.addEventListener('mouseout', DOMElements.peekPasswordIcon.hidePassword);
-}
-
-function disablePeekPassword() {
-  DOMElements.peekPasswordIcon.removeEventListener('mouseover', DOMElements.peekPasswordIcon.showPassword);
-  DOMElements.peekPasswordIcon.removeEventListener('mouseout', DOMElements.peekPasswordIcon.hidePassword);
 }
 
 //When reveiving full post, fill the DOM with received data and show full post
