@@ -3,50 +3,97 @@ export default class RegisterView {
         this.DOMElements = DOMElements;
         this.switchView = switchView;
         this.webSocketManager = webSocketManager;
+        this.webSocketManager.on("registerReply", this.handleRegisterReply)
     }
 
     show() {
-        this.DOMElements.loginRegisterWrapper.style.display = "block";
-        this.DOMElements.registerContainer.classList.add("d-flex");
-        this.DOMElements.registerContainer.style.display = "block";
-        document.getElementById("registerUsername").focus();
-        if (document.getElementById("registerBirthDay").children.length === 1) {
-          this.createBirthdayOptions();
-        }
-        this.DOMElements.registerForm.addEventListener("submit", this.handleRegisterFormSubmit);
-        this.DOMElements.goToLoginButton.addEventListener("click", this.handleGoToLoginClick);
-        this.enablePeekPassword();
+      this.DOMElements.loginRegisterWrapper.style.display = "block";
+      this.DOMElements.registerContainer.classList.add("d-flex");
+      this.DOMElements.registerContainer.style.display = "block";
+      document.getElementById("registerUsername").focus();
+      if (document.getElementById("registerBirthDay").children.length === 1) {
+        this.createBirthdayOptions();
+      }
+      this.DOMElements.registerForm.addEventListener("submit", this.handleRegisterFormSubmit);
+      this.DOMElements.goToLoginButton.addEventListener("click", this.handleGoToLoginClick);
+      this.enablePeekPassword();
     }
 
     hide() {
-        this.DOMElements.loginRegisterWrapper.style.display = "none";
-        this.DOMElements.registerContainer.classList.remove("d-flex");
-        this.DOMElements.registerContainer.style.display = "none";
-        this.DOMElements.registerForm.removeEventListener("submit", this.handleRegisterFormSubmit);
-        this.DOMElements.goToLoginButton.removeEventListener("click", this.handleGoToLoginClick);
-        this.disablePeekPassword();
-        this.clearRegisterForm();
+      this.DOMElements.loginRegisterWrapper.style.display = "none";
+      this.DOMElements.registerContainer.classList.remove("d-flex");
+      this.DOMElements.registerContainer.style.display = "none";
+      this.DOMElements.registerForm.removeEventListener("submit", this.handleRegisterFormSubmit);
+      this.DOMElements.goToLoginButton.removeEventListener("click", this.handleGoToLoginClick);
+      this.disablePeekPassword();
+      this.clearRegisterForm();
     }
 
     handleGoToLoginClick = () => {
-        this.switchView("login");
+      this.switchView("login");
     }
 
     handleRegisterFormSubmit = (event) => {
-        event.preventDefault();
-        const username = document.getElementById("registerUsername").value;
-        const firstName = document.getElementById("registerFirstName").value;
-        const lastName = document.getElementById("registerLastName").value;
+      event.preventDefault();
 
-        const birthDateDay = document.getElementById("registerBirthDay").value;
-        const birthDateMonth = document.getElementById("registerBirthMonth").value;
-        const birthDateYear = document.getElementById("registerBirthYear").value;
-        const birthDate = birthDateYear + "-" + birthDateMonth + "-" + birthDateDay;
+      const birthDateDay = document.getElementById("registerBirthDay").value;
+      const birthDateMonth = document.getElementById("registerBirthMonth").value;
+      const birthDateYear = document.getElementById("registerBirthYear").value;
 
-        const gender = document.getElementById("registerGender").value;
-        const email = document.getElementById("registerEmail").value;
-        const password = this.DOMElements.passwordFieldForRegister.value;
-        this.webSocketManager.sendRegisterRequest(username, firstName, lastName, birthDate, gender, email, password);
+      const registerFormData = {
+        username: document.getElementById("registerUsername").value,
+        firstName: document.getElementById("registerFirstName").value,
+        lastName: document.getElementById("registerLastName").value,
+        birthDate: birthDateYear + "-" + birthDateMonth + "-" + birthDateDay,
+        gender: document.getElementById("registerGender").value,
+        email: document.getElementById("registerEmail").value,
+        password: this.DOMElements.passwordFieldForRegister.value,
+      }
+
+      const error = this.validateRegisterFormData(registerFormData);
+
+      if (error) {
+        this.showError(error.field, error.message);
+        return;
+      }
+
+      this.webSocketManager.sendRegisterRequest(registerFormData.username, 
+                                                registerFormData.firstName, 
+                                                registerFormData.lastName, 
+                                                registerFormData.birthDate, 
+                                                registerFormData.gender, 
+                                                registerFormData.email, 
+                                                registerFormData.password);
+    }
+
+    validateRegisterFormData = (formData) => {
+      if (formData.username.trim() === "") {
+        return { field: "registerUsername", message: "Username missing" };
+      }
+      return null;
+    }
+
+    showError = (fieldID, message) => {
+      document.getElementById(fieldID).classList.add("is-invalid");
+      document.getElementById("registerTitle").style.marginBottom = "-1vh";
+      const registerErrorMessageField = document.getElementById("registerErrorMessage");
+      registerErrorMessageField.removeAttribute('hidden');
+      registerErrorMessageField.textContent = message;
+    }
+
+    resetInvalidFormFields() {
+      
+    }
+
+    handleRegisterReply = (payload) => {
+      if (payload.result === "success") {
+
+      } else {
+        document.getElementById("registerTitle").style.marginBottom = "-1vh";
+        const registerErrorMessageField = document.getElementById("registerErrorMessage");
+        registerErrorMessageField.removeAttribute('hidden');
+        registerErrorMessageField.textContent = payload.data;
+      }
     }
 
     //Create option elements for choosing a birthday
@@ -108,6 +155,7 @@ export default class RegisterView {
 
     clearRegisterForm() {
         document.getElementById('registerForm').reset();
-        // document.getElementById('signupErrorMsg').setAttribute('hidden', '');
+        document.getElementById("registerErrorMessage").setAttribute('hidden', '');
+        document.getElementById("registerTitle").style.marginBottom = "0.5vh";
     }
 }

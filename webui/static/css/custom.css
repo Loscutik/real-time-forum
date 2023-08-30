@@ -15,14 +15,8 @@
     width: 100%;
     height: 100%;
     z-index: 9999;
+    overflow-y: auto;
 }
-
-/* .form-control, .form-select {
-    box-sizing: border-box;
-    width: 20vw;
-    padding: .375rem .75rem;
-    border: 1px solid #ced4da;
-  } */
 
 .textLink {
     cursor: pointer;
@@ -46,6 +40,11 @@
     margin-bottom: 2vh;
 }
 
+#loginErrorMessage {
+    margin-top: -2vh;
+    margin-bottom: 1vh;
+}
+
 #loginForm {
     width: 25%;
     margin-bottom: 3vh;
@@ -55,16 +54,24 @@
     width: 100%;
 }
 
-#loginMsgField {
-    margin-top: 2vh;
-    margin-bottom: -0.4vh;
-}
-
 /* ------------------- REGISTER VIEW ---------------- */
 
 #registerContainer {
     display: none;
     margin-top: 5vh;
+}
+
+#registerTitle {
+    color: rgb(25, 25, 25);
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin-top: -4vh;
+    margin-bottom: 0.5vh;
+}
+
+#registerErrorMessage {
+    margin-bottom: 1vh;
 }
 
 #registerForm {
@@ -98,6 +105,10 @@
 
 #togglePassword:hover {
     color: var(--hover-blue);
+}
+
+#goBackToLoginButton {
+    margin-bottom: 4vh;
 }
 
 /* ------------------------------- NAVBAR ------------------------------- */
@@ -145,7 +156,7 @@
 
 /* ----------------------------- BACK BUTTON --------------------------- */
 
-#backBtn {
+.backBtn {
     position: absolute;
     margin-top: 7px;
     margin-left: -3vw;
@@ -159,7 +170,7 @@
     cursor: pointer;
 }
 
-#backBtn:hover {
+.backBtn:hover {
     border-left: 4px solid #0d6efd;
     border-bottom: 4px solid #0d6efd;
 }
@@ -220,6 +231,14 @@
 
 /* ----------------------------- ONLINE USERS ------------------------- */
 
+.onlineUser {
+    cursor: pointer;
+}
+
+.onlineUser:hover {
+    color: var(--hover-blue);
+}
+
 .greenCircle {
     width: 10px;
     height: 10px;
@@ -240,7 +259,6 @@
 
 #chat-container {
     display: none;
-    /* display: flex; */
     flex-direction: column;
     height: 83vh;
 }

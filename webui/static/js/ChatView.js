@@ -6,8 +6,15 @@ export default class ChatView {
     }
 
     show() {
+        this.DOMElements.chatContainer.style.display = "flex";
+        this.scrollToChatBottom();
     }
 
     hide() {
+        this.DOMElements.chatContainer.style.display = "none";
+    }
+
+    scrollToChatBottom = () => {
+        this.DOMElements.chatMessagesWrapper.scrollTop = this.DOMElements.chatMessagesWrapper.scrollHeight;
     }
 }

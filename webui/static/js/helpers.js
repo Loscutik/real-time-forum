@@ -1,4 +1,3 @@
-//TODO: Delete old commented function
 //General function for post requests 
 export function makePostRequest(url, data, callback) {
     const xhr = new XMLHttpRequest();

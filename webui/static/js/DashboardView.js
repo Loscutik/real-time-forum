@@ -21,14 +21,19 @@ export default class DashboardView {
     show() {
         this.DOMElements.navBar.style.display = "block";
         this.DOMElements.dashboardContainer.style.display = "block";
-        this.DOMElements.forumTitle.addEventListener("click", this.handleForumTitleClick);
+        this.DOMElements.forumTitle.addEventListener("click", this.switchToPostsListView);
+        this.DOMElements.onlineUsersList.addEventListener("click", this.handleOnlineUserClick);
+        Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPostsListView));
         this.switchChildView("postsList");
+        this.adjustSidebarPosition();
     }
 
     hide() {
         this.DOMElements.navBar.style.display = "none";
         this.DOMElements.dashboardContainer.style.display = "none";
-        this.DOMElements.forumTitle.removeEventListener("click", this.handleForumTitleClick);
+        this.DOMElements.forumTitle.removeEventListener("click", this.switchToPostsListView);
+        this.DOMElements.onlineUsersList.removeEventListener("click", this.handleOnlineUserClick);
+        Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.removeEventListener("click", this.switchToPostsListView));
     }
 
     switchChildView = (viewName) => {
@@ -39,12 +44,28 @@ export default class DashboardView {
         this.currentChildView.show();
     }
 
-    handleForumTitleClick = () => {
+    switchToPostsListView = () => {
         this.switchChildView("postsList");
     }
 
     handleFullPostReceived = (event) => {
         this.childViews["fullPost"].setFullPostData(event);
         this.switchChildView("fullPost");
+    }
+
+    handleOnlineUserClick = (event) => {
+        const target = event.target.closest('.onlineUser');
+        if (target) {
+            this.switchChildView("chat");
+        }
+    }
+
+    adjustSidebarPosition = () => {
+        const navbarHeight = this.DOMElements.navBar.offsetHeight;
+        const categoryWrapper = document.getElementById('sideCategoryWrapper');
+        categoryWrapper.style.top = navbarHeight + 40 + 'px';
+        const categoryWrapperHeight = categoryWrapper.offsetHeight;
+        const onlineUsersWrapper = document.getElementById('onlineUsersWrapper');
+        onlineUsersWrapper.style.top = navbarHeight + categoryWrapperHeight + 60 + 'px';
     }
 }

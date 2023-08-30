@@ -14,6 +14,8 @@ export const DOMElements = {
     dashboardContainer: document.getElementById("mainContainer"),
     navBar: document.getElementById("navbar"),
     forumTitle: document.getElementById("forumTitle"),
+    onlineUsersList: document.getElementById("onlineUsers"),
+    arrowBackButtons: document.getElementsByClassName("backBtn"),
     
     postsListContainer: document.getElementById("postsList"),
 
@@ -24,5 +26,7 @@ export const DOMElements = {
     fullPostCategoriesWrapper: document.getElementById("fullPostCategoriesWrapper"),
     fullPostContent: document.getElementById("fullPostContent"),
     fullPostCommentsContainer: document.getElementById("fullPostCommentsContainer"),
-    arrowBackButton: document.getElementById("backBtn"),
+
+    chatContainer: document.getElementById("chat-container"),
+    chatMessagesWrapper: document.getElementById("chatMessages"),
 }

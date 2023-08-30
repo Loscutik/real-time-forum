@@ -7,12 +7,10 @@ export default class FullPostView {
 
     show() {
         this.DOMElements.fullPostContainer.style.display = 'block';
-        this.DOMElements.arrowBackButton.addEventListener("click", this.handleBackArrowClick);
     }
 
     hide() {
         this.DOMElements.fullPostContainer.style.display = 'none';
-        this.DOMElements.arrowBackButton.removeEventListener("click", this.handleBackArrowClick);
     }
 
     setFullPostData(fullPostData) {
