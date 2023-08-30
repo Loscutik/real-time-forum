@@ -4,9 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/http"
-	"strconv"
-	"strings"
 	"time"
 
 	"forum/application"
@@ -90,88 +87,72 @@ func replyFullPostAndComments(app *application.Application, conn *websocket.Conn
 	return nil
 }
 
-// Proccess the post creation form
-func CreatePostPOST(app *application.Application) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		var err error
-		var sess *session.Session
+func sendPostReply(app *application.Application, conn *websocket.Conn, postData wsmodel.Post, authorID int) error {
+	dateCreate := time.Now()
 
-		// check if the user is logged in
-
-		if sess, err = session.Get(app, w, r); err != nil {
-			errorhandle.ServerError(app, w, r, "getting a session failed", err)
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": err.Error()})
-			w.WriteHeader(http.StatusBadRequest)
-			return
-		}
-
-		if !sess.IsLoggedin() {
-			errMsg := "Session " + sess.GetStatus()
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
-			app.InfoLog.Println("Failed create post attempt: User session has expired")
-			return
-		}
-
-		dateCreate := time.Now()
-		fmt.Printf("form %#v", r)
-		title := r.PostFormValue(F_THEME)
-		text := r.PostFormValue(F_CONTENT)
-
-		if strings.TrimSpace(title) == "" {
-			app.InfoLog.Println("Failed create post attempt: No text or title provided")
-			errMsg := "Title missing"
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
-			return
-		}
-
-		if strings.TrimSpace(text) == "" {
-			app.InfoLog.Println("Failed create post attempt: No text or title provided")
-			errMsg := "Text missing"
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
-			return
-		}
-
-		categories := r.PostForm[F_CATEGORIESID]
-		if len(categories) == 0 {
-			app.ErrLog.Output(2, "empty categories list")
-			errMsg := "NO category"
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
-			return
-		}
-
-		categoriesID := make([]int, len(categories))
-		for i, c := range categories {
-			id, err := strconv.Atoi(c)
-			if err != nil || id < 1 {
-				app.ErrLog.Output(2, fmt.Sprintf("wrong cathegory id: %s, err: %s", r.PostFormValue(F_AUTHORID), err))
-				errMsg := "Category missing"
-				json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
-				return
-			}
-
-			_, err = app.ForumData.GetCategoryByID(id)
-			if err != nil {
-				app.ErrLog.Output(2, fmt.Sprintf("wrong cathegory id: %s, err: %s", r.PostFormValue(F_AUTHORID), err))
-				errMsg := "Category missing"
-				json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
-				return
-			}
-
-			categoriesID[i] = id
-		}
-
-		// add post to the DB
-		id, err := app.ForumData.InsertPost(title, text, nil, sess.User.ID, dateCreate, categoriesID)
-		if err != nil {
-			errorhandle.ServerError(app, w, r, "insert to DB failed", err)
-			return
-		}
-
-		app.InfoLog.Printf("Post is added with categories = %v", categories)
-
-		app.InfoLog.Printf("New post created - %v", id)
-		json.NewEncoder(w).Encode(map[string]string{"status": "success", "redirect": fmt.Sprintf("/post/%v", id)})
+	errmessage := postData.Validate()
+	if errmessage != "" {
+		errorhandle.WebSocketBadRequest(app, conn, newPostReply, errmessage)
+		return errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New(errmessage))
 	}
+
+	for _, id := range postData.CategoriesID {
+		_, err := app.ForumData.GetCategoryByID(id)
+		if err != nil {
+			return fmt.Errorf("wrong cathegory id: %d, err: %s", id, err)
+		}
+	}
+
+	// add post to the DB
+	id, err := app.ForumData.InsertPost(postData.Theme, postData.Text, nil, authorID, dateCreate, postData.CategoriesID)
+	if err != nil {
+		return fmt.Errorf("insert to DB failed: %v", err)
+	}
+
+	app.InfoLog.Printf("Post is added with categories = %v, id '%d'", postData.CategoriesID, id)
+
+	// Create message
+	payload, err := json.Marshal(wsmodel.Payload{Result: "success"}) // TODO do we have to send the new post?
+	if err != nil {
+		return fmt.Errorf("failed to marshal a reply message: %v", err)
+	}
+
+	message := wsmodel.Message{
+		Type:    newPostReply,
+		Payload: payload,
+	}
+	fmt.Printf("post's payload for sending: %s\n", payload)
+	if err = conn.WriteJSON(message); err != nil {
+		return fmt.Errorf("WriteJSON failed: %v", err)
+	}
+
+	return nil
+}
+
+// Proccess the post creation
+func replyCreatePost(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
+	if !sess.IsLoggedin() {
+		return fmt.Errorf("a user has not logged in")
+	}
+	var err error
+
+	postData, err := parse.PayloadToPost(payload)
+	if err != nil {
+		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for a new post %s", payload), err)
+		return errors.New("invalid payload for a new post")
+	}
+
+	err = sendPostReply(app, conn, postData, sess.User.ID)
+	if errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
+		app.InfoLog.Printf("incorrect data for a new post: %v", err)
+		return errors.Join(errors.New("incorrect data  for a new post"), err)
+	}
+	if err != nil {
+		errorhandle.WebSocketError(app, conn, "failed to create a post", err)
+		return err
+	}
+
+	return nil
 }
 
 /*

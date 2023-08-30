@@ -69,7 +69,6 @@ func routes(app *application.Application) *http.ServeMux {
 	
 
 
-	r.Handle("/post/create", POST).ThenFunc(controllers.CreatePostPOST(app)) // no alc, contoller handles it because need unifed way to report errors (session expired)
 	// r.Handle("/post/delete", POST).ThenFunc(controllers.DeletePost(app))
 
 	r.Handle("/comment/create", POST).ThenFunc(controllers.CreateCommentPOST(app)) // no alc, contoller handles it because need unifed way to report errors (session expired)

@@ -10831,3 +10831,14 @@ INFO - App:  2023/08/29 20:22:17 Request URL: '/ws' Method: 'GET' Remote address
 INFO - App:  2023/08/29 20:22:17 connection to /ws is upgraded to the WebSocket protocol
 INFO - App:  2023/08/29 20:22:19 User erik signed in
 INFO - App:  2023/08/29 20:22:19 session tocken 2ec840cf-b8e6-440e-b163-658fddcafa4b is added for the user ID 4
+INFO - App:  2023/08/29 21:06:25 Starting server at port 8080
+INFO - App:  2023/08/29 21:07:32 session for user nil is added to the context
+INFO - App:  2023/08/29 21:07:32 Request URL: '/?username=loscutik&firstName=OLENA&lastName=BUDARAHINA&email=&password=' Method: 'GET' Remote address: '[::1]:59712'
+INFO - App:  2023/08/29 21:07:32 session for user nil is added to the context
+INFO - App:  2023/08/29 21:07:32 Request URL: '/static/css/custom.css' Method: 'GET' Remote address: '[::1]:59712'
+INFO - App:  2023/08/29 21:07:32 session for user nil is added to the context
+INFO - App:  2023/08/29 21:07:32 Request URL: '/static/js/custom.js?v=12' Method: 'GET' Remote address: '[::1]:59698'
+INFO - App:  2023/08/29 21:07:32 session for user nil is added to the context
+INFO - App:  2023/08/29 21:07:32 Request URL: '/static/js/signup.js' Method: 'GET' Remote address: '[::1]:59712'
+INFO - App:  2023/08/29 21:07:32 session for user nil is added to the context
+INFO - App:  2023/08/29 21:07:32 Request URL: '/static/js/ViewManager.js' Method: 'GET' Remote address: '[::1]:59712'

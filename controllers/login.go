@@ -20,10 +20,7 @@ import (
 
 // Process the login form
 func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, userCredentials wsmodel.UserCredentials, sess *session.Session) (*session.Session, error) {
-	if sess.IsLoggedin() {
-		return sess, fmt.Errorf("a user has already logged in")
-	}
-
+	
 	var err error
 	var user *model.User
 
@@ -86,6 +83,11 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 }
 
 func replyLogin(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) (*session.Session, error) {
+	if sess.IsLoggedin() {
+		return sess, fmt.Errorf("a user has already logged in")
+	}
+
+
 	userCredentials, err := parse.PayloadToUserCredential(payload)
 	if err != nil {
 		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for user credential %s", payload), err)

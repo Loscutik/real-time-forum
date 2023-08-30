@@ -45,21 +45,21 @@ type User struct {
 }
 
 type message struct {
-	Author       *User         `json:"author"`
+	Author       *User         `json:"author,omitempty"`
 	Content      string        `json:"content"`
-	DateCreate   time.Time     `json:"dateCreate"`
-	Likes        []int         `json:"likes"` // index 0 keeps number of likes, index 1 keeps number of dislikes
+	DateCreate   time.Time     `json:"dateCreate,omitempty"`
+	Likes        []int         `json:"likes,omitempty"` // index 0 keeps number of likes, index 1 keeps number of dislikes
 	Images       []string      `json:"-"`
-	UserReaction UserReactions `json:"userReaction"` //-1 => no reaction
+	UserReaction UserReactions `json:"userReaction,omitempty"` //-1 => no reaction
 }
 
 type Post struct {
-	ID               int         `json:"id"`
+	ID               int         `json:"id,omitempty"`
 	Theme            string      `json:"theme"`
 	Message          message     `json:"message"`
 	Categories       []*Category `json:"categories"`
-	Comments         []*Comment  `json:"comments"`
-	CommentsQuantity int         `json:"commentsQuantity"`
+	Comments         []*Comment  `json:"comments,omitempty"`
+	CommentsQuantity int         `json:"commentsQuantity,omitempty"`
 }
 
 type Category struct {

@@ -40,6 +40,8 @@ const (
 	LogoutReply                = "logoutReply"
 	RegisterRequest            = "registerRequest"
 	RegisterReply              = "registerReply"
+	newPostRequest             = "newPostRequest"
+	newPostReply               = "newPostReply"
 
 	/*
 		3) allPosts (Server to client) (Also categories to show, but these could be taken from allPosts as well client side)

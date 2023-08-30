@@ -19,9 +19,12 @@ func PayloadToInt(payload json.RawMessage) (int, error) {
 func PayloadToUserCredential(payload json.RawMessage) (wsmodel.UserCredentials, error) {
 	var uC wsmodel.UserCredentials
 	err := json.Unmarshal(payload, &uC)
-	if err != nil {
-		return uC, err
-	}
-
-	return uC, nil
+	return uC, err
 }
+
+func PayloadToPost(payload json.RawMessage) (wsmodel.Post, error) {
+	var post wsmodel.Post
+	err := json.Unmarshal(payload, &post)
+	return post, err
+}
+

@@ -79,7 +79,7 @@ func WebSocketError(app *application.Application, conn *websocket.Conn, errmessa
 }
 
 func WebSocketBadRequest(app *application.Application, conn *websocket.Conn, messageType, messageText string) { // TODO Naming: WebSocketClientDataError  , WebSocketWarning
-	app.InfoLog.Printf("WebSocket: send '%s' message: '%s'\n", messageText, messageType)
+	app.InfoLog.Printf("WebSocket: send '%s' message type: '%s'\n", messageText, messageType)
 
 	payload, err := json.Marshal(wsmodel.Payload{Result: "error", Data: messageText})
 	if err != nil {

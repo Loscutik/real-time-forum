@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/mail"
+	"strings"
 	"time"
 
 	"forum/model"
@@ -22,6 +23,12 @@ type UserCredentials struct {
 	Gender    string `json:"gender,omitempty"`
 	FirstName string `json:"firstName,omitempty"`
 	LastName  string `json:"lastName,omitempty"`
+}
+
+type Post struct {
+	Theme        string `json:"theme"`
+	Text         string `json:"text"`
+	CategoriesID []int  `json:"categoriesID"`
 }
 
 type Message struct {
@@ -62,7 +69,7 @@ func (u *UserCredentials) Validate() string {
 	if validateField(u.Username) {
 		return "username missing"
 	}
-	if validateField(u.Email) { 
+	if validateField(u.Email) {
 		return "email missing"
 	}
 
@@ -72,7 +79,7 @@ func (u *UserCredentials) Validate() string {
 	if err != nil {
 		return "wrong email"
 	}
-	u.Email = address.Address //in case of full address like "Barry Gibbs <bg@example.com>"
+	u.Email = address.Address // in case of full address like "Barry Gibbs <bg@example.com>"
 	// the regex allows only Internet emails, e.g. with dot-atom domain (https://www.rfc-editor.org/rfc/rfc5322.html#section-3.4)
 	// if !regexp.MustCompile(`\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b`).Match([]byte(email)) {
 	// 	return "wrong email"
@@ -88,15 +95,30 @@ func (u *UserCredentials) Validate() string {
 		return "gender missing"
 	}
 	if validateField(u.FirstName) {
-		return "firstName missing"
+		return "First name missing"
 	}
 	if validateField(u.LastName) {
-		return "lastName missing"
+		return "Last name missing"
+	}
+
+	return ""
+}
+
+func (p *Post) Validate() string {
+	if validateField(p.Theme) {
+		return "Post's theme missing"
+	}
+	if validateField(p.Text) {
+		return "Post's text missing"
+	}
+
+	if len(p.CategoriesID) == 0 {
+		return "Choose at least one category"
 	}
 
 	return ""
 }
 
 func validateField(field string) bool {
-	return field == "" || field == "undefined"
+	return strings.TrimSpace(field) == "" || field == "undefined"
 }
