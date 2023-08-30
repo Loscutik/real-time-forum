@@ -1,7 +1,7 @@
 // TODO tidy filtering of categories (get rid of ["CurrentCategory"], because filter has a method IsCheckedCategory(id)bool)
 // TODO change user checking to session check (ses.isLoggedIn)
 // TODO if adding filters, change name="author" to "authorID" in home.tmpl
-// TODO create session table in DB
+// TODO for security reason perhaps we sould validate forms' fields on front-end and close the wedsocket connectin after any errors including like "wrong username or password" 
 // TODO delete fmt.Print...
 package controllers
 

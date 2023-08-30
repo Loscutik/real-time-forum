@@ -75,7 +75,7 @@ func (c *ChatClient) WritePump(errLog *log.Logger, infoLog *log.Logger) {
 			if !ok {
 				// The hub closed the channel.
 				c.Conn.WriteMessage(websocket.CloseMessage, []byte{})
-				infoLog.Printf("websocket %s is closed", c.Conn.LocalAddr())
+				infoLog.Printf("websocket '%s' is closed", c.Conn.LocalAddr())
 				return
 			}
 

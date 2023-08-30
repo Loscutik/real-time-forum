@@ -109,7 +109,7 @@ Delete a post from the database (this is "hard" delete, we should use "soft" del
 func (f *ForumModel) Delete(id int) error {
 	_, err := f.DB.Exec("DELETE FROM comments WHERE id = ?", id)
 	if err != nil {
-		return fmt.Errorf("comment delete failed: func %s : %w", logger.GetCurrentFuncName(), err)
+		return fmt.Errorf("comment delete failed: func '%s' : %w", logger.GetCurrentFuncName(), err)
 	}
 	return nil
 }

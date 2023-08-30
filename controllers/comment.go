@@ -58,7 +58,7 @@ func CreateCommentPOST(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		app.InfoLog.Printf("New post created - %v", id)
+		app.InfoLog.Printf("New post created - '%v'", id)
 		json.NewEncoder(w).Encode(map[string]string{"status": "success"})
 	}
 }
@@ -120,7 +120,7 @@ func DeleteComment(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		app.InfoLog.Printf("Post deleted successfully %v", comment.ID)
+		app.InfoLog.Printf("Post deleted successfully '%v'", comment.ID)
 		json.NewEncoder(w).Encode(map[string]string{"status": "success", "redirect": fmt.Sprintf("/post/%v", comment.PostID)})
 	}
 }

@@ -70,14 +70,14 @@ func sendFullPost(app *application.Application, conn *websocket.Conn, postId int
 func replyFullPostAndComments(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
 	postId, err := parse.PayloadToInt(payload)
 	if err != nil {
-		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for postID %s", payload), err)
+		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for postID '%s'", payload), err)
 		return fmt.Errorf("cannot parse the post ID: %v", err)
 	}
 
 	err = sendFullPost(app, conn, postId, sess)
 	if err != nil {
 		if err == ErrNoPost {
-			errorhandle.WebSocketError(app, conn, fmt.Sprintf("cannot find a post with id %d", postId), nil)
+			errorhandle.WebSocketError(app, conn, fmt.Sprintf("cannot find a post with id '%d'", postId), nil)
 			return errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("cannot find a post"))
 		} else {
 			errorhandle.WebSocketError(app, conn, "cannot send the message with the post", err)
@@ -99,7 +99,11 @@ func sendPostReply(app *application.Application, conn *websocket.Conn, postData 
 	for _, id := range postData.CategoriesID {
 		_, err := app.ForumData.GetCategoryByID(id)
 		if err != nil {
-			return fmt.Errorf("wrong cathegory id: %d, err: %s", id, err)
+			if errors.Is(err, model.ErrNoRecord) {
+				return fmt.Errorf("wrong cathegory id: '%d', err: %s", id, err)
+			} else {
+				return fmt.Errorf("wrong cathegory id: '%d', err: %s", id, err)
+			}
 		}
 	}
 
@@ -109,7 +113,7 @@ func sendPostReply(app *application.Application, conn *websocket.Conn, postData 
 		return fmt.Errorf("insert to DB failed: %v", err)
 	}
 
-	app.InfoLog.Printf("Post is added with categories = %v, id '%d'", postData.CategoriesID, id)
+	app.InfoLog.Printf("Post is added with categories = '%v', id '%d'", postData.CategoriesID, id)
 
 	// Create message
 	payload, err := json.Marshal(wsmodel.Payload{Result: "success"}) // TODO do we have to send the new post?

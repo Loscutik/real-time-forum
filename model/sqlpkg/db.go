@@ -35,9 +35,9 @@ func OpenDB(name, user, pass string) (*sql.DB, error) {
 func handleErrAndCloseDB(db *sql.DB, operation string, err error) error {
 	errClose := db.Close()
 	if errClose != nil {
-		return fmt.Errorf("%s failed: %v, unable to close DB: %v", operation, err, errClose)
+		return fmt.Errorf("'%s' failed: %v, unable to close DB: %v", operation, err, errClose)
 	}
-	return fmt.Errorf("DB was closed cause %s failed: %v", operation, err)
+	return fmt.Errorf("DB was closed cause the '%s' failed: %v", operation, err)
 }
 
 func CreateDB(name string, admin *model.User) (*sql.DB, error) {
@@ -95,7 +95,7 @@ fills in the DB with data from the given file
 func (f *ForumModel) FillInDB(fileName string, params ...any) error {
 	query, err := os.ReadFile(fileName)
 	if err != nil {
-		return fmt.Errorf("reading %s faild: %v", fileName, err)
+		return fmt.Errorf("reading '%s' faild: %v", fileName, err)
 	}
 	// use a  transaction
 	tx, err := f.DB.Begin()

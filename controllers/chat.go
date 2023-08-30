@@ -31,7 +31,7 @@ func OpenChat(app *application.Application) http.HandlerFunc {
 		}
 		go hub.Run()
 
-		app.InfoLog.Printf("The chat #%s is open", chatID)
+		app.InfoLog.Printf("The chat '#%s' is open", chatID)
 		json.NewEncoder(w).Encode(map[string]string{"status": "success"})
 	}
 }
@@ -60,7 +60,7 @@ func HandleChatWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		app.InfoLog.Printf("connection to %s is upgraded to the WebSocket protocol", r.URL.Path)
+		app.InfoLog.Printf("connection to '%s' is upgraded to the WebSocket protocol", r.URL.Path)
 
 		client := &chat.ChatClient{Hub: hub, Conn: conn, HubToClient: make(chan []byte, 256)}
 		client.RegisterToHub()

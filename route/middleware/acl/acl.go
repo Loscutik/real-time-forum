@@ -53,7 +53,7 @@ func AddUser(app *application.Application) func(h http.Handler) http.Handler {
 				return
 			}
 
-			app.InfoLog.Printf("session for user %v is added to the context", sess.User)
+			app.InfoLog.Printf("session for user '%v' is added to the context", sess.User)
 			ctx := context.WithValue(r.Context(), SessionKey, sess)
 			h.ServeHTTP(w, r.WithContext(ctx))
 		})

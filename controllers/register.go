@@ -39,7 +39,7 @@ func sendRegisterReply(app *application.Application, conn *websocket.Conn, userC
 	if err == nil { // the user is added - redirect to success page
 		user.ID = id
 
-		app.InfoLog.Printf("Registered new user: %v", user.Name)
+		app.InfoLog.Printf("Registered new user: '%v'", user.Name)
 		// Create message
 		payload, err := json.Marshal(wsmodel.Payload{Result: "success"}) // TODO ? should add user data?
 		if err != nil {

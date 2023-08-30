@@ -72,7 +72,7 @@ func Get(app *application.Application, w http.ResponseWriter, r *http.Request) (
 	session := &Session{notloggedin, nil}
 	cook, err := r.Cookie(SESSION_TOKEN)
 	if err != nil && err != http.ErrNoCookie {
-		return nil, fmt.Errorf("getting cookie failed: %s, url: %s", err, r.URL)
+		return nil, fmt.Errorf("getting cookie failed: '%s', url: '%s'", err, r.URL)
 	}
 	if err == http.ErrNoCookie || cook.Value == "" {
 		return session, nil // session status = notloggedin
@@ -134,7 +134,7 @@ func New(app *application.Application, w http.ResponseWriter, user *model.User) 
 		return nil, fmt.Errorf("adding session failed: %w", err)
 	}
 
-	app.InfoLog.Printf("session tocken %s is added for the user ID %d", newSessionToken.String(), user.ID)
+	app.InfoLog.Printf("session tocken '%s' is added for the user ID '%d'", newSessionToken.String(), user.ID)
 
 	http.SetCookie(w, &http.Cookie{
 		Name:    SESSION_TOKEN,

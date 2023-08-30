@@ -102,7 +102,7 @@ func (f *ForumModel) GetPostByID(id int, userID int) (*model.Post, error) {
 		}
 
 		if postTmp.ID != post.ID {
-			return nil, fmt.Errorf("select failed: two different posts by one ID: %d, %d", post.ID, postTmp.ID)
+			return nil, fmt.Errorf("select failed: two different posts by one ID: '%d', '%d'", post.ID, postTmp.ID)
 		}
 		post.Categories = append(post.Categories, categoryTmp)
 	}

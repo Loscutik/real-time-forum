@@ -44,11 +44,11 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 	// Does the given user exist in database?
 	if err != nil {
 		if err == model.ErrNoRecord {
-			errorhandle.WebSocketBadRequest(app, conn, LoginReply, fmt.Sprintf("User \"%s\" doesn't exist", userCredentials.Username))
+			errorhandle.WebSocketBadRequest(app, conn, LoginReply, fmt.Sprintf("User '%s' doesn't exist", userCredentials.Username))
 			return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("user doesn't exist"))
 		}
 
-		return sess, fmt.Errorf("get the user from DB failed %v", err)
+		return sess, fmt.Errorf("get the user from DB failed: %v", err)
 	}
 
 	// Does the password match?
@@ -57,7 +57,7 @@ func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *w
 		return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("wrong password"))
 	}
 
-	app.InfoLog.Printf("User %v signed in", userCredentials.Username)
+	app.InfoLog.Printf("User '%v' signed in", userCredentials.Username)
 
 	newSess, err := session.New(app, w, user)
 	if err != nil {
@@ -90,7 +90,7 @@ func replyLogin(app *application.Application, w http.ResponseWriter, conn *webso
 
 	userCredentials, err := parse.PayloadToUserCredential(payload)
 	if err != nil {
-		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for user credential %s", payload), err)
+		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for user credential '%s'", payload), err)
 		return sess, errors.New("invalid payload for user credential")
 	}
 
