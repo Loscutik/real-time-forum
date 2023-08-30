@@ -1,7 +1,7 @@
 export default class ChatView {
-    constructor(DOMElements, switchView, webSocketManager) {
+    constructor(DOMElements, switchChildView, webSocketManager) {
         this.DOMElements = DOMElements;
-        this.switchView = switchView;
+        this.switchChildView = switchChildView;
         this.webSocketManager = webSocketManager;
     }
 

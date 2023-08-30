@@ -14,6 +14,7 @@ export const DOMElements = {
     dashboardContainer: document.getElementById("mainContainer"),
     navBar: document.getElementById("navbar"),
     forumTitle: document.getElementById("forumTitle"),
+    
     postsListContainer: document.getElementById("postsList"),
 
     fullPostContainer: document.getElementById("fullPostContainer"),
