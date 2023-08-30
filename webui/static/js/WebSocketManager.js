@@ -50,7 +50,7 @@ export default class WebSocketManager {
             }}));
     }
 
-    sendPostRequest(postId) {
-        socket.send(JSON.stringify({ Type: 'fullPostAndCommentsRequest', Payload: postId }));
+    sendFullPostRequest(postId) {
+        this.socket.send(JSON.stringify({ Type: 'fullPostAndCommentsRequest', Payload: postId }));
     }
 }

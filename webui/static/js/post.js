@@ -1,43 +1,5 @@
 import {makePostRequest} from './helpers.js';
 
-// func to make post text and title change color when hovering on either one
-export const addHoverEffectToPosts = () => {
-    const postTitles = document.querySelectorAll('.post-title');
-    const postPreviews = document.querySelectorAll('.post-text-wrapper');
-
-    postTitles.forEach(function (postTitle) {
-        postTitle.addEventListener('mouseover', function () {
-            const leftSection = postTitle.parentNode;
-            const postHeader = leftSection.parentNode;
-            const postText = postHeader.parentNode.querySelector('.post-text-wrapper');
-            postText.classList.add('hovered');
-        });
-
-        postTitle.addEventListener('mouseout', function () {
-            const leftSection = postTitle.parentNode;
-            const postHeader = leftSection.parentNode;
-            const postText = postHeader.parentNode.querySelector('.post-text-wrapper');
-            postText.classList.remove('hovered');
-        });
-    });
-
-    postPreviews.forEach(function (postPreview) {
-        postPreview.addEventListener('mouseover', function () {
-            const postHeader = postPreview.parentNode.querySelector('.card-header');
-            const leftSection = postHeader.querySelector('.left-section');
-            const postTitle = leftSection.querySelector('.post-title');
-            postTitle.classList.add('hovered');
-        });
-
-        postPreview.addEventListener('mouseout', function () {
-            const postHeader = postPreview.parentNode.querySelector('.card-header');
-            const leftSection = postHeader.querySelector('.left-section');
-            const postTitle = leftSection.querySelector('.post-title');
-            postTitle.classList.remove('hovered');
-        });
-    });
-}
-
 // listen for create post button click
 export const createPostBtnListener = () => {
     //const createPostForm = document.getElementById("createPostForm"); 

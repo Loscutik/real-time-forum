@@ -1,39 +1,3 @@
-import { makePostRequest } from './helpers.js';
-import { cleanCreatePostFormErrors } from './post.js'
-
-// listen for sign up button click
-export const signupBtnListener = () => {
-    const signupForm = document.getElementById("signupForm");
-    signupForm?.addEventListener("submit", function (e) {
-        console.log("Signup");
-        e.preventDefault();
-        handleSignupSubmit();
-    });
-
-    // func to send signup data to server and get response
-    function handleSignupSubmit() {
-        const formData = new FormData(signupForm);
-        for([k,v] in formData.entries) {
-        console.log(k,': ',v);
-        }
-
-        const confirmPassword = document.getElementById('signupConfirmPassword');
-        console.log(confirmPassword.value, formData.get("password"));
-        if (formData.get("password") !== confirmPassword.value) {
-            const errMsgField = document.getElementById("signupErrorMsg");
-            errMsgField.innerHTML = "Passwords don't match";
-            errMsgField.removeAttribute('hidden');
-            document.getElementById('signupPassword').value = "";
-            confirmPassword.value = "";
-            return
-        };
-
-        makePostRequest("/register",
-            formData,
-            handleSignupResponse)
-    }
-}
-
 function handleSignupResponse(response) {
     if (response.status === 'success') {
         // Close the signup modal and open login one
@@ -64,22 +28,6 @@ function handleSignupResponse(response) {
         }
     }
 }
-
-// clear form fields and remove error message if signup modal is closed
-// export const clearSignupModalAfterClosing = () => {
-//     const signupModal = document.getElementById('signupModal');
-//     signupModal.addEventListener('hidden.bs.modal', function () {
-//         document.getElementById('signupForm').reset();
-//         document.getElementById('signupErrorMsg').setAttribute('hidden', '');
-//     });
-
-//     // clear form fields and remove error message if create post modal is closed
-//     const createPostModal = document.getElementById('createPostModal');
-//     createPostModal.addEventListener('hidden.bs.modal', function () {
-//         document.getElementById('createPostForm').reset();
-//         cleanCreatePostFormErrors()
-//     });
-// }
 
 // listen for invalid email address input
 export const invalidEmailListener = () => {
