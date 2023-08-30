@@ -6,6 +6,7 @@ export default class RegisterView {
     }
 
     show() {
+        this.DOMElements.loginRegisterWrapper.style.display = "block";
         this.DOMElements.registerContainer.classList.add("d-flex");
         this.DOMElements.registerContainer.style.display = "block";
         document.getElementById("registerUsername").focus();
@@ -18,6 +19,7 @@ export default class RegisterView {
     }
 
     hide() {
+        this.DOMElements.loginRegisterWrapper.style.display = "none";
         this.DOMElements.registerContainer.classList.remove("d-flex");
         this.DOMElements.registerContainer.style.display = "none";
         this.DOMElements.registerForm.removeEventListener("submit", this.handleRegisterFormSubmit);

@@ -5,7 +5,7 @@ import {enableReactionsIfLoggedIn} from './reactions.js';
 import {expandCommentFormListener,cancelCommentFormListener,createCommentBtnListener} from './comments.js';
 import {toggleBold} from  './helpers.js';
 import { getNavbarHeight, keepCategoriesStickyTop, keepOnlineUsersStickyTop, scrollToChatBottom } from './layoutHelpers.js'
-import { addPostClickListeners, showLoginView } from "./ViewManager.js"
+import { addPostClickListeners, showLoginView } from "./RootViewManager.js"
 
 document.addEventListener('DOMContentLoaded', function () {
   if (window.location.pathname === "/" ||
