@@ -25,14 +25,14 @@ func sendRegisterReply(app *application.Application, conn *websocket.Conn, userC
 	errmessage := userCredentials.Validate()
 	if errmessage != "" {
 		errorhandle.WebSocketBadRequest(app, conn, RegisterReply, errmessage)
-		return errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New(errmessage))
+		return errors.Join(wsmodel.ErrWarning, errors.New(errmessage))
 	}
 
 	user, err := userCredentials.CreateUser()
 	if err != nil {
 		errmessage = fmt.Sprintf("failed to create user: %v", err)
 		errorhandle.WebSocketBadRequest(app, conn, RegisterReply, errmessage)
-		return errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New(errmessage))
+		return errors.Join(wsmodel.ErrWarning, errors.New(errmessage))
 	}
 
 	id, err := app.ForumData.AddUser(user)
@@ -41,7 +41,7 @@ func sendRegisterReply(app *application.Application, conn *websocket.Conn, userC
 
 		app.InfoLog.Printf("Registered new user: '%v'", user.Name)
 		// Create message
-		payload, err := json.Marshal(wsmodel.Payload{Result: "success"}) // TODO ? should add user data?
+		payload, err := json.Marshal(wsmodel.Payload{Result: "success"}) // TODO  add user and new session data as for login
 		if err != nil {
 			return fmt.Errorf("marshaling new session failed: %v", err)
 		}
@@ -61,12 +61,12 @@ func sendRegisterReply(app *application.Application, conn *websocket.Conn, userC
 		case model.ErrUniqueUserName:
 			errmessage = fmt.Sprintf("Username \"%s\" is already taken", user.Name)
 			errorhandle.WebSocketBadRequest(app, conn, RegisterReply, errmessage)
-			return errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New(errmessage))
-			
+			return errors.Join(wsmodel.ErrWarning, errors.New(errmessage))
+
 		case model.ErrUniqueUserEmail:
 			errmessage = fmt.Sprintf("Account with %s already exists", user.Email)
 			errorhandle.WebSocketBadRequest(app, conn, RegisterReply, errmessage)
-			return errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New(errmessage))
+			return errors.Join(wsmodel.ErrWarning, errors.New(errmessage))
 		default:
 			return fmt.Errorf("failed to add a new user to DB: %v", err)
 		}
@@ -82,7 +82,7 @@ func replyRegister(app *application.Application, conn *websocket.Conn, sess *ses
 	}
 
 	err = sendRegisterReply(app, conn, userCredentials, sess)
-	if errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
+	if errors.Is(err, wsmodel.ErrWarning) {
 		app.InfoLog.Printf("incorrect register data: %v", err)
 		return errors.Join(errors.New("incorrect register data"), err)
 	}

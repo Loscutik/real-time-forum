@@ -13,7 +13,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-var ErrWarningAndKeepConnection = errors.New("Warning")
+var ErrWarning = errors.New("Warning")
 
 type UserCredentials struct {
 	Username  string `json:"username"`
@@ -88,7 +88,7 @@ func (u *UserCredentials) Validate() string {
 	if validateField(u.Password) {
 		return "password missing"
 	}
-	if validateField(u.DateBirth) {
+	if validateField(u.DateBirth) { // TODO find out which field of the date was empty (year, month, day)
 		return "dateBirth missing"
 	}
 	if validateField(u.Gender) {

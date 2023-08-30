@@ -10939,3 +10939,56 @@ INFO - App:  2023/08/29 23:24:20 connection to /ws is upgraded to the WebSocket 
 INFO - App:  2023/08/29 23:24:25 User erik signed in
 INFO - App:  2023/08/29 23:24:25 session tocken bd0bc87e-0670-45bd-9bbc-f5ac000218f5 is added for the user ID 4
 INFO - App:  2023/08/29 23:24:45 connection to /ws is closed
+INFO - App:  2023/08/30 23:21:34 Starting server at port 8080
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/?username=test1&password=test1' Method: 'GET' Remote address: '[::1]:54990'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/custom.js?v=12' Method: 'GET' Remote address: '[::1]:54990'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/css/custom.css' Method: 'GET' Remote address: '[::1]:55004'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/favicon.ico' Method: 'GET' Remote address: '[::1]:54990'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/post.js' Method: 'GET' Remote address: '[::1]:55004'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/signup.js' Method: 'GET' Remote address: '[::1]:54990'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/reactions.js' Method: 'GET' Remote address: '[::1]:55004'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/favicon.ico' Method: 'GET' Remote address: '[::1]:55004'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/layoutHelpers.js' Method: 'GET' Remote address: '[::1]:55016'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/helpers.js' Method: 'GET' Remote address: '[::1]:55030'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/comments.js' Method: 'GET' Remote address: '[::1]:55032'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/RootViewManager.js' Method: 'GET' Remote address: '[::1]:55048'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/WebSocketManager.js' Method: 'GET' Remote address: '[::1]:55048'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/RegisterView.js' Method: 'GET' Remote address: '[::1]:55032'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/DashboardView.js' Method: 'GET' Remote address: '[::1]:55004'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/DOMElements.js' Method: 'GET' Remote address: '[::1]:55030'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/LoginView.js' Method: 'GET' Remote address: '[::1]:55016'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/PostsListView' Method: 'GET' Remote address: '[::1]:55030'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/FullPostView' Method: 'GET' Remote address: '[::1]:55016'
+INFO - App:  2023/08/30 23:21:49 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:21:49 Request URL: '/static/js/ChatView' Method: 'GET' Remote address: '[::1]:55048'
+INFO - App:  2023/08/30 23:22:00 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:22:00 Request URL: '/?username=test1&password=test1' Method: 'GET' Remote address: '[::1]:59984'
+INFO - App:  2023/08/30 23:22:01 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:22:01 Request URL: '/favicon.ico' Method: 'GET' Remote address: '[::1]:59984'
+INFO - App:  2023/08/30 23:22:01 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:22:01 Request URL: '/favicon.ico' Method: 'GET' Remote address: '[::1]:59984'
+INFO - App:  2023/08/30 23:22:01 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:22:01 Request URL: '/static/js/PostsListView' Method: 'GET' Remote address: '[::1]:59984'
+INFO - App:  2023/08/30 23:22:01 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:22:01 Request URL: '/static/js/FullPostView' Method: 'GET' Remote address: '[::1]:59992'
+INFO - App:  2023/08/30 23:22:01 session for user 'nil' is added to the context
+INFO - App:  2023/08/30 23:22:01 Request URL: '/static/js/ChatView' Method: 'GET' Remote address: '[::1]:59994'
