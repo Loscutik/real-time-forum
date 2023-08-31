@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 
 	"forum/application"
-	"forum/errorhandle"
 	"forum/model"
 	"forum/session"
 	"forum/wsmodel"
@@ -15,81 +15,65 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-func sendRegisterReply(app *application.Application, conn *websocket.Conn, userCredentials wsmodel.UserCredentials, sess *session.Session) error {
+// Process the register form
+func replyRegister(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) (*session.Session, error) {
 	if sess.IsLoggedin() {
-		return fmt.Errorf("a user has already logged in")
+		return sess, errHelper(app, conn, "register is forbidden", errors.New("a user has already logged in"))
 	}
 
-	var err error
+	userCredentials, err := parse.PayloadToUserCredential(payload)
+	if err != nil {
+		return sess, errHelper(app, conn, fmt.Sprintf("Invalid payload for user credential '%s'", payload), err)
+	}
 
 	errmessage := userCredentials.Validate()
 	if errmessage != "" {
-		errorhandle.WebSocketBadRequest(app, conn, RegisterReply, errmessage)
-		return errors.Join(wsmodel.ErrWarning, errors.New(errmessage))
+		return sess, badRequestHelper(app, conn, RegisterReply, errmessage)
 	}
 
+	user, err := saveUserToDB(app, conn, userCredentials)
+	if err != nil {
+		return sess, err
+	}
+
+	newSess, err := session.New(app, w, user)
+	if err != nil {
+		return sess, errHelper(app, conn, "session creation failed", err)
+	}
+
+	err = sendReply(app, conn, RegisterReply, newSess)
+	if err != nil {
+		return sess, err
+	}
+
+	app.InfoLog.Printf("User '%s'--'%s' signed up and logged in", user.Name, user.Email)
+	return newSess, nil
+}
+
+func saveUserToDB(app *application.Application, conn *websocket.Conn, userCredentials wsmodel.UserCredentials) (*model.User, error) {
 	user, err := userCredentials.CreateUser()
 	if err != nil {
-		errmessage = fmt.Sprintf("failed to create user: %v", err)
-		errorhandle.WebSocketBadRequest(app, conn, RegisterReply, errmessage)
-		return errors.Join(wsmodel.ErrWarning, errors.New(errmessage))
+		errmessage := fmt.Sprintf("failed to create a user: %v", err)
+		return nil, badRequestHelper(app, conn, RegisterReply, errmessage)
 	}
 
 	id, err := app.ForumData.AddUser(user)
-	if err == nil { // the user is added - redirect to success page
-		user.ID = id
-
-		app.InfoLog.Printf("Registered new user: '%v'", user.Name)
-		// Create message
-		payload, err := json.Marshal(wsmodel.Payload{Result: "success"}) // TODO  add user and new session data as for login
-		if err != nil {
-			return fmt.Errorf("marshaling new session failed: %v", err)
-		}
-
-		message := wsmodel.Message{
-			Type:    RegisterReply,
-			Payload: payload,
-		}
-		if err = conn.WriteJSON(message); err != nil {
-			return fmt.Errorf("WriteJSON failed: %v", err)
-		}
-
-		return nil
-
-	} else { // adding the user is failed
+	if err != nil {
 		switch err {
 		case model.ErrUniqueUserName:
-			errmessage = fmt.Sprintf("Username \"%s\" is already taken", user.Name)
-			errorhandle.WebSocketBadRequest(app, conn, RegisterReply, errmessage)
-			return errors.Join(wsmodel.ErrWarning, errors.New(errmessage))
-
+			errmessage := fmt.Sprintf("Username '%s' is already taken", user.Name)
+			return nil, badRequestHelper(app, conn, RegisterReply, errmessage)
 		case model.ErrUniqueUserEmail:
-			errmessage = fmt.Sprintf("Account with %s already exists", user.Email)
-			errorhandle.WebSocketBadRequest(app, conn, RegisterReply, errmessage)
-			return errors.Join(wsmodel.ErrWarning, errors.New(errmessage))
+			errmessage := fmt.Sprintf("Account with email' %s' already exists", user.Email)
+			return nil, badRequestHelper(app, conn, RegisterReply, errmessage)
 		default:
-			return fmt.Errorf("failed to add a new user to DB: %v", err)
+			return nil, errHelper(app, conn, fmt.Sprintf("add a new user '%s' to DB failed", userCredentials.Username), err)
 		}
 	}
+
+	user.ID = id
+	app.InfoLog.Printf("add the user '%s' to DB, email: '%s'", user.Name, user.Email)
+	return user, nil
 }
 
-// Process the register form
-func replyRegister(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
-	userCredentials, err := parse.PayloadToUserCredential(payload)
-	if err != nil {
-		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for user credential %s", payload), err)
-		return errors.New("invalid payload for user credential")
-	}
 
-	err = sendRegisterReply(app, conn, userCredentials, sess)
-	if errors.Is(err, wsmodel.ErrWarning) {
-		app.InfoLog.Printf("incorrect register data: %v", err)
-		return errors.Join(errors.New("incorrect register data"), err)
-	}
-	if err != nil {
-		errorhandle.WebSocketError(app, conn, "register attempt failed", err)
-		return err
-	}
-
-	return nil
-}

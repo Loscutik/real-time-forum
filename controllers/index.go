@@ -117,13 +117,13 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
-			case newPostRequest: 
+			case newPostRequest:
 				err := replyCreatePost(app, conn, sess, message.Payload)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
 			case RegisterRequest:
-				err = replyRegister(app, conn, sess, message.Payload)
+				sess, err = replyRegister(app, w, conn, sess, message.Payload)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
@@ -136,7 +136,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				}
 
 			case LogoutRequest:
-				sess, err = replyLogout(app, w, conn, sess)
+				sess, err = replyLogout(app, conn, sess)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}

@@ -38,7 +38,7 @@ type Message struct {
 
 type Payload struct {
 	Result string `json:"result"`
-	Data   any    `json:"data"`
+	Data   any    `json:"data,omitempty"` //TODO ? would be better to get 'null' in JS
 }
 
 func (u *UserCredentials) CreateUser() (*model.User, error) {
@@ -122,3 +122,20 @@ func (p *Post) Validate() string {
 func validateField(field string) bool {
 	return strings.TrimSpace(field) == "" || field == "undefined"
 }
+
+func CreateMessage( messageType string, data any) (Message, error) {
+	payload, err := json.Marshal(Payload{Result: "success", Data: data})
+	if err != nil {
+		return Message{},  err
+	}
+
+	fmt.Printf("message to send: type: %s  |  payload:  %s\n",messageType, payload)
+
+	message := Message{
+		Type:    messageType,
+		Payload: payload,
+	}
+
+	return message, nil
+}
+

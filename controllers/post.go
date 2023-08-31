@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"forum/application"
-	"forum/errorhandle"
 	"forum/model"
 	"forum/session"
 	"forum/wsmodel"
@@ -32,10 +31,10 @@ func createPostsPreview(posts []*model.Post) {
 func replyFullPostAndComments(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
 	postId, err := parse.PayloadToInt(payload)
 	if err != nil {
-		return errHandler(app, conn, fmt.Sprintf("Invalid postID '%s'", payload), err)
+		return errHelper(app, conn, fmt.Sprintf("Invalid postID '%s'", payload), err)
 	}
 
-	post, err:=getPostFromDB(app, conn, postId, sess)
+	post, err := getPostFromDB(app, conn, postId, sess)
 	if err != nil {
 		return err
 	}
@@ -49,7 +48,7 @@ func replyFullPostAndComments(app *application.Application, conn *websocket.Conn
 	return nil
 }
 
-func getPostFromDB(app *application.Application, conn *websocket.Conn, postId int, sess *session.Session) (*model.Post,error) {
+func getPostFromDB(app *application.Application, conn *websocket.Conn, postId int, sess *session.Session) (*model.Post, error) {
 	userID := 0
 	if sess.IsLoggedin() {
 		userID = sess.User.ID
@@ -57,15 +56,13 @@ func getPostFromDB(app *application.Application, conn *websocket.Conn, postId in
 
 	post, err := app.ForumData.GetPostByID(postId, userID)
 	if errors.Is(err, model.ErrNoRecord) {
-		errorhandle.WebSocketBadRequest(app, conn, FullPostAndCommentsReply,fmt.Sprintf("cannot find a post with id '%d'", postId))
-		return nil, errors.Join(wsmodel.ErrWarning, errors.New("cannot find a post"))
+		return nil, badRequestHelper(app, conn, FullPostAndCommentsReply, fmt.Sprintf("cannot find a post with id '%d'", postId))
 	}
 	if err != nil {
-		return nil, errHandler(app,conn, "get post from DB failed",err)
+		return nil, errHelper(app, conn, "get post from DB failed", err)
 	}
 	if post == nil {
-		errorhandle.WebSocketBadRequest(app, conn, FullPostAndCommentsReply,fmt.Sprintf("cannot find a post with id '%d'", postId))
-		return nil, errors.Join(wsmodel.ErrWarning, errors.New("cannot find a post"))
+		return nil, badRequestHelper(app, conn, FullPostAndCommentsReply, fmt.Sprintf("cannot find a post with id '%d'", postId))
 	}
 
 	return post, nil
@@ -73,10 +70,9 @@ func getPostFromDB(app *application.Application, conn *websocket.Conn, postId in
 
 // Respond to GET request with specific post
 func sendFullPost(app *application.Application, conn *websocket.Conn, post *model.Post) error {
-	// Create message
 	payload, err := json.Marshal(post)
 	if err != nil {
-		return errMarshal(app, conn, err)
+		return errCreateMessage(app, conn, err)
 	}
 
 	message := wsmodel.Message{

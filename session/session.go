@@ -59,7 +59,7 @@ func (s *Session) GetStatus() string {
 	return status
 }
 
-func NotloggedinSession() *Session {
+func GetNotloggedinSession() *Session {
 	return &Session{notloggedin, nil}
 }
 
