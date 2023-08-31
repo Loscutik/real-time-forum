@@ -75,6 +75,8 @@ func sendFullPost(app *application.Application, conn *websocket.Conn, post *mode
 		return errCreateMessage(app, conn, err)
 	}
 
+	fmt.Printf("message to send: type: %s  |  payload:  %s\n",FullPostAndCommentsReply, payload)
+
 	message := wsmodel.Message{
 		Type:    FullPostAndCommentsReply,
 		Payload: payload,

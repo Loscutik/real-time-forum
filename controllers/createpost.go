@@ -37,7 +37,12 @@ func replyCreatePost(app *application.Application, conn *websocket.Conn, sess *s
 		return err
 	}
 
-	err = sendReply(app, conn, newPostReply, nil)
+	posts, err := getPosts(app, conn, sess)
+	if err != nil {
+		return err
+	}
+
+	err = sendReply(app, conn, newPostReply, posts)
 	if err != nil {
 		return err
 	}
@@ -67,4 +72,14 @@ func savePostToDB(app *application.Application, conn *websocket.Conn, postData w
 
 	app.InfoLog.Printf("Post is added. id: '%d' categories: '%v', ", id, postData.CategoriesID)
 	return nil
+}
+
+func getPosts(app *application.Application, conn *websocket.Conn, sess *session.Session) ([]*model.Post, error) {
+	posts, err := app.ForumData.GetPosts(nil, sess.User.ID) // TODO: so far there is nil instead of filters here
+	if err != nil {
+		return nil, errHelper(app, conn, "getting posts from DB failed", err)
+	}
+
+	createPostsPreview(posts)
+	return posts, nil
 }

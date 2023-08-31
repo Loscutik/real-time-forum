@@ -102,7 +102,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		for {
 			var message wsmodel.Message
 			err := conn.ReadJSON(&message)
-			fmt.Printf("message: %#v\n", message)
+			fmt.Printf("message: %s\n", message)
 			if err != nil {
 				if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 					app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", conn, conn.LocalAddr(), err)

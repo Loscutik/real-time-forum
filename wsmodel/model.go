@@ -139,3 +139,10 @@ func CreateMessage( messageType string, data any) (Message, error) {
 	return message, nil
 }
 
+func (m *Message)String() string {
+
+	if m == nil {
+		return "nil"
+	}
+	return fmt.Sprintf("Type: %s | Payload: %s\n", m.Type, m.Payload)
+}
