@@ -57,9 +57,6 @@ export default class FullPostView {
                 </div>
             </div>
             <p class="mb-0">${commentText}</p>
-            <div class="mt-3">
-                <input type="button" id="deletePostBtn" class="btn btn-primary" data-id="{{.Id}}" value="Delete"/>
-            </div>
             </div>`
     
         this.DOMElements.fullPostCommentsContainer.innerHTML += commentHTML;
