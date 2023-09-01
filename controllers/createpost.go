@@ -75,7 +75,7 @@ func savePostToDB(app *application.Application, conn *websocket.Conn, postData w
 }
 
 func getPosts(app *application.Application, conn *websocket.Conn, sess *session.Session) ([]*model.Post, error) {
-	posts, err := app.ForumData.GetPosts(nil, sess.User.ID) // TODO: so far there is nil instead of filters here
+	posts, err := app.ForumData.GetPosts(&model.Filter{}, sess.User.ID) // TODO: so far there is nil instead of filters here
 	if err != nil {
 		return nil, errHelper(app, conn, "getting posts from DB failed", err)
 	}

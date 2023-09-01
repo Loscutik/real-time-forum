@@ -123,8 +123,8 @@ func validateField(field string) bool {
 	return strings.TrimSpace(field) == "" || field == "undefined"
 }
 
-func CreateMessage( messageType string, data any) (Message, error) {
-	payload, err := json.Marshal(Payload{Result: "success", Data: data})
+func CreateMessage( messageType string, result string, data any) (Message, error) {
+	payload, err := json.Marshal(Payload{Result: result, Data: data})
 	if err != nil {
 		return Message{},  err
 	}

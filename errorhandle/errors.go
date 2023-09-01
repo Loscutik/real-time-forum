@@ -1,7 +1,6 @@
 package errorhandle
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"runtime/debug"
@@ -61,15 +60,10 @@ func Forbidden(app *application.Application, w http.ResponseWriter, r *http.Requ
 func WebSocketError(app *application.Application, conn *websocket.Conn, errmessage string, err error) {
 	app.ErrLog.Output(2, fmt.Sprintf("websocket:: handling connection to %s faild: %s. ERR: %v\nDebug Stack:  %s", conn.LocalAddr(), errmessage, err, debug.Stack()))
 
-	payload, err := json.Marshal(errmessage)
+	message, err := wsmodel.CreateMessage("ERROR", "serverError", errmessage)
 	if err != nil {
 		app.ErrLog.Output(2, fmt.Sprintf("websocket:: can't serialize error message to JSON: %v\nDebug Stack:  %s", err, debug.Stack()))
 		return
-	}
-
-	message := wsmodel.Message{
-		Type:    "ERROR",
-		Payload: payload,
 	}
 
 	// Send scores to front-end
@@ -83,17 +77,11 @@ func WebSocketError(app *application.Application, conn *websocket.Conn, errmessa
 func WebSocketBadRequest(app *application.Application, conn *websocket.Conn, messageType, messageText string) { // TODO Naming: WebSocketClientDataError  , WebSocketWarning
 	app.InfoLog.Printf("websocket:: send '%s' message type: '%s'\n", messageText, messageType)
 
-	payload, err := json.Marshal(wsmodel.Payload{Result: "error", Data: messageText})
+	message, err := wsmodel.CreateMessage(messageType, "error", messageText)
 	if err != nil {
 		app.ErrLog.Output(2, fmt.Sprintf("can't serialize error message to JSON: %v\nDebug Stack:  %s", err, debug.Stack()))
 		return
 	}
-
-	message := wsmodel.Message{
-		Type:    messageType,
-		Payload: payload,
-	}
-	fmt.Printf("payload for sending: %s\n", payload)
 
 	if err := conn.WriteJSON(message); err != nil {
 		app.ErrLog.Output(2, fmt.Sprintf("can't send a message %#v to the websocket connection to %s: %v\nDebug Stack:  %s", message, conn.RemoteAddr(), err, debug.Stack()))

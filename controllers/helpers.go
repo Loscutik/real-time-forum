@@ -30,7 +30,7 @@ func badRequestHelper(app *application.Application, conn *websocket.Conn, messag
 }
 
 func sendReply(app *application.Application, conn *websocket.Conn, messageType string, data any) error {
-	message, err := wsmodel.CreateMessage(messageType, data)
+	message, err := wsmodel.CreateMessage(messageType, "success", data)
 	if err != nil {
 		return errCreateMessage(app, conn, err)
 	}
