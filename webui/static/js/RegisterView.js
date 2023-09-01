@@ -13,7 +13,8 @@ export default class RegisterView {
     this.DOMElements.registerContainer.style.display = "block";
     document.getElementById("registerUsername").focus();
     this.DOMElements.registerForm.addEventListener("submit", this.handleRegisterFormSubmit);
-    this.DOMElements.goToLoginButton.addEventListener("click", this.handleGoToLoginClick);
+    this.DOMElements.goToLoginButton.addEventListener("click", this.handleBackToLoginClick);
+    this.DOMElements.registerTitle.addEventListener("click", this.handleBackToLoginClick);
     document.getElementById("registerEmail").addEventListener("invalid", this.preventBrowserDefaultInvalidEmailResponse);
     this.enablePeekPassword();
   }
@@ -23,7 +24,8 @@ export default class RegisterView {
     this.DOMElements.registerContainer.classList.remove("d-flex");
     this.DOMElements.registerContainer.style.display = "none";
     this.DOMElements.registerForm.removeEventListener("submit", this.handleRegisterFormSubmit);
-    this.DOMElements.goToLoginButton.removeEventListener("click", this.handleGoToLoginClick);
+    this.DOMElements.goToLoginButton.removeEventListener("click", this.handleBackToLoginClick);
+    this.DOMElements.registerTitle.removeEventListener("click", this.handleBackToLoginClick);
     document.getElementById("registerEmail").removeEventListener("invalid", this.preventBrowserDefaultInvalidEmailResponse);
     this.disablePeekPassword();
     this.clearRegisterForm();
@@ -67,7 +69,7 @@ export default class RegisterView {
 
   // ---------------------------- EVENT HANDLERS ----------------------------
 
-  handleGoToLoginClick = () => {
+  handleBackToLoginClick = () => {
     this.switchView("login");
   }
 

@@ -53,4 +53,8 @@ export default class WebSocketManager {
     sendFullPostRequest(postId) {
         this.socket.send(JSON.stringify({ Type: 'fullPostAndCommentsRequest', Payload: postId }));
     }
+
+    sendCreateNewPostRequest(postTheme, postText, postCategories) {
+        this.socket.send(JSON.stringify({ Type: 'newPostRequest', Payload: { "theme": postTheme, "text": postText, "categoriesID": postCategories }  }));
+    }
 }

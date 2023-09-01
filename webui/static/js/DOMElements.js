@@ -6,6 +6,7 @@ export const DOMElements = {
     goToRegisterButton: document.getElementById("goToRegisterButton"),
 
     registerContainer: document.getElementById("registerContainer"),
+    registerTitle: document.getElementById("registerTitle"),
     registerForm: document.getElementById("registerForm"),
     passwordFieldForRegister: document.getElementById('registerPassword'),
     peekPasswordIcon: document.getElementById('togglePassword'),
@@ -29,4 +30,7 @@ export const DOMElements = {
 
     chatContainer: document.getElementById("chat-container"),
     chatMessagesWrapper: document.getElementById("chatMessages"),
+
+    createNewPostModal: document.getElementById("createPostModal"),
+    createNewPostForm: document.getElementById("createPostForm"),
 }

@@ -23,6 +23,8 @@ export default class DashboardView {
         this.DOMElements.dashboardContainer.style.display = "block";
         this.DOMElements.forumTitle.addEventListener("click", this.switchToPostsListView);
         this.DOMElements.onlineUsersList.addEventListener("click", this.handleOnlineUserClick);
+        this.DOMElements.createNewPostModal.addEventListener("hidden.bs.modal", this.clearNewPostForm);
+        this.DOMElements.createNewPostForm.addEventListener("submit", this.handleSubmittingNewPost);
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPostsListView));
         this.switchChildView("postsList");
         this.adjustSidebarPosition();
@@ -33,6 +35,8 @@ export default class DashboardView {
         this.DOMElements.dashboardContainer.style.display = "none";
         this.DOMElements.forumTitle.removeEventListener("click", this.switchToPostsListView);
         this.DOMElements.onlineUsersList.removeEventListener("click", this.handleOnlineUserClick);
+        this.DOMElements.createNewPostModal.removeEventListener("hidden.bs.modal", this.clearNewPostForm);
+        this.DOMElements.createNewPostForm.removeEventListener("submit", this.handleSubmittingNewPost);
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.removeEventListener("click", this.switchToPostsListView));
     }
 
@@ -60,12 +64,63 @@ export default class DashboardView {
         }
     }
 
+    handleSubmittingNewPost = (event) => {
+        event.preventDefault();
+        this.cleanNewPostFormErrors();
+
+        //Get new post data from form
+        const formData = new FormData(event.target);
+        const postTheme = formData.get("title");
+        const postText = formData.get("text");
+        const postCategories = formData.getAll("categoriesID");
+
+        //Convert categoryIDs from strings to integers
+        postCategories.forEach((value, index, array) => {
+            array[index] = Number(value);
+        });
+
+        const error = this.validateNewPostFormData(postTheme, postText, postCategories);
+
+        if (error) {
+          this.showNewPostCreationError(error.field, error.message);
+          return;
+        }
+
+        this.webSocketManager.sendCreateNewPostRequest(postTheme, postText, postCategories);
+    }
+
+    validateNewPostFormData = (postTheme, postText, postCategories) => {
+        if (postCategories.length < 1) {
+            return { field: "newPostCategory", message: "Select at least 1 category for your post" };
+        } else if (postTheme.trim() === "") {
+            return { field: "newPostTitle", message: "Post title missing"};
+        } else if (postText.trim() === "") {
+            return { field: "newPostText", message: "Post text missing"};
+        }
+    }
+
+    showNewPostCreationError = (fieldID, message) => {
+        document.getElementById(fieldID).classList.add("is-invalid");
+        document.getElementById(`${fieldID}Label`).innerHTML = message;
+    }
+
+    cleanNewPostFormErrors() {
+        document.getElementById("newPostCategory").classList.remove("is-invalid")
+        document.getElementById("newPostCategoryLabel").innerHTML = "Pick a category";
+        document.getElementById("newPostTitle").classList.remove("is-invalid")
+        document.getElementById("newPostTitleLabel").innerHTML = "Post title";
+        document.getElementById("newPostText").classList.remove("is-invalid")
+        document.getElementById("newPostTextLabel").innerHTML = "Post text";
+    }
+
+    clearNewPostForm = () => {
+        this.DOMElements.createNewPostForm.reset();
+        this.cleanNewPostFormErrors();
+    }
+
     adjustSidebarPosition = () => {
         const navbarHeight = this.DOMElements.navBar.offsetHeight;
-        const categoryWrapper = document.getElementById('sideCategoryWrapper');
-        categoryWrapper.style.top = navbarHeight + 40 + 'px';
-        const categoryWrapperHeight = categoryWrapper.offsetHeight;
         const onlineUsersWrapper = document.getElementById('onlineUsersWrapper');
-        onlineUsersWrapper.style.top = navbarHeight + categoryWrapperHeight + 60 + 'px';
+        onlineUsersWrapper.style.top = navbarHeight + 40 + 'px';
     }
 }

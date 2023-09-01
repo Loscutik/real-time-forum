@@ -219,7 +219,9 @@ func rowScanForPostByID(rows *sql.Rows) (*model.Post, *model.Category, error) {
 returns posts created by author with the given ID, if authorID==0, returns all posts
 */
 func (f *ForumModel) GetPosts(filter *model.Filter, userID int) ([]*model.Post, error) {
+	fmt.Println("Error 1?")
 	v := reflect.ValueOf(*filter)
+	fmt.Println("Error 2?")
 	for _, field := range reflect.VisibleFields(reflect.TypeOf(*filter)) {
 		// if either of the fields !=0 add conditions to the query
 		if !v.FieldByIndex(field.Index).IsZero() {

@@ -20,7 +20,6 @@ var (
 		TEMPLATES_PATH + "base.html",
 		TEMPLATES_PATH + "menu.html",
 		TEMPLATES_PATH + "menutoggle.part.html",
-		TEMPLATES_PATH + "categories.html",
 		TEMPLATES_PATH + "register.html",
 		TEMPLATES_PATH + "login.html",
 		TEMPLATES_PATH + "createpost.html",

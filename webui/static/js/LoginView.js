@@ -37,13 +37,23 @@ export default class LoginView {
 
   handleLoginFormSubmit = (event) => {
     event.preventDefault();
-    const usernameField = document.getElementById('loginUsername');
-    const username = usernameField.value;
-    usernameField.classList.remove("is-invalid");
-
+    const usernameField = document.getElementById("loginUsername");
     const passwordField = document.getElementById('loginPassword');
-    const password = passwordField.value;
+
+    usernameField.classList.remove("is-invalid");
     passwordField.classList.remove("is-invalid");
+
+    const username = usernameField.value;
+    const password = passwordField.value;
+
+    if (username.trim() === "") {
+      this.showLoginFormError("loginUsername", "Username missing");
+      return
+    } else if (password.trim() === "") {
+      this.showLoginFormError("loginPassword", "Password missing");
+      return
+    }
+    
 
     this.webSocketManager.sendLoginRequest(username, password);
   }
@@ -53,20 +63,28 @@ export default class LoginView {
       this.switchView("dashboard");
       document.getElementById("navbarUsername").textContent = "Welcome, " + payload.data.User.name + "!"; //TODO: Showing username could be handled in viewManager?
     } else {
-      const loginErrorMessageField = document.getElementById("loginErrorMessage");
-      loginErrorMessageField.innerHTML = payload.data;
-      loginErrorMessageField.removeAttribute('hidden');
-      const passwordField = document.getElementById('loginPassword');
-      passwordField.value = "";
       if (payload.data.startsWith("User")) {
-        const usernameField = document.getElementById('loginUsername');
-        usernameField.classList.add("is-invalid");
-        usernameField.value = "";
-        usernameField.focus();
+        this.showLoginFormError("loginUsername", payload.data);
       } else {
-        passwordField.classList.add("is-invalid");
+        this.showLoginFormError("loginPassword", payload.data);
       }
     }  
+  }
+
+  showLoginFormError = (fieldID, message) => {
+    const loginErrorMessageField = document.getElementById("loginErrorMessage");
+    loginErrorMessageField.textContent = message;
+    loginErrorMessageField.removeAttribute('hidden');
+    const passwordField = document.getElementById('loginPassword');
+    passwordField.value = "";
+    if (fieldID === "loginUsername") {
+      const usernameField = document.getElementById('loginUsername');
+      usernameField.classList.add("is-invalid");
+      usernameField.value = "";
+      usernameField.focus();
+    } else {
+      passwordField.classList.add("is-invalid");
+    }
   }
 
   clearLoginForm() {
