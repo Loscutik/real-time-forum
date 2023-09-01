@@ -8,7 +8,6 @@ import (
 	"forum/application"
 	"forum/model"
 	"forum/session"
-	"forum/wsmodel"
 	"forum/wsmodel/parse"
 
 	"github.com/gorilla/websocket"
@@ -39,7 +38,7 @@ func replyFullPostAndComments(app *application.Application, conn *websocket.Conn
 		return err
 	}
 
-	err = sendFullPost(app, conn, post)
+	err = sendReply(app, conn, FullPostAndCommentsReply, post)
 	if err != nil {
 		return err
 	}
@@ -66,27 +65,6 @@ func getPostFromDB(app *application.Application, conn *websocket.Conn, postId in
 	}
 
 	return post, nil
-}
-
-// Respond to GET request with specific post
-func sendFullPost(app *application.Application, conn *websocket.Conn, post *model.Post) error {
-	payload, err := json.Marshal(post)
-	if err != nil {
-		return errCreateMessage(app, conn, err)
-	}
-
-	fmt.Printf("message to send: type: %s  |  payload:  %s\n",FullPostAndCommentsReply, payload)
-
-	message := wsmodel.Message{
-		Type:    FullPostAndCommentsReply,
-		Payload: payload,
-	}
-
-	if err = conn.WriteJSON(message); err != nil {
-		return errWriteJSON(app, conn, err)
-	}
-
-	return nil
 }
 
 /*
