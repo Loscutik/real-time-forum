@@ -23,6 +23,7 @@ export default class DashboardView {
         this.DOMElements.dashboardContainer.style.display = "block";
         this.DOMElements.forumTitle.addEventListener("click", this.switchToPostsListView);
         this.DOMElements.onlineUsersList.addEventListener("click", this.handleOnlineUserClick);
+        this.DOMElements.createNewPostForm.addEventListener("submit", this.handleSubmittingNewPost);
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPostsListView));
         this.switchChildView("postsList");
         this.adjustSidebarPosition();
@@ -33,6 +34,7 @@ export default class DashboardView {
         this.DOMElements.dashboardContainer.style.display = "none";
         this.DOMElements.forumTitle.removeEventListener("click", this.switchToPostsListView);
         this.DOMElements.onlineUsersList.removeEventListener("click", this.handleOnlineUserClick);
+        this.DOMElements.createNewPostForm.removeEventListener("submit", this.handleSubmittingNewPost);
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.removeEventListener("click", this.switchToPostsListView));
     }
 
@@ -58,6 +60,23 @@ export default class DashboardView {
         if (target) {
             this.switchChildView("chat");
         }
+    }
+
+    handleSubmittingNewPost = (event) => {
+        event.preventDefault();
+
+        //Get new post data from form
+        const formData = new FormData(event.target);
+        const postTheme = formData.get("title");
+        const postText = formData.get("text");
+        const postCategories = formData.getAll("categoriesID");
+
+        //Convert categoryIDs from strings to integers
+        postCategories.forEach((value, index, array) => {
+            array[index] = Number(value);
+        });
+
+        this.webSocketManager.sendCreateNewPostRequest(postTheme, postText, postCategories);
     }
 
     adjustSidebarPosition = () => {

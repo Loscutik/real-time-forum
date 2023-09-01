@@ -30,4 +30,6 @@ export const DOMElements = {
 
     chatContainer: document.getElementById("chat-container"),
     chatMessagesWrapper: document.getElementById("chatMessages"),
+
+    createNewPostForm: document.getElementById("createPostForm"),
 }

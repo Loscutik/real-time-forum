@@ -1,7 +1,7 @@
 import {makePostRequest} from './helpers.js';
 
 // listen for create post button click
-export const createPostBtnListener = () => {
+const createPostBtnListener = () => {
     //const createPostForm = document.getElementById("createPostForm"); 
     const createPostForm = document.forms.namedItem("createPostForm")
 
