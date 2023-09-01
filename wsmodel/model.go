@@ -13,7 +13,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-var ErrWarningAndKeepConnection = errors.New("Warning")
+var ErrWarning = errors.New("Warning")
 
 type UserCredentials struct {
 	Username  string `json:"username"`
@@ -38,7 +38,7 @@ type Message struct {
 
 type Payload struct {
 	Result string `json:"result"`
-	Data   any    `json:"data"`
+	Data   any    `json:"data,omitempty"` //TODO ? would be better to get 'null' in JS
 }
 
 func (u *UserCredentials) CreateUser() (*model.User, error) {
@@ -88,7 +88,7 @@ func (u *UserCredentials) Validate() string {
 	if validateField(u.Password) {
 		return "password missing"
 	}
-	if validateField(u.DateBirth) {
+	if validateField(u.DateBirth) { // TODO find out which field of the date was empty (year, month, day)
 		return "dateBirth missing"
 	}
 	if validateField(u.Gender) {
@@ -121,4 +121,28 @@ func (p *Post) Validate() string {
 
 func validateField(field string) bool {
 	return strings.TrimSpace(field) == "" || field == "undefined"
+}
+
+func CreateMessage( messageType string, data any) (Message, error) {
+	payload, err := json.Marshal(Payload{Result: "success", Data: data})
+	if err != nil {
+		return Message{},  err
+	}
+
+	fmt.Printf("message to send: type: %s  |  payload:  %s\n",messageType, payload)
+
+	message := Message{
+		Type:    messageType,
+		Payload: payload,
+	}
+
+	return message, nil
+}
+
+func (m *Message)String() string {
+
+	if m == nil {
+		return "nil"
+	}
+	return fmt.Sprintf("Type: %s | Payload: %s\n", m.Type, m.Payload)
 }

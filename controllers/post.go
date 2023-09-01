@@ -4,10 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"time"
 
 	"forum/application"
-	"forum/errorhandle"
 	"forum/model"
 	"forum/session"
 	"forum/wsmodel"
@@ -30,8 +28,27 @@ func createPostsPreview(posts []*model.Post) {
 	}
 }
 
-// Respond to GET request with specific post
-func sendFullPost(app *application.Application, conn *websocket.Conn, postId int, sess *session.Session) error {
+func replyFullPostAndComments(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
+	postId, err := parse.PayloadToInt(payload)
+	if err != nil {
+		return errHelper(app, conn, fmt.Sprintf("Invalid postID '%s'", payload), err)
+	}
+
+	post, err := getPostFromDB(app, conn, postId, sess)
+	if err != nil {
+		return err
+	}
+
+	err = sendFullPost(app, conn, post)
+	if err != nil {
+		return err
+	}
+
+	app.InfoLog.Printf("Post is sent. id: '%d'", post.ID)
+	return nil
+}
+
+func getPostFromDB(app *application.Application, conn *websocket.Conn, postId int, sess *session.Session) (*model.Post, error) {
 	userID := 0
 	if sess.IsLoggedin() {
 		userID = sess.User.ID
@@ -39,21 +56,26 @@ func sendFullPost(app *application.Application, conn *websocket.Conn, postId int
 
 	post, err := app.ForumData.GetPostByID(postId, userID)
 	if errors.Is(err, model.ErrNoRecord) {
-		return ErrNoPost
+		return nil, badRequestHelper(app, conn, FullPostAndCommentsReply, fmt.Sprintf("cannot find a post with id '%d'", postId))
 	}
 	if err != nil {
-		return fmt.Errorf("GetPostByID failed: %v", err)
+		return nil, errHelper(app, conn, "get post from DB failed", err)
 	}
-
 	if post == nil {
-		return ErrNoPost
+		return nil, badRequestHelper(app, conn, FullPostAndCommentsReply, fmt.Sprintf("cannot find a post with id '%d'", postId))
 	}
 
-	// Create message
+	return post, nil
+}
+
+// Respond to GET request with specific post
+func sendFullPost(app *application.Application, conn *websocket.Conn, post *model.Post) error {
 	payload, err := json.Marshal(post)
 	if err != nil {
-		return fmt.Errorf("marshaling post failed: %v", err)
+		return errCreateMessage(app, conn, err)
 	}
+
+	fmt.Printf("message to send: type: %s  |  payload:  %s\n",FullPostAndCommentsReply, payload)
 
 	message := wsmodel.Message{
 		Type:    FullPostAndCommentsReply,
@@ -61,99 +83,7 @@ func sendFullPost(app *application.Application, conn *websocket.Conn, postId int
 	}
 
 	if err = conn.WriteJSON(message); err != nil {
-		return fmt.Errorf("WriteJSON failed: %v", err)
-	}
-
-	return nil
-}
-
-func replyFullPostAndComments(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
-	postId, err := parse.PayloadToInt(payload)
-	if err != nil {
-		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for postID '%s'", payload), err)
-		return fmt.Errorf("cannot parse the post ID: %v", err)
-	}
-
-	err = sendFullPost(app, conn, postId, sess)
-	if err != nil {
-		if err == ErrNoPost {
-			errorhandle.WebSocketError(app, conn, fmt.Sprintf("cannot find a post with id '%d'", postId), nil)
-			return errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("cannot find a post"))
-		} else {
-			errorhandle.WebSocketError(app, conn, "cannot send the message with the post", err)
-			return fmt.Errorf("cannot send the message with the post: %v", err)
-		}
-	}
-	return nil
-}
-
-func sendPostReply(app *application.Application, conn *websocket.Conn, postData wsmodel.Post, authorID int) error {
-	dateCreate := time.Now()
-
-	errmessage := postData.Validate()
-	if errmessage != "" {
-		errorhandle.WebSocketBadRequest(app, conn, newPostReply, errmessage)
-		return errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New(errmessage))
-	}
-
-	for _, id := range postData.CategoriesID {
-		_, err := app.ForumData.GetCategoryByID(id)
-		if err != nil {
-			if errors.Is(err, model.ErrNoRecord) {
-				return fmt.Errorf("wrong cathegory id: '%d', err: %s", id, err)
-			} else {
-				return fmt.Errorf("wrong cathegory id: '%d', err: %s", id, err)
-			}
-		}
-	}
-
-	// add post to the DB
-	id, err := app.ForumData.InsertPost(postData.Theme, postData.Text, nil, authorID, dateCreate, postData.CategoriesID)
-	if err != nil {
-		return fmt.Errorf("insert to DB failed: %v", err)
-	}
-
-	app.InfoLog.Printf("Post is added with categories = '%v', id '%d'", postData.CategoriesID, id)
-
-	// Create message
-	payload, err := json.Marshal(wsmodel.Payload{Result: "success"}) // TODO do we have to send the new post?
-	if err != nil {
-		return fmt.Errorf("failed to marshal a reply message: %v", err)
-	}
-
-	message := wsmodel.Message{
-		Type:    newPostReply,
-		Payload: payload,
-	}
-	fmt.Printf("post's payload for sending: %s\n", payload)
-	if err = conn.WriteJSON(message); err != nil {
-		return fmt.Errorf("WriteJSON failed: %v", err)
-	}
-
-	return nil
-}
-
-// Proccess the post creation
-func replyCreatePost(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
-	if !sess.IsLoggedin() {
-		return fmt.Errorf("a user has not logged in")
-	}
-	var err error
-
-	postData, err := parse.PayloadToPost(payload)
-	if err != nil {
-		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for a new post %s", payload), err)
-		return errors.New("invalid payload for a new post")
-	}
-
-	err = sendPostReply(app, conn, postData, sess.User.ID)
-	if errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
-		app.InfoLog.Printf("incorrect data for a new post: %v", err)
-		return errors.Join(errors.New("incorrect data  for a new post"), err)
-	}
-	if err != nil {
-		errorhandle.WebSocketError(app, conn, "failed to create a post", err)
-		return err
+		return errWriteJSON(app, conn, err)
 	}
 
 	return nil

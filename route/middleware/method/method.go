@@ -1,6 +1,7 @@
 package method
 
 import (
+	"fmt"
 	"net/http"
 
 	"forum/application"
@@ -22,7 +23,7 @@ func Method(app *application.Application, args ...string) func(http.Handler) htt
 			}
 
 			app.InfoLog.Printf("Request denied for method: '%v'", r.Method)
-			errorhandle.NotFound(app, w, r)
+			errorhandle.ClientError(app, w, r, http.StatusMethodNotAllowed, fmt.Sprintf("Method %s is not allowed", r.Method))
 		})
 	}
 }

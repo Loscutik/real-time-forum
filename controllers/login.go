@@ -8,7 +8,6 @@ import (
 	"net/mail"
 
 	"forum/application"
-	"forum/errorhandle"
 	"forum/model"
 	"forum/session"
 	"forum/wsmodel"
@@ -19,119 +18,94 @@ import (
 )
 
 // Process the login form
-func sendLoginReply(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, userCredentials wsmodel.UserCredentials, sess *session.Session) (*session.Session, error) {
-	
-	var err error
-	var user *model.User
 
-	// if the form values are empty, send them back to login page (needs rework for better validation)
+func replyLogin(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) (*session.Session, error) {
+	if sess.IsLoggedin() {
+		return sess, errHelper(app, conn, "login is forbidden", errors.New("a user has already logged in"))
+	}
+
+	userCredentials, err := parse.PayloadToUserCredential(payload)
+	if err != nil {
+		return sess, errHelper(app, conn, fmt.Sprintf("Invalid payload for user credential '%s'", payload), err)
+	}
+
+	err = validateCredentials(app, conn, userCredentials)
+	if err != nil {
+		return sess, err
+	}
+
+	user, err := getUserFromDB(app, conn, userCredentials)
+	if err != nil {
+		return sess, err
+	}
+
+	newSess, err := session.New(app, w, user)
+	if err != nil {
+		return sess, errHelper(app, conn, "session creation failed", err)
+	}
+
+	err = sendReply(app, conn, LoginReply, newSess)
+	if err != nil {
+		return sess, err
+	}
+
+	app.InfoLog.Printf("User '%v' logged in", userCredentials.Username)
+	return newSess, nil
+}
+
+func validateCredentials(app *application.Application, conn *websocket.Conn, userCredentials wsmodel.UserCredentials) error {
 	if userCredentials.Username == "" || userCredentials.Username == "undefined" {
-		errorhandle.WebSocketBadRequest(app, conn, LoginReply, "Username missing")
-		return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("username missing"))
+		return badRequestHelper(app, conn, LoginReply, "Username missing")
 	}
 	if userCredentials.Password == "" || userCredentials.Password == "undefined" {
-		errorhandle.WebSocketBadRequest(app, conn, LoginReply, "Password missing")
-		return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("password missing"))
+		return badRequestHelper(app, conn, LoginReply, "Password missing")
 	}
+	return nil
+}
+
+func getUserFromDB(app *application.Application, conn *websocket.Conn, userCredentials wsmodel.UserCredentials) (*model.User, error) {
+	var user *model.User
 
 	address, err := mail.ParseAddress(userCredentials.Username)
 	if err == nil {
 		user, err = app.ForumData.GetUserByEmail(address.Address)
-	} else { // get the user by name
+	} else { // get the user by the name
 		user, err = app.ForumData.GetUserByName(userCredentials.Username)
 	}
 
-	// Does the given user exist in database?
+	// Did the given user exist in DB?
 	if err != nil {
 		if err == model.ErrNoRecord {
-			errorhandle.WebSocketBadRequest(app, conn, LoginReply, fmt.Sprintf("User '%s' doesn't exist", userCredentials.Username))
-			return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("user doesn't exist"))
+			return nil, badRequestHelper(app, conn, LoginReply, fmt.Sprintf("User '%s' doesn't exist", userCredentials.Username))
 		}
-
-		return sess, fmt.Errorf("get the user from DB failed: %v", err)
+		return nil, errHelper(app, conn, fmt.Sprintf("get the user '%s' from DB failed", userCredentials.Username), err)
 	}
 
 	// Does the password match?
 	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(userCredentials.Password)); err != nil {
-		errorhandle.WebSocketBadRequest(app, conn, LoginReply, "Wrong password")
-		return sess, errors.Join(wsmodel.ErrWarningAndKeepConnection, errors.New("wrong password"))
+		return nil, badRequestHelper(app, conn, LoginReply, "Wrong password")
 	}
 
-	app.InfoLog.Printf("User '%v' signed in", userCredentials.Username)
-
-	newSess, err := session.New(app, w, user)
-	if err != nil {
-		return sess, fmt.Errorf("session creation failed: %v", err)
-	}
-
-	// Create message
-	payload, err := json.Marshal(wsmodel.Payload{Result: "success", Data: newSess})
-	if err != nil {
-		return sess, fmt.Errorf("marshaling new session failed: %v", err)
-	}
-
-	message := wsmodel.Message{
-		Type:    LoginReply,
-		Payload: payload,
-	}
-	fmt.Printf("payload for sending: %s\n", payload)
-	if err = conn.WriteJSON(message); err != nil {
-		return sess, fmt.Errorf("WriteJSON failed: %v", err)
-	}
-
-	return newSess, nil
+	return user, nil
 }
 
-func replyLogin(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) (*session.Session, error) {
-	if sess.IsLoggedin() {
-		return sess, fmt.Errorf("a user has already logged in")
-	}
-
-
-	userCredentials, err := parse.PayloadToUserCredential(payload)
-	if err != nil {
-		errorhandle.WebSocketError(app, conn, fmt.Sprintf("Invalid payload for user credential '%s'", payload), err)
-		return sess, errors.New("invalid payload for user credential")
-	}
-
-	sess, err = sendLoginReply(app, w, conn, userCredentials, sess)
-	if errors.Is(err, wsmodel.ErrWarningAndKeepConnection) {
-		app.InfoLog.Printf("incorrect login data: %v", err)
-		return sess, errors.Join(errors.New("incorrect login data"), err)
-	}
-	if err != nil {
-		errorhandle.WebSocketError(app, conn, "Login attempt failed", err)
-		return sess, err
-	}
-
-	return sess, nil
-}
-
-func replyLogout(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session) (*session.Session, error) {
+func replyLogout(app *application.Application, conn *websocket.Conn, sess *session.Session) (*session.Session, error) {
 	if !sess.IsLoggedin() {
-		errorhandle.WebSocketError(app, conn, "Logout attempt failed", errors.New("no logged user"))
-		return sess, errors.New("no logged user")
+		return sess, errHelper(app, conn, "logout is forbidden", errors.New("no logged user"))
 	}
 
-	err := app.ForumData.DeleteUsersSession(sess.User.Uuid) // TODO 1 change to (uuid)
+	err := app.ForumData.DeleteUsersSession(sess.User.Uuid)
 	if err != nil {
-		errorhandle.WebSocketError(app, conn, "deleting the session failed", err)
+		return sess, errHelper(app, conn, "the session delete failed", err)
+	}
+
+	newSess := session.GetNotloggedinSession()
+
+	err = sendReply(app, conn, LoginReply, newSess) //TODO does it make sense to send an empty session?
+	if err != nil {
 		return sess, err
 	}
 
-	newSess := session.NotloggedinSession()
-	payload, err := json.Marshal(wsmodel.Payload{Result: "success"})
-	if err != nil {
-		return sess, fmt.Errorf("marshaling new session failed: %v", err)
-	}
-
-	message := wsmodel.Message{
-		Type:    LogoutReply,
-		Payload: payload,
-	}
-	if err = conn.WriteJSON(message); err != nil {
-		return sess, fmt.Errorf("WriteJSON failed: %v", err)
-	}
-
+	app.InfoLog.Printf("User '%s' logged out", sess.User.Name)
 	return newSess, nil
 }
