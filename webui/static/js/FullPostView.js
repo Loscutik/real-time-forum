@@ -13,29 +13,32 @@ export default class FullPostView {
         this.DOMElements.fullPostContainer.style.display = 'none';
     }
 
-    setFullPostData(fullPostData) {
-        const { theme, message: { author: { name: username }, content: content }, commentsQuantity, categories, comments } = fullPostData;
-    
+    setFullPostData(payload) {
+        if (payload.result !== "success") {
+            return
+        }
+        const { theme, message: { author: { name: username }, content: content }, commentsQuantity, categories, comments } = payload.data;
+
         //Update title, username, comments amount and post text
         this.DOMElements.fullPostTitle.textContent = theme;
         this.DOMElements.fullPostUsername.textContent = username;
         this.DOMElements.fullPostCommentAmount.textContent = commentsQuantity;
         this.DOMElements.fullPostContent.textContent = content;
-    
+
         //Remove old categories and append new post ones
         this.DOMElements.fullPostCategoriesWrapper.innerHTML = "";
-        categories.forEach(({ id, name}) => {
+        categories.forEach(({ id, name }) => {
             const categoryDiv = document.createElement("div");
             categoryDiv.classList.add("categoryBubble");
             categoryDiv.dataset.id = id;
             categoryDiv.textContent = name;
             this.DOMElements.fullPostCategoriesWrapper.appendChild(categoryDiv);
         });
-    
+
         //Remove old comments and add new ones if any
         this.DOMElements.fullPostCommentsContainer.innerHTML = "";
         if (comments) {
-            comments.forEach(({ message: { author: { name: commentAuthor }, content: commentText }}) => {
+            comments.forEach(({ message: { author: { name: commentAuthor }, content: commentText } }) => {
                 this.fullPostAddCommentToDOM(commentAuthor, commentText);
             })
         }
@@ -58,7 +61,7 @@ export default class FullPostView {
             </div>
             <p class="mb-0">${commentText}</p>
             </div>`
-    
+
         this.DOMElements.fullPostCommentsContainer.innerHTML += commentHTML;
     }
 
