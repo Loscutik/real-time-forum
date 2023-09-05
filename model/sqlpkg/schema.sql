@@ -74,29 +74,30 @@
 			FOREIGN KEY (postID) REFERENCES posts(id) ON DELETE CASCADE
 		);
 
+		CREATE TABLE IF NOT EXISTS 'hubs' (
+			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+			name TEXT NOT NULL,
+			type INTEGER NOT NULL
+		);
+
+		CREATE TABLE IF NOT EXISTS 'hub_members' (
+			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+			hubID INTEGER NOT NULL,
+			userID INTEGER NOT NULL,
+			UNIQUE (hubID, userID),
+			FOREIGN KEY (hubID) REFERENCES hubs(id) ON DELETE CASCADE,
+			FOREIGN KEY (userID) REFERENCES users(id) ON DELETE CASCADE
+		);
+
 		CREATE TABLE IF NOT EXISTS 'chats' (
 			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-			userID1 INT NOT NULL,
-			userID2 INT NOT NULL,
-			UNIQUE (userID1, userID2),
-			FOREIGN KEY (userID1) REFERENCES users(id) ON DELETE CASCADE,
-			FOREIGN KEY (userID2) REFERENCES users(id) ON DELETE CASCADE
-		);
-
-		CREATE TABLE IF NOT EXISTS 'chats_messages' (
-			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-			chatID INT NOT NULL,
-			text TEXT NOT NULL,  
+			content TEXT NOT NULL,  
 			images TEXT, 
-			authorID INT NOT NULL,
+			hub_membersID INT NOT NULL,
 			dateCreate TIMESTAMP NOT NULL,
-			FOREIGN KEY (authorID) REFERENCES users(id) ON DELETE CASCADE,
-			FOREIGN KEY (chatID) REFERENCES chats(id) ON DELETE CASCADE
+			FOREIGN KEY (hub_membersID) REFERENCES hub_members(id) ON DELETE CASCADE
 		);
-
-
-
-
+		
 		INSERT INTO users (name,email,password, dateCreate, dateBirth, gender, firstName, lastName) VALUES (?,?,?,?,?,?,?,?);
 		INSERT INTO categories (name) VALUES (?), (?), (?), (?);
 		

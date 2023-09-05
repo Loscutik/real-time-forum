@@ -46,7 +46,7 @@ const (
 	NewPostReply               = "newPostReply"
 	PostsPortionRequest        = "PostsPortionRequest"
 	PostsPortionReply          = "PostsPortionReply"
-
+ 
 	/*
 		6) onlineUsers (Server to client) (needed together with 3) allPosts)
 		9) newComment (Client to server) (Not sure if it needs a reply too, probably yes at least to be validated server side)
