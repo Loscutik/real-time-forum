@@ -15,6 +15,16 @@ import (
 
 var ErrWarning = errors.New("Warning")
 
+type Message struct {
+	Type    string          `json:"type"`
+	Payload json.RawMessage `json:"payload"`
+}
+
+type Payload struct {
+	Result string `json:"result"`
+	Data   any    `json:"data,omitempty"` //TODO ? would be better to get 'null' in JS
+}
+
 type UserCredentials struct {
 	Username  string `json:"username"`
 	Email     string `json:"email,omitempty"`
@@ -31,14 +41,9 @@ type Post struct {
 	CategoriesID []int  `json:"categoriesID"`
 }
 
-type Message struct {
-	Type    string          `json:"type"`
-	Payload json.RawMessage `json:"payload"`
-}
-
-type Payload struct {
-	Result string `json:"result"`
-	Data   any    `json:"data,omitempty"` //TODO ? would be better to get 'null' in JS
+type PostPortions struct {
+	AfterID int `json:"afterID"`
+	Numbers []int `json:"numbers"`
 }
 
 func (u *UserCredentials) CreateUser() (*model.User, error) {

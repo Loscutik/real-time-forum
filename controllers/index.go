@@ -127,14 +127,12 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
-
 			// TODO should it return(close connection) when a post with the given ID wasn't found?
 			case LoginRequest:
 				sess, err = replyLogin(app, w, conn, sess, message.Payload)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
-
 			case LogoutRequest:
 				sess, err = replyLogout(app, conn, sess)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
@@ -146,20 +144,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			}
 
 		}
-		// Allow collection of memory referenced by the caller by doing all work in
-		// new goroutines.
-		// go client.WritePump(app.ErrLog, app.InfoLog)
-		// go client.ReadPump(app.ErrLog)
 	}
-}
-
-func pickCategory(categories []*model.Category, id int) *model.Category {
-	for _, category := range categories {
-		if category.ID == id {
-			return category
-		}
-	}
-	return nil
 }
 
 func checkAuthenticated(r *http.Request, viewVars *viewVarsMap) (sess *session.Session, userID int) {
@@ -178,7 +163,6 @@ func getCategories(app *application.Application, viewVars *viewVarsMap) (allCate
 		return nil, fmt.Errorf("getting data (set of categories) from DB failed: %v", err)
 	}
 	(*viewVars)["AllCategories"] = allCategories
-	(*viewVars)["CurrentCategory"] = "All" // TODO: think about showing and filtering categories
 	return
 }
 
@@ -187,18 +171,14 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 	uQ := r.URL.Query()
 	var categoryID []int
 	if len(uQ[F_CATEGORIESID]) > 0 {
-		currentCategory := []string{}
 		for _, c := range uQ[F_CATEGORIESID] {
 			id, err := strconv.Atoi(c)
-			if err != nil || id <= 0 || id > len(allCategories) {
-				return nil, fmt.Errorf("wrong category id in the filter request: %s, err: %s", c, err)
+			if err != nil || id <= 0 {
+				return nil, fmt.Errorf("wrong category id in the filter request: '%s', err: %s", c, err)
 			}
-
 			categoryID = append(categoryID, id)
-			currentCategory = append(currentCategory, pickCategory(allCategories, id).Name)
 		}
-		(*viewVars)["CurrentCategory"] = currentCategory
-	}
+	} 
 
 	filter = &model.Filter{
 		CategoryID: categoryID,

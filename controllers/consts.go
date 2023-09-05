@@ -42,11 +42,9 @@ const (
 	RegisterReply              = "registerReply"
 	newPostRequest             = "newPostRequest"
 	newPostReply               = "newPostReply"
+	allPosts                   = "allPosts"
 
 	/*
-		3) allPosts (Server to client) (Also categories to show, but these could be taken from allPosts as well client side)
-		4) categoryRequest (Client to server)
-		5) postsByCategory (Server to client)
 		6) onlineUsers (Server to client) (needed together with 3) allPosts)
 		9) newComment (Client to server) (Not sure if it needs a reply too, probably yes at least to be validated server side)
 		10) chatHistoryRequest (Client to server, to see past sent messages)

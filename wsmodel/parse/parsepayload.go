@@ -28,3 +28,8 @@ func PayloadToPost(payload json.RawMessage) (wsmodel.Post, error) {
 	return post, err
 }
 
+func PayloadToPostPortions(payload json.RawMessage) (wsmodel.PostPortions, error) {
+	var portion wsmodel.PostPortions
+	err := json.Unmarshal(payload, &portion)
+	return portion, err
+}

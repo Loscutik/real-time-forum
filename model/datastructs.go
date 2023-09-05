@@ -122,8 +122,8 @@ func (m *message) String() string {
 	if m == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("  Author: (%p)\n  %v\n  Content: %s\n  DataCreate: %s | Likes: %#v\n",
-		m.Author, m.Author, m.Content, m.DateCreate.String(), m.Likes)
+	return fmt.Sprintf("  Author: (%p)\n  %v\n  Content: %s\n  DataCreate: %s | Likes: %#v | UserReaction: %#v\n",
+		m.Author, m.Author, m.Content, m.DateCreate.String(), m.Likes, m.UserReaction)
 }
 
 func (c *Category) String() string {

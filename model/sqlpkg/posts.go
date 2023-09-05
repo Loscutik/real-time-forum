@@ -216,19 +216,19 @@ func rowScanForPostByID(rows *sql.Rows) (*model.Post, *model.Category, error) {
 }
 
 /*
-returns posts created by author with the given ID, if authorID==0, returns all posts
+returns posts matching the filter. The parametr userID is used to mark the user's reactoin to a post
 */
 func (f *ForumModel) GetPosts(filter *model.Filter, userID int) ([]*model.Post, error) {
-	fmt.Println("Error 1?")
+	condition := ""
+	var arguments []any
 	v := reflect.ValueOf(*filter)
-	fmt.Println("Error 2?")
 	for _, field := range reflect.VisibleFields(reflect.TypeOf(*filter)) {
 		// if either of the fields !=0 add conditions to the query
 		if !v.FieldByIndex(field.Index).IsZero() {
-			condition := ` WHERE `
-			arguments := []any{}
+			condition = ` WHERE `
+			arguments = []any{}
 			if filter.AuthorID != 0 {
-				condition += ` u.ID= ? AND `
+				condition += ` p.authorID= ? AND `
 				arguments = append(arguments, filter.AuthorID)
 			}
 
@@ -254,16 +254,26 @@ func (f *ForumModel) GetPosts(filter *model.Filter, userID int) ([]*model.Post, 
 			}
 
 			condition = strings.TrimSuffix(condition, `AND `)
-			return f.getPostsByCondition(condition, arguments, userID)
+			break
 		}
 	}
 
-	// all the fields were empty
-	return f.getPostsByCondition("", nil, userID)
+	// TODO if afterId>=0{
+
+	// 	if condition == "" {
+	// 		condition = `WHERE `
+	// 	}else {
+	// 		condition+=" AND "
+	// 	}
+	// 	condition += `p.id < ?`
+	// 	arguments = append(arguments, afterId)
+	// }
+
+	return f.getPostsByCondition(condition, arguments, userID)
 }
 
 /*
-returns posts that have got the given category
+returns posts that have the given category
 */
 func (f *ForumModel) GetPostsByCategory(category int, userID int) ([]*model.Post, error) {
 	return f.getPostsByCondition(` WHERE p.id IN (SELECT postID FROM post_categories pc  WHERE pc.categoryID = ?) `, []any{category}, userID)
@@ -329,8 +339,9 @@ func (f *ForumModel) getPostsByCondition(condition string, argumentsForCondition
 		if post.ID == posts[postCounter].ID {
 			posts[postCounter].Categories = append(posts[postCounter].Categories, category)
 		} else {
-			addNewPostStruct(&posts, post, category, author, &authors)
 			postCounter++
+			// TODO if postCounter == postNumbers {break}
+			addNewPostStruct(&posts, post, category, author, &authors)
 		}
 	}
 
@@ -355,8 +366,8 @@ func rowScanForPosts(rows *sql.Rows) (*model.Post, *model.Category, *model.User,
 	// p.id, p.theme, p.content,  p.images, p.authorID, u.name, u.dateCreate, c.id, c.name,  p.dateCreate, count (cm.id),
 	// count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END)
 	// (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 0
-	// 			      WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 1
-	// 				  ELSE -1 END)
+	// 	     WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 1
+	// 		 ELSE -1 END)
 	err := rows.Scan(&post.ID, &post.Theme, &post.Message.Content, &images,
 		&author.ID, &author.Name, &author.DateCreate,
 		&category.ID, &category.Name,
