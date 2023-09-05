@@ -293,14 +293,14 @@ func (f *ForumModel) getPostsByCondition(condition string, argumentsForCondition
 	query := `SELECT p.id, p.theme, p.content, p.images, p.authorID, u.name, u.dateCreate, c.id, c.name,  p.dateCreate, 
 				(SELECT count(id) FROM comments cm WHERE cm.postID=p.id),
 				count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
-				(CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 0
-				      WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 1
-					  ELSE -1 END) 
+				(CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 0 WHEN NOT  ul.like THEN 1 END)
+				
 		  FROM posts p
 		  LEFT JOIN users u ON u.id=p.authorID
 		  LEFT JOIN post_categories pc ON pc.postID=p.id
 		  LEFT JOIN categories c ON c.id=pc.categoryID
 		  LEFT JOIN posts_likes pl ON pl.messageID=p.id 
+		  LEFT JOIN (SELECT messageID, like FROM posts_likes pl  WHERE pl.userID = ?) ul ON ul.messageID=p.id 
 		` + condition +
 		` GROUP BY p.id, c.id 
 		ORDER BY p.dateCreate DESC, p.id, c.id
@@ -308,7 +308,7 @@ func (f *ForumModel) getPostsByCondition(condition string, argumentsForCondition
 	// exequting the query
 	var rows *sql.Rows
 	var err error
-	rows, err = f.DB.Query(query, append([]any{userID, userID}, argumentsForCondition...)...)
+	rows, err = f.DB.Query(query, append([]any{userID}, argumentsForCondition...)...)
 	if err != nil {
 		return nil, err
 	}
