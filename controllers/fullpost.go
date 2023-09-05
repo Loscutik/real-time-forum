@@ -1,0 +1,70 @@
+package controllers
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+
+	"forum/application"
+	"forum/model"
+	"forum/session"
+	"forum/wsmodel/parse"
+
+	"github.com/gorilla/websocket"
+)
+
+func createPostsPreview(posts []*model.Post) {
+	for _, post := range posts {
+		if len(post.Message.Content) < POST_PREVIEW_LENGTH {
+			continue
+		}
+		for i := POST_PREVIEW_LENGTH - 10; i < len(post.Message.Content); i++ { // find first space after 440 char
+			if string(post.Message.Content[i]) == " " {
+				post.Message.Content = post.Message.Content[0:i] + "..."
+				break
+			}
+		}
+	}
+}
+
+func replyFullPostAndComments(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
+	postId, err := parse.PayloadToInt(payload)
+	if err != nil {
+		return errHelper(app, conn, fmt.Sprintf("Invalid postID '%s'", payload), err)
+	}
+
+	post, err := getPostFromDB(app, conn, postId, sess)
+	if err != nil {
+		return err
+	}
+
+	err = sendReply(app, conn, FullPostAndCommentsReply, post)
+	if err != nil {
+		return err
+	}
+
+	app.InfoLog.Printf("Post is sent. id: '%d'", post.ID)
+	return nil
+}
+
+func getPostFromDB(app *application.Application, conn *websocket.Conn, postId int, sess *session.Session) (*model.Post, error) {
+	userID := 0
+	if sess.IsLoggedin() {
+		userID = sess.User.ID
+	}
+
+	post, err := app.ForumData.GetPostByID(postId, userID)
+	if errors.Is(err, model.ErrNoRecord) {
+		return nil, badRequestHelper(app, conn, FullPostAndCommentsReply, fmt.Sprintf("cannot find a post with id '%d'", postId))
+	}
+	if err != nil {
+		return nil, errHelper(app, conn, "get post from DB failed", err)
+	}
+	if post == nil {
+		return nil, badRequestHelper(app, conn, FullPostAndCommentsReply, fmt.Sprintf("cannot find a post with id '%d'", postId))
+	}
+
+	return post, nil
+}
+
+
