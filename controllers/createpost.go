@@ -29,7 +29,7 @@ func replyCreatePost(app *application.Application, conn *websocket.Conn, sess *s
 
 	errmessage := postData.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, conn, newPostReply, errmessage)
+		return badRequestHelper(app, conn, NewPostReply, errmessage)
 	}
 
 	err = savePostToDB(app, conn, postData, sess.User.ID)
@@ -37,12 +37,12 @@ func replyCreatePost(app *application.Application, conn *websocket.Conn, sess *s
 		return err
 	}
 
-	posts, err := getPosts(app, conn, sess)
+	posts, err := getPosts(app, conn, sess, 0, POSTS_ON_POSTSVIEW)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, conn, newPostReply, posts)
+	err = sendReply(app, conn, NewPostReply, posts)
 	if err != nil {
 		return err
 	}
@@ -73,5 +73,3 @@ func savePostToDB(app *application.Application, conn *websocket.Conn, postData w
 	app.InfoLog.Printf("Post is added. id: '%d' categories: '%v', ", id, postData.CategoriesID)
 	return nil
 }
-
-

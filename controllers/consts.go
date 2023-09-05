@@ -24,6 +24,8 @@ const (
 
 const POST_PREVIEW_LENGTH = 450
 
+const POSTS_ON_POSTSVIEW = 10
+
 const USER_IMAGES_DIR = "./images"
 
 const (
@@ -40,9 +42,10 @@ const (
 	LogoutReply                = "logoutReply"
 	RegisterRequest            = "registerRequest"
 	RegisterReply              = "registerReply"
-	newPostRequest             = "newPostRequest"
-	newPostReply               = "newPostReply"
-	allPosts                   = "allPosts"
+	NewPostRequest             = "newPostRequest"
+	NewPostReply               = "newPostReply"
+	PostsPortionRequest        = "PostsPortionRequest"
+	PostsPortionReply          = "PostsPortionReply"
 
 	/*
 		6) onlineUsers (Server to client) (needed together with 3) allPosts)

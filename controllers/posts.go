@@ -3,6 +3,7 @@ package controllers
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 
 	"forum/application"
 	"forum/model"
@@ -18,12 +19,17 @@ func replyPosts(app *application.Application, conn *websocket.Conn, sess *sessio
 		return errHelper(app, conn, fmt.Sprintf("Invalid postID '%s'", payload), err)
 	}
 
-	posts, err := getPosts(app, conn, sess)
+	postNumbers, err := strconv.Atoi(portion.PostsNumbers)
+	if err != nil {
+		postNumbers = POSTS_ON_POSTSVIEW
+	}
+
+	posts, err := getPosts(app, conn, sess, portion.AfterID, postNumbers)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, conn, allPosts, posts)
+	err = sendReply(app, conn, PostsPortionReply, posts)
 	if err != nil {
 		return err
 	}
@@ -31,8 +37,8 @@ func replyPosts(app *application.Application, conn *websocket.Conn, sess *sessio
 	return nil
 }
 
-func getPosts(app *application.Application, conn *websocket.Conn, sess *session.Session) ([]*model.Post, error) {
-	posts, err := app.ForumData.GetPosts(&model.Filter{}, sess.User.ID)
+func getPosts(app *application.Application, conn *websocket.Conn, sess *session.Session, afterId, postsNumber int) ([]*model.Post, error) {
+	posts, err := app.ForumData.GetPosts(afterId, postsNumber, &model.Filter{}, sess.User.ID)
 	if err != nil {
 		return nil, errHelper(app, conn, "getting posts from DB failed", err)
 	}

@@ -50,7 +50,7 @@ func Index(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		posts, err := app.ForumData.GetPosts(filter, userID)
+		posts, err := app.ForumData.GetPosts(0, 0, filter, userID)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "getting data from DB failed", err)
 			return
@@ -112,12 +112,13 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			}
 
 			switch message.Type {
+			// TODO should it return(close connection) when a post with the given ID wasn't found?
 			case FullPostAndCommentsRequest: // TODO Naming:  FullPostWithCommentsRequest
 				err := replyFullPostAndComments(app, conn, sess, message.Payload)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
-			case newPostRequest:
+			case NewPostRequest:
 				err := replyCreatePost(app, conn, sess, message.Payload)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
@@ -127,7 +128,6 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
-			// TODO should it return(close connection) when a post with the given ID wasn't found?
 			case LoginRequest:
 				sess, err = replyLogin(app, w, conn, sess, message.Payload)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
@@ -135,6 +135,11 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				}
 			case LogoutRequest:
 				sess, err = replyLogout(app, conn, sess)
+				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+					return
+				}
+			case PostsPortionRequest:
+				err := replyPosts(app, conn, sess, message.Payload)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
@@ -178,7 +183,7 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 			}
 			categoryID = append(categoryID, id)
 		}
-	} 
+	}
 
 	filter = &model.Filter{
 		CategoryID: categoryID,

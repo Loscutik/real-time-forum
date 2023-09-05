@@ -22,7 +22,7 @@ type Message struct {
 
 type Payload struct {
 	Result string `json:"result"`
-	Data   any    `json:"data,omitempty"` //TODO ? would be better to get 'null' in JS
+	Data   any    `json:"data,omitempty"` // TODO ? would be better to get 'null' in JS
 }
 
 type UserCredentials struct {
@@ -42,8 +42,8 @@ type Post struct {
 }
 
 type PostPortions struct {
-	AfterID int `json:"afterID"`
-	Numbers []int `json:"numbers"`
+	AfterID      int    `json:"afterID"` // 0 or negative value to get posts from the last id
+	PostsNumbers string `json:"numbers"` // if JS doesn't want to determine the PostsNumbers, it can return a non digital value. Server will convert the number to a int value and if it fails to convert it will use the default value from the const POSTS_ON_POSTSVIEW
 }
 
 func (u *UserCredentials) CreateUser() (*model.User, error) {
@@ -128,13 +128,13 @@ func validateField(field string) bool {
 	return strings.TrimSpace(field) == "" || field == "undefined"
 }
 
-func CreateMessage( messageType string, result string, data any) (Message, error) {
+func CreateMessage(messageType string, result string, data any) (Message, error) {
 	payload, err := json.Marshal(Payload{Result: result, Data: data})
 	if err != nil {
-		return Message{},  err
+		return Message{}, err
 	}
 
-	fmt.Printf("message to send: type: %s  |  payload:  %s\n",messageType, payload)
+	fmt.Printf("message to send: type: %s  |  payload:  %s\n", messageType, payload)
 
 	message := Message{
 		Type:    messageType,
@@ -144,8 +144,7 @@ func CreateMessage( messageType string, result string, data any) (Message, error
 	return message, nil
 }
 
-func (m *Message)String() string {
-
+func (m *Message) String() string {
 	if m == nil {
 		return "nil"
 	}
