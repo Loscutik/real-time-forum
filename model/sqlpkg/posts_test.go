@@ -56,6 +56,7 @@ func TestGetPostsByCondition(t *testing.T) {
 	defer db.Close()
 	f := ForumModel{db}
 
+	fmt.Println("------------check reaction of user id 3 --------------------")
 	posts, err := f.getPostsByCondition(20, "", nil, 3)
 	if err != nil {
 		t.Fatal(err)
@@ -69,6 +70,7 @@ func TestGetPostsByCondition(t *testing.T) {
 		}
 	}
 
+	fmt.Println("------------check reaction of user id 2 --------------------")
 	posts, err = f.getPostsByCondition(20, "", nil, 2)
 	if err != nil {
 		t.Fatal(err)

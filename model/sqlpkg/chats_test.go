@@ -1,0 +1,22 @@
+package sqlpkg
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestGetChatMesssages(t *testing.T) {
+	db, err := OpenDB(DBPath, "webuser", "webuser")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := ForumModel{db}
+
+	fmt.Println("--------------------------------")
+	chat, err := f.GetChatMessages(1, 20, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("%s\n", chat.String())
+}

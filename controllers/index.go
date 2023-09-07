@@ -98,7 +98,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		}()
 
 		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
-
+//TODO ? what is the first message sent by JS after the request to connect to /ws? It shouldn't send an empty message but has to send a message when it is really necessary
 		for {
 			var message wsmodel.Message
 			err := conn.ReadJSON(&message)

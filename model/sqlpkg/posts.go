@@ -218,7 +218,7 @@ func rowScanForPostByID(rows *sql.Rows) (*model.Post, *model.Category, error) {
 /*
 returns 'postNumbers' posts with ids less than 'afterId' and matching the filter.
 The posts are sorted by date of creation in descending order.
-The parametr userID is used to mark the user's reactoin to a post.
+The parametr userID is used to mark the user's reaction to a post.
 If afterId and/or postNumbers is less or equal to 0 it will ignore the conditions.
 */
 func (f *ForumModel) GetPosts(afterId int, postNumbers int, filter *model.Filter, userIDForReaction int) ([]*model.Post, error) {
@@ -339,15 +339,15 @@ func (f *ForumModel) getPostsByCondition(postNumbers int, condition string, argu
 
 	// add the first post without condition
 	if rows.Next() {
-		post, category, author, err := rowScanForPosts(rows)
+		post, category, author, err := scanRowForPosts(rows)
 		if err != nil {
 			return nil, err
 		}
-		addNewPostStruct(&posts, post, category, author, &authors)
+		addNewPostStruct(&posts, post, category, author, authors)
 	}
 
 	for rows.Next() {
-		post, category, author, err := rowScanForPosts(rows)
+		post, category, author, err := scanRowForPosts(rows)
 		if err != nil {
 			return nil, err
 		}
@@ -361,7 +361,7 @@ func (f *ForumModel) getPostsByCondition(postNumbers int, condition string, argu
 			if postCounter == postNumbers {
 				break
 			}
-			addNewPostStruct(&posts, post, category, author, &authors)
+			addNewPostStruct(&posts, post, category, author, authors)
 		}
 	}
 
@@ -373,9 +373,9 @@ func (f *ForumModel) getPostsByCondition(postNumbers int, condition string, argu
 }
 
 /*
-scan and prefilles an item of modelPost for getPosts
+scans and prefilles an item of modelPost for getPosts
 */
-func rowScanForPosts(rows *sql.Rows) (*model.Post, *model.Category, *model.User, error) {
+func scanRowForPosts(rows *sql.Rows) (*model.Post, *model.Category, *model.User, error) {
 	post := &model.Post{}
 	post.Message.Likes = make([]int, model.N_LIKES)
 	author := &model.User{}
@@ -404,15 +404,15 @@ func rowScanForPosts(rows *sql.Rows) (*model.Post, *model.Category, *model.User,
 /*
 creates an item of modelPost type and addes it to the slice. Used in the getPostsByCondition function
 */
-func addNewPostStruct(posts *[]*model.Post, post *model.Post, category *model.Category, author *model.User, authors *map[int]*model.User) {
+func addNewPostStruct(posts *[]*model.Post, post *model.Post, category *model.Category, author *model.User, authors map[int]*model.User) {
 	post.Categories = append(post.Categories, category)
 
 	// find out if the author in the current row is found before, if yes, keep that previouse one
-	if existingAuthor, ok := (*authors)[author.ID]; ok {
+	if existingAuthor, ok := authors[author.ID]; ok {
 		post.Message.Author = existingAuthor
 	} else {
 		post.Message.Author = author
-		(*authors)[author.ID] = author
+		authors[author.ID] = author
 	}
 	*posts = append(*posts, post)
 }

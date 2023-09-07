@@ -73,6 +73,20 @@ type Comment struct {
 	Message message `json:"message"`
 }
 
+type Chat struct {
+	ID      int           `json:"id"`
+	Name    string        `json:"name"`
+	Type    string        `json:"type"`
+	Message []ChatMessage `json:"message"`
+}
+
+type ChatMessage struct {
+	Author     *User     `json:"author,omitempty"`
+	Content    string    `json:"content"`
+	DateCreate time.Time `json:"dateCreate,omitempty"`
+	Images     []string  `json:"-"`
+}
+
 type Filter struct {
 	CategoryID       []int `json:"categoryID"`
 	AuthorID         int   `json:"authorID"`
@@ -88,7 +102,6 @@ func (f *Filter) IsCheckedCategory(id int) bool {
 	}
 	return false
 }
-
 
 func (u *User) String() string {
 	if u == nil {
@@ -122,7 +135,7 @@ func (m *message) String() string {
 	if m == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("  Author: (%p)\n  %v\n  Content: %s\n  DataCreate: %s | Likes: %#v | UserReaction: %#v\n",
+	return fmt.Sprintf("   Author: (%p)\n   %v\n   Content: %s\n   DataCreate: %s | Likes: %#v | UserReaction: %#v\n",
 		m.Author, m.Author, m.Content, m.DateCreate.String(), m.Likes, m.UserReaction)
 }
 
@@ -131,6 +144,21 @@ func (c *Category) String() string {
 		return "nil"
 	}
 	return fmt.Sprintf("categ id: %d | name: %s\n", c.ID, c.Name)
+}
+
+func (c *Chat) String() string {
+	if c == nil {
+		return "nil"
+	}
+	return fmt.Sprintf("chat id: %d | name: %s | type: %s  \n", c.ID, c.Name,c.Type)
+}
+
+func (m *ChatMessage) String() string {
+	if m == nil {
+		return "nil"
+	}
+	return fmt.Sprintf("   Author: (%p)\n   %v\n   Content: %s\n   DataCreate: %s \n",
+		m.Author, m.Author, m.Content, m.DateCreate.String())
 }
 
 func (c *Comment) String() string {

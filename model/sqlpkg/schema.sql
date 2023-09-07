@@ -74,28 +74,28 @@
 			FOREIGN KEY (postID) REFERENCES posts(id) ON DELETE CASCADE
 		);
 
-		CREATE TABLE IF NOT EXISTS 'hubs' (
+		CREATE TABLE IF NOT EXISTS 'chats' (
 			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
 			name TEXT NOT NULL,
 			type INTEGER NOT NULL
 		);
 
-		CREATE TABLE IF NOT EXISTS 'hub_members' (
+		CREATE TABLE IF NOT EXISTS 'chat_members' (
 			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-			hubID INTEGER NOT NULL,
+			chatID INTEGER NOT NULL,
 			userID INTEGER NOT NULL,
-			UNIQUE (hubID, userID),
-			FOREIGN KEY (hubID) REFERENCES hubs(id) ON DELETE CASCADE,
+			UNIQUE (chatID, userID),
+			FOREIGN KEY (chatID) REFERENCES chats(id) ON DELETE CASCADE,
 			FOREIGN KEY (userID) REFERENCES users(id) ON DELETE CASCADE
 		);
 
-		CREATE TABLE IF NOT EXISTS 'chats' (
+		CREATE TABLE IF NOT EXISTS 'chat_messages' (
 			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
 			content TEXT NOT NULL,  
 			images TEXT, 
-			hub_membersID INT NOT NULL,
+			chat_membersID INT NOT NULL,
 			dateCreate TIMESTAMP NOT NULL,
-			FOREIGN KEY (hub_membersID) REFERENCES hub_members(id) ON DELETE CASCADE
+			FOREIGN KEY (chat_membersID) REFERENCES chat_members(id) ON DELETE CASCADE
 		);
 		
 		INSERT INTO users (name,email,password, dateCreate, dateBirth, gender, firstName, lastName) VALUES (?,?,?,?,?,?,?,?);
