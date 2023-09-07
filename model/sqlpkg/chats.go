@@ -22,13 +22,20 @@ func (f *ForumModel) GetChatMessages(id int, afterId int, messageNumbers int) (*
 
 	chat := &model.Chat{ID: id}
 	authors := make(map[int]*model.User) // to create the user's struct for the author of a messages just once and use in each message the same pointer to the same authors
+	messageCounter := 0                  // the number of the last added message
+
 	for rows.Next() {
 		err := scanRowToChat(rows, chat)
 		if err != nil {
 			return nil, err
 		}
 
-		determinMessageAuthor(chat, authors)
+		determinMessageAuthor(chat, messageCounter, authors)
+
+		messageCounter++
+		if messageCounter == messageNumbers {
+			break
+		}
 	}
 
 	if err := rows.Err(); err != nil {
@@ -88,9 +95,8 @@ checks if the author of the message was found before (in a previouse row),
 if it's true replace a pointer to the author to the exintent one.
 Used in the GetChatMessage function.
 */
-func determinMessageAuthor(chat *model.Chat, authors map[int]*model.User) {
+func determinMessageAuthor(chat *model.Chat, lastMessageIndex int, authors map[int]*model.User) {
 	// find out if the author in the current row is found before, if yes, keep that previouse one
-	lastMessageIndex := len(chat.Message) - 1
 	author := chat.Message[lastMessageIndex].Author
 
 	if existingAuthor, ok := authors[author.ID]; ok {
