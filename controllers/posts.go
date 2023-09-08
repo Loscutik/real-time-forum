@@ -14,6 +14,11 @@ import (
 )
 
 func replyPosts(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
+	err := checkLoggedStatus(app, conn, sess)
+	if err != nil {
+		return err
+	}
+
 	portion, err := parse.PayloadToPostPortions(payload)
 	if err != nil {
 		return errHelper(app, conn, fmt.Sprintf("Invalid postID '%s'", payload), err)

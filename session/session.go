@@ -2,6 +2,7 @@
 package session
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
@@ -12,23 +13,23 @@ import (
 	"github.com/gofrs/uuid"
 )
 
-type loginStatus byte
+type LoginStatus byte
 
 const (
-	loggedin loginStatus = iota
-	experied
-	notloggedin
+	Loggedin LoginStatus = iota
+	Experied
+	Notloggedin
 )
 
 const (
-	EXP_SESSION               = 1200 * time.Second
-	TIME_BEFORE_AFTER_REFRESH = 30
+	EXP_SESSION               = 20 * time.Minute
+	TIME_BEFORE_AFTER_REFRESH = 30 * time.Second
 )
 
 const SESSION_TOKEN = "session_token"
 
 type Session struct {
-	loginStatus loginStatus
+	loginStatus LoginStatus
 	User        *model.User
 }
 
@@ -43,24 +44,59 @@ func (s *Session) timeToExpired() time.Duration {
 }
 
 func (s *Session) IsLoggedin() bool {
-	return s.loginStatus == loggedin
+	return s != nil && s.loginStatus == Loggedin && !s.isExpired()
+}
+
+/*
+checks if a loggedin session is expired and change the session status 
+or if the session is expired then delete the session and change the session status to loggedout.
+Returns the new status of the session.
+*/
+func (s *Session) Tidy(app *application.Application) (LoginStatus, error) {
+	if s == nil {
+		return Notloggedin, nil
+	}
+	switch s.loginStatus {
+	case Loggedin:
+		if s.User == nil {
+			s.loginStatus = Notloggedin
+			return Notloggedin, errors.New("exception for the session status: loggedIn status and nil User")
+		}
+		if s.isExpired() {
+			s.loginStatus = Experied
+			return Experied, nil
+		}
+	case Experied:
+		if s.User == nil {
+			s.loginStatus = Notloggedin
+			return Notloggedin, errors.New("exception for the session status: expired status and nil User")
+		}
+		err := app.ForumData.DeleteUsersSession(s.User.Uuid)
+		if err != nil {
+			return Experied, fmt.Errorf("deleting the expired session failed: %w", err)
+		}
+		s.loginStatus = Notloggedin
+		s.User = nil
+		return Notloggedin, nil
+	}
+	return Loggedin, nil
 }
 
 func (s *Session) GetStatus() string {
 	var status string
 	switch s.loginStatus {
-	case loggedin:
+	case Loggedin:
 		status = "logged"
-	case experied:
+	case Experied:
 		status = "experied"
-	case notloggedin:
+	case Notloggedin:
 		status = "not logged in"
 	}
 	return status
 }
 
 func GetNotloggedinSession() *Session {
-	return &Session{notloggedin, nil}
+	return &Session{Notloggedin, nil}
 }
 
 /*
@@ -69,7 +105,7 @@ If it is left lrss than 30 sec to expiried time, it will refresh the session
 If an error occurs it will response to the client with error status and return the error
 */
 func Get(app *application.Application, w http.ResponseWriter, r *http.Request) (*Session, error) {
-	session := &Session{notloggedin, nil}
+	session := &Session{Notloggedin, nil}
 	cook, err := r.Cookie(SESSION_TOKEN)
 	if err != nil && err != http.ErrNoCookie {
 		return nil, fmt.Errorf("getting cookie failed: '%s', url: '%s'", err, r.URL)
@@ -103,11 +139,11 @@ func Get(app *application.Application, w http.ResponseWriter, r *http.Request) (
 			Value:   "",
 			Expires: time.Now(),
 		})
-		session.loginStatus = experied
+		session.loginStatus = Experied
 		return session, nil
 	}
 
-	if session.timeToExpired() < TIME_BEFORE_AFTER_REFRESH*time.Second {
+	if session.timeToExpired() < TIME_BEFORE_AFTER_REFRESH {
 		// refresh the session
 		session, err = New(app, w, user)
 		if err != nil {
@@ -118,7 +154,7 @@ func Get(app *application.Application, w http.ResponseWriter, r *http.Request) (
 	}
 
 	// user was found and their time was not expired or was renewed:
-	session.loginStatus = loggedin
+	session.loginStatus = Loggedin
 	return session, nil
 }
 
@@ -145,5 +181,5 @@ func New(app *application.Application, w http.ResponseWriter, user *model.User) 
 	user.Uuid = newSessionToken.String()
 	user.ExpirySession = expiresAt
 
-	return &Session{loginStatus: loggedin, User: user}, nil
+	return &Session{loginStatus: Loggedin, User: user}, nil
 }

@@ -20,6 +20,10 @@ import (
 // Process the login form
 
 func replyLogin(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) (*session.Session, error) {
+	_, err := sess.Tidy(app)
+	if err != nil {
+		return sess,errHelper(app, conn, "invalid session status", err)
+	}
 	if sess.IsLoggedin() {
 		return sess, errHelper(app, conn, "login is forbidden", errors.New("a user has already logged in"))
 	}
@@ -90,18 +94,22 @@ func getUserFromDB(app *application.Application, conn *websocket.Conn, userCrede
 }
 
 func replyLogout(app *application.Application, conn *websocket.Conn, sess *session.Session) (*session.Session, error) {
-	if !sess.IsLoggedin() {
+	status, err := sess.Tidy(app)
+	if err != nil {
+		return sess, errHelper(app, conn, "invalid session status", err)
+	}
+	if status== session.Notloggedin {
 		return sess, errHelper(app, conn, "logout is forbidden", errors.New("no logged user"))
 	}
 
-	err := app.ForumData.DeleteUsersSession(sess.User.Uuid)
+	err = app.ForumData.DeleteUsersSession(sess.User.Uuid)
 	if err != nil {
 		return sess, errHelper(app, conn, "the session delete failed", err)
 	}
 
 	newSess := session.GetNotloggedinSession()
 
-	err = sendReply(app, conn, LoginReply, newSess) //TODO does it make sense to send an empty session?
+	err = sendReply(app, conn, LoginReply, newSess) // TODO does it make sense to send an empty session?
 	if err != nil {
 		return sess, err
 	}

@@ -6,6 +6,7 @@ import (
 
 	"forum/application"
 	"forum/errorhandle"
+	"forum/session"
 	"forum/wsmodel"
 
 	"github.com/gorilla/websocket"
@@ -27,6 +28,21 @@ func errWriteJSON(app *application.Application, conn *websocket.Conn, err error)
 func badRequestHelper(app *application.Application, conn *websocket.Conn, messageType string, errMessage string) error {
 	errorhandle.WebSocketBadRequest(app, conn, messageType, errMessage)
 	return errors.Join(wsmodel.ErrWarning, errors.New(errMessage))
+}
+
+/*
+checks the session status, changes it if necessary. Returns nil only if the session has Loggedin status,
+otherwise sends an error message to the websocket connection ('conn') and returns an error
+*/
+func checkLoggedStatus(app *application.Application, conn *websocket.Conn, sess *session.Session) error {
+	_, err := sess.Tidy(app)
+	if err != nil {
+		return errHelper(app, conn, "invalid session status", err)
+	}
+	if !sess.IsLoggedin() {
+		return errHelper(app, conn, "access  is forbidden", errors.New("user has not logged in"))
+	}
+	return nil
 }
 
 func sendReply(app *application.Application, conn *websocket.Conn, messageType string, data any) error {

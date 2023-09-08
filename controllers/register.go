@@ -17,6 +17,10 @@ import (
 
 // Process the register form
 func replyRegister(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) (*session.Session, error) {
+	_, err := sess.Tidy(app)
+	if err != nil {
+		return sess,errHelper(app, conn, "invalid session status", err)
+	}
 	if sess.IsLoggedin() {
 		return sess, errHelper(app, conn, "register is forbidden", errors.New("a user has already logged in"))
 	}

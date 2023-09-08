@@ -31,6 +31,10 @@ func CreateCommentPOST(app *application.Application) http.HandlerFunc {
 			return
 		}
 
+		_, err = sess.Tidy(app)
+		if err != nil {
+			return// errHelper(app, conn, "invalid session status", err)
+		}
 		if !sess.IsLoggedin() {
 			errMsg := "Session " + sess.GetStatus()
 			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})

@@ -17,10 +17,10 @@ import (
 
 // Proccess the post creation
 func replyCreatePost(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
-	if !sess.IsLoggedin() {
-		return errHelper(app, conn, "post creating is forbidden", errors.New("user has not logged in"))
+	err := checkLoggedStatus(app, conn, sess)
+	if err != nil {
+		return err
 	}
-	var err error
 
 	postData, err := parse.PayloadToPost(payload)
 	if err != nil {
