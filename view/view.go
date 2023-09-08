@@ -75,12 +75,12 @@ func ExecuteError(w http.ResponseWriter, r *http.Request, statusCode int) error 
 	view, err := New(pageName)
 	if err != nil {
 		http.NotFound(w, r)
-		return fmt.Errorf("can't parse %s template: %v", pageName, err)
+		return fmt.Errorf("can't parse %s template: %w", pageName, err)
 	}
 
 	if err = view.Execute(w, nil); err != nil {
 		http.NotFound(w, r)
-		return fmt.Errorf("can't execute  %s template: %v", pageName, err)
+		return fmt.Errorf("can't execute  %s template: %w", pageName, err)
 	}
 	return nil
 }

@@ -62,13 +62,13 @@ func New() (*Application, error) {
 func (app *Application) CreateDB(fileName string) error {
 	hashPassword, err := bcrypt.GenerateFromPassword([]byte(ADMIN.Password), 8)
 	if err != nil {
-		return fmt.Errorf("password crypting failed: %v", err)
+		return fmt.Errorf("password crypting failed: %w", err)
 	}
 
 	ADMIN.Password = hashPassword
 	db, err := sqlpkg.CreateDB(fileName, &ADMIN)
 	if err != nil {
-		return fmt.Errorf("creating DB faild: %v", err)
+		return fmt.Errorf("creating DB faild: %w", err)
 	}
 	app.ForumData = &sqlpkg.ForumModel{DB: db}
 	app.InfoLog.Printf("DB has been created")
@@ -78,11 +78,11 @@ func (app *Application) CreateDB(fileName string) error {
 func (app *Application) FillTestDB(path string) error {
 	hashPassword1, err := bcrypt.GenerateFromPassword([]byte("test1"), 8)
 	if err != nil {
-		return fmt.Errorf("password crypting failed: %v", err)
+		return fmt.Errorf("password crypting failed: %w", err)
 	}
 	hashPassword2, err := bcrypt.GenerateFromPassword([]byte("test2"), 8)
 	if err != nil {
-		return fmt.Errorf("password crypting failed: %v", err)
+		return fmt.Errorf("password crypting failed: %w", err)
 	}
 	app.InfoLog.Println("DB has been filled by examles of data")
 	return app.ForumData.FillInDB(path, string(hashPassword1), string(hashPassword2))

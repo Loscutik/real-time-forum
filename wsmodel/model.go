@@ -59,12 +59,12 @@ func (u *UserCredentials) CreateUser() (*model.User, error) {
 
 	user.Password, err = bcrypt.GenerateFromPassword([]byte(u.Password), bcrypt.DefaultCost) // hash the password
 	if err != nil {
-		return nil, fmt.Errorf("failed to generate crypto password: %v", err)
+		return nil, fmt.Errorf("failed to generate crypto password: %w", err)
 	}
 
 	user.DateBirth, err = time.Parse(time.DateOnly, u.DateBirth) // date must by in the format  "2006-01-02"
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse the date of birth: %v", err)
+		return nil, fmt.Errorf("failed to parse the date of birth: %w", err)
 	}
 
 	return &user, nil

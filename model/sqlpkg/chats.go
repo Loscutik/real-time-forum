@@ -2,9 +2,81 @@ package sqlpkg
 
 import (
 	"database/sql"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
 
 	"forum/model"
 )
+
+func (f *ForumModel) CreateChat(name, chaTtype string, userID int) (int, error) {
+	q := `INSERT INTO chats (name, type) VALUES (?,?);`
+	res, err := f.DB.Exec(q, name, chaTtype)
+	if err != nil {
+		return 0, err
+	}
+
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+
+	q = `INSERT INTO chat_members (chatID, userID) VALUES (?,?);`
+	_, err = f.DB.Exec(q, id, userID)
+	if err != nil {
+		q = `DELETE FROM chats WHERE id=?`
+		_, errDel := f.DB.Exec(q, id)
+		if errDel != nil {
+			return 0, errDel
+		}
+		return 0, err
+	}
+
+	return int(id), nil
+}
+
+/*
+inserts a new chatvmessage into DB, returns an ID for the message
+*/
+func (f *ForumModel) InsertChatMessage(chatID int, authorID int, content string, images []string, dateCreate time.Time) (int, error) {
+	var strOfImages sql.NullString
+	chatMembersID, err:=f.getChatMembersID(chatID,authorID)
+	if err != nil {
+		return 0, fmt.Errorf("failed in getting a chatMembersID: %w", err)
+	}
+	if len(images) != 0 {
+		strOfImages.String = strings.Join(images, ",")
+		strOfImages.Valid = true
+	}
+	q := `INSERT INTO chat_messages (content, images, chat_membersID, dateCreate) VALUES (?,?,?,?)`
+	res, err := f.DB.Exec(q, content, strOfImages, chatMembersID, dateCreate)
+	if err != nil {
+		return 0, err
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+
+	return int(id), nil
+}
+
+func (f *ForumModel) getChatMembersID(chatID int, authorID int) (int, error) {
+	var id int
+	q := `SELECT id FROM chat_members WHERE chatID=? AND userID=? `
+	row := f.DB.QueryRow(q, chatID, authorID)
+
+	err := row.Scan(&id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return 0, model.ErrNoRecord
+		}
+		return 0, err
+	}
+
+	return id, nil
+}
 
 /*
 returns 'messageNumbers' messages with ids less than 'afterId' for the chat with the given 'id'.

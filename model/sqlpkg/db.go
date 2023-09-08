@@ -35,9 +35,9 @@ func OpenDB(name, user, pass string) (*sql.DB, error) {
 func handleErrAndCloseDB(db *sql.DB, operation string, err error) error {
 	errClose := db.Close()
 	if errClose != nil {
-		return fmt.Errorf("'%s' failed: %v, unable to close DB: %v", operation, err, errClose)
+		return fmt.Errorf("'%s' failed: %w, unable to close DB: %w", operation, err, errClose)
 	}
-	return fmt.Errorf("DB was closed cause the '%s' failed: %v", operation, err)
+	return fmt.Errorf("DB was closed cause the '%s' failed: %w", operation, err)
 }
 
 func CreateDB(name string, admin *model.User) (*sql.DB, error) {
@@ -49,7 +49,7 @@ func CreateDB(name string, admin *model.User) (*sql.DB, error) {
 
 	createQuery, err := os.ReadFile("model/sqlpkg/schema.sql")
 	if err != nil {
-		return nil, fmt.Errorf("reading schema.sql faild: %v", err)
+		return nil, fmt.Errorf("reading schema.sql faild: %w", err)
 	}
 
 	db.Exec("PRAGMA foreign_keys = ON;")
@@ -64,7 +64,7 @@ func CreateDB(name string, admin *model.User) (*sql.DB, error) {
 	if errExec != nil {
 		errRoll := tx.Rollback()
 		if errRoll != nil {
-			return nil, fmt.Errorf("table creating failed: %v, unable to rollback: %v", errExec, errRoll)
+			return nil, fmt.Errorf("table creating failed: %w, unable to rollback: %w", errExec, errRoll)
 		}
 		return nil, handleErrAndCloseDB(db, "table creating", errExec)
 	}
@@ -95,12 +95,12 @@ fills in the DB with data from the given file
 func (f *ForumModel) FillInDB(fileName string, params ...any) error {
 	query, err := os.ReadFile(fileName)
 	if err != nil {
-		return fmt.Errorf("reading '%s' faild: %v", fileName, err)
+		return fmt.Errorf("reading '%s' faild: %w", fileName, err)
 	}
 	// use a  transaction
 	tx, err := f.DB.Begin()
 	if err != nil {
-		return fmt.Errorf("table filling failed: transaction begin faild: %v", err) // close DB and return error
+		return fmt.Errorf("table filling failed: transaction begin faild: %w", err) // close DB and return error
 	}
 
 	// try exec transaction
@@ -108,15 +108,15 @@ func (f *ForumModel) FillInDB(fileName string, params ...any) error {
 	if errExec != nil {
 		errRoll := tx.Rollback()
 		if errRoll != nil {
-			return fmt.Errorf("table filling failed: %v, unable to rollback the transaction: %v", errExec, errRoll)
+			return fmt.Errorf("table filling failed: %w, unable to rollback the transaction: %w", errExec, errRoll)
 		}
-		return fmt.Errorf("table filling failed: transaction execute faild: %v", errExec)
+		return fmt.Errorf("table filling failed: transaction execute faild: %w", errExec)
 	}
 
 	// if the transaction was a success
 	err = tx.Commit()
 	if err != nil {
-		return fmt.Errorf("table filling failed: transaction commit faild: %v", err)
+		return fmt.Errorf("table filling failed: transaction commit faild: %w", err)
 	}
 
 	return nil

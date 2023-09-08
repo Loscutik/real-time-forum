@@ -165,7 +165,7 @@ func checkAuthenticated(r *http.Request, viewVars *viewVarsMap) (sess *session.S
 func getCategories(app *application.Application, viewVars *viewVarsMap) (allCategories []*model.Category, err error) {
 	allCategories, err = app.ForumData.GetCategories()
 	if err != nil {
-		return nil, fmt.Errorf("getting data (set of categories) from DB failed: %v", err)
+		return nil, fmt.Errorf("getting data (set of categories) from DB failed: %w", err)
 	}
 	(*viewVars)["AllCategories"] = allCategories
 	return
