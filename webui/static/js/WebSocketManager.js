@@ -57,4 +57,8 @@ export default class WebSocketManager {
     sendCreateNewPostRequest(postTheme, postText, postCategories) {
         this.socket.send(JSON.stringify({ Type: 'newPostRequest', Payload: { "theme": postTheme, "text": postText, "categoriesID": postCategories }  }));
     }
+
+    sendLogOutRequest() {
+        this.socket.send(JSON.stringify({ Type: 'logoutRequest' }));
+    }
 }

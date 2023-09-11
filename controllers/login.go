@@ -22,7 +22,7 @@ import (
 func replyLogin(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) (*session.Session, error) {
 	_, err := sess.Tidy(app)
 	if err != nil {
-		return sess,errHelper(app, conn, "invalid session status", err)
+		return sess, errHelper(app, conn, "invalid session status", err)
 	}
 	if sess.IsLoggedin() {
 		return sess, errHelper(app, conn, "login is forbidden", errors.New("a user has already logged in"))
@@ -98,7 +98,7 @@ func replyLogout(app *application.Application, conn *websocket.Conn, sess *sessi
 	if err != nil {
 		return sess, errHelper(app, conn, "invalid session status", err)
 	}
-	if status== session.Notloggedin {
+	if status == session.Notloggedin {
 		return sess, errHelper(app, conn, "logout is forbidden", errors.New("no logged user"))
 	}
 
@@ -109,7 +109,7 @@ func replyLogout(app *application.Application, conn *websocket.Conn, sess *sessi
 
 	newSess := session.GetNotloggedinSession()
 
-	err = sendReply(app, conn, LoginReply, newSess) // TODO does it make sense to send an empty session?
+	err = sendReply(app, conn, LogoutReply, newSess) // TODO does it make sense to send an empty session?
 	if err != nil {
 		return sess, err
 	}

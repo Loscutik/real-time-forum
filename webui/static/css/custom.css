@@ -40,6 +40,11 @@
     margin-bottom: 2vh;
 }
 
+#logoutSuccessMessage {
+    margin-top: -2vh;
+    margin-bottom: 2vh;
+}
+
 #loginErrorMessage {
     margin-top: -2vh;
     margin-bottom: 1vh;

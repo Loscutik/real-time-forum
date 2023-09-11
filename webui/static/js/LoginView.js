@@ -1,10 +1,3 @@
-// export const logoutBtnListener = () => {
-//   const logoutBtn = document.getElementById("logout");
-//   logoutBtn?.addEventListener("click",  (e) => {
-//     makePostRequest("/logout", null, () => location.reload());
-//   });
-// }
-
 export default class LoginView {
   constructor(DOMElements, switchView, webSocketManager) {
     this.DOMElements = DOMElements;
@@ -28,6 +21,7 @@ export default class LoginView {
     this.DOMElements.loginContainer.style.display = "none";
     this.DOMElements.loginForm.removeEventListener("submit", this.handleLoginFormSubmit);
     this.DOMElements.goToRegisterButton.removeEventListener("click", this.handleGoToRegisterClick);
+    document.getElementById("logoutSuccessMessage").setAttribute('hidden', '');
     this.clearLoginForm();
   }
 
@@ -60,6 +54,7 @@ export default class LoginView {
 
   handleLoginReply = (payload) => {
     if (payload.result === "success") {
+      this.storeSessionAsCookie(payload.data);
       this.switchView("dashboard");
       document.getElementById("navbarUsername").textContent = "Welcome, " + payload.data.User.name + "!"; //TODO: Showing username could be handled in viewManager?
     } else {
@@ -71,7 +66,14 @@ export default class LoginView {
     }  
   }
 
+  storeSessionAsCookie = (data) => {
+    const uuid = data.User.uuid;
+    const expiryTime = (new Date(data.User.expirySession)).toUTCString();
+    document.cookie = `forum_session_id=${uuid}; expires=${expiryTime}`;
+  }
+
   showLoginFormError = (fieldID, message) => {
+    document.getElementById("logoutSuccessMessage").setAttribute('hidden', '');
     const loginErrorMessageField = document.getElementById("loginErrorMessage");
     loginErrorMessageField.textContent = message;
     loginErrorMessageField.removeAttribute('hidden');
@@ -93,5 +95,10 @@ export default class LoginView {
     loginErrorMessageField.setAttribute('hidden', '');
     document.getElementById('loginUsername').classList.remove("is-invalid");
     document.getElementById('loginPassword').classList.remove("is-invalid");
+  }
+
+  showLoggedOutMessage() {
+    document.getElementById("loginWelcomeToTxt").setAttribute('hidden', '');
+    document.getElementById("logoutSuccessMessage").removeAttribute("hidden");
   }
 }

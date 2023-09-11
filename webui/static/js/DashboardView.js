@@ -23,6 +23,7 @@ export default class DashboardView {
         this.DOMElements.dashboardContainer.style.display = "block";
         this.DOMElements.forumTitle.addEventListener("click", this.switchToPostsListView);
         this.DOMElements.onlineUsersList.addEventListener("click", this.handleOnlineUserClick);
+        this.DOMElements.logOutButton.addEventListener("click", this.handleLogOutClick);
         this.DOMElements.createNewPostModal.addEventListener("hidden.bs.modal", this.clearNewPostForm);
         this.DOMElements.createNewPostForm.addEventListener("submit", this.handleSubmittingNewPost);
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPostsListView));
@@ -35,6 +36,7 @@ export default class DashboardView {
         this.DOMElements.dashboardContainer.style.display = "none";
         this.DOMElements.forumTitle.removeEventListener("click", this.switchToPostsListView);
         this.DOMElements.onlineUsersList.removeEventListener("click", this.handleOnlineUserClick);
+        this.DOMElements.logOutButton.removeEventListener("click", this.handleLogOutClick);
         this.DOMElements.createNewPostModal.removeEventListener("hidden.bs.modal", this.clearNewPostForm);
         this.DOMElements.createNewPostForm.removeEventListener("submit", this.handleSubmittingNewPost);
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.removeEventListener("click", this.switchToPostsListView));
@@ -50,6 +52,10 @@ export default class DashboardView {
 
     switchToPostsListView = () => {
         this.switchChildView("postsList");
+    }
+
+    handleLogOutClick = () => {
+        this.webSocketManager.sendLogOutRequest();
     }
 
     handleFullPostReceived = (event) => {

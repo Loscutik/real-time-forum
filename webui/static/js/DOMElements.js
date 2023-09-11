@@ -15,6 +15,7 @@ export const DOMElements = {
     dashboardContainer: document.getElementById("mainContainer"),
     navBar: document.getElementById("navbar"),
     forumTitle: document.getElementById("forumTitle"),
+    logOutButton: document.getElementById("logout"),
     onlineUsersList: document.getElementById("onlineUsers"),
     arrowBackButtons: document.getElementsByClassName("backBtn"),
     
