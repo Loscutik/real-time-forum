@@ -14,7 +14,7 @@ import (
 )
 
 func replyPosts(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
-	err := checkLoggedStatus(app, conn, sess)
+	err := checkLoggedStatus(app, conn, PostsPortionReply, sess)
 	if err != nil {
 		return err
 	}

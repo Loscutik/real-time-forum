@@ -2,6 +2,7 @@
 // TODO change user checking to session check (ses.isLoggedIn)
 // TODO if adding filters, change name="author" to "authorID" in home.tmpl
 // TODO for security reason perhaps we should validate forms' fields on front-end and close the wedsocket connection after any errors including like "wrong username or password"
+// TODO if the server sends an error message "not logged in" the connection will not be closed, so JS can ask the user to login
 // TODO delete fmt.Print...
 package controllers
 
@@ -98,7 +99,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		}()
 
 		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
-//TODO ? what is the first message sent by JS after the request to connect to /ws? It shouldn't send an empty message but has to send a message when it is really necessary
+		// TODO ? what is the first message sent by JS after the request to connect to /ws? It shouldn't send an empty message but has to send a message when it is really necessary
 		for {
 			var message wsmodel.Message
 			err := conn.ReadJSON(&message)
@@ -119,7 +120,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 					return
 				}
 			case NewPostRequest:
-				err := replyCreatePost(app, conn, sess, message.Payload)
+				err := replyNewPost(app, conn, sess, message.Payload)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}

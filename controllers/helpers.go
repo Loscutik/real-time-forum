@@ -34,13 +34,13 @@ func badRequestHelper(app *application.Application, conn *websocket.Conn, messag
 checks the session status, changes it if necessary. Returns nil only if the session has Loggedin status,
 otherwise sends an error message to the websocket connection ('conn') and returns an error
 */
-func checkLoggedStatus(app *application.Application, conn *websocket.Conn, sess *session.Session) error {
+func checkLoggedStatus(app *application.Application, conn *websocket.Conn, messageType string, sess *session.Session) error {
 	_, err := sess.Tidy(app)
 	if err != nil {
 		return errHelper(app, conn, "invalid session status", err)
 	}
 	if !sess.IsLoggedin() {
-		return errHelper(app, conn, "access  is forbidden", errors.New("user has not logged in"))
+		return badRequestHelper(app, conn, messageType, "not logged in")
 	}
 	return nil
 }

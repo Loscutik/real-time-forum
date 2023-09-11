@@ -46,6 +46,11 @@ type PostPortions struct {
 	PostsNumbers string `json:"numbers"` // if JS doesn't want to determine the PostsNumbers, it can return a non digital value. Server will convert the number to a int value and if it fails to convert it will use the default value from the const POSTS_ON_POSTSVIEW
 }
 
+type Comment struct {
+	PostID int `json:"post_id"`
+	Text string `json:"text"`
+}
+
 func (u *UserCredentials) CreateUser() (*model.User, error) {
 	user := model.User{
 		Name:       u.Username,
@@ -121,6 +126,16 @@ func (p *Post) Validate() string {
 		return "Choose at least one category"
 	}
 
+	return ""
+}
+
+func (c *Comment) Validate() string {
+	if validateField(c.Text) {
+		return "Comment's text missing"
+	}
+	if c.PostID <= 0 {
+		return "invalide post's ID"
+	}
 	return ""
 }
 

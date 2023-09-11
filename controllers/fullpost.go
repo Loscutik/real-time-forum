@@ -28,6 +28,11 @@ func createPostsPreview(posts []*model.Post) {
 }
 
 func replyFullPostAndComments(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
+	err := checkLoggedStatus(app, conn, FullPostAndCommentsReply, sess)
+	if err != nil {
+		return err
+	}
+
 	postId, err := parse.PayloadToInt(payload)
 	if err != nil {
 		return errHelper(app, conn, fmt.Sprintf("Invalid postID '%s'", payload), err)
@@ -48,12 +53,7 @@ func replyFullPostAndComments(app *application.Application, conn *websocket.Conn
 }
 
 func getPostFromDB(app *application.Application, conn *websocket.Conn, postId int, sess *session.Session) (*model.Post, error) {
-	userID := 0
-	if sess.IsLoggedin() {
-		userID = sess.User.ID
-	}
-
-	post, err := app.ForumData.GetPostByID(postId, userID)
+	post, err := app.ForumData.GetPostByID(postId, sess.User.ID)
 	if errors.Is(err, model.ErrNoRecord) {
 		return nil, badRequestHelper(app, conn, FullPostAndCommentsReply, fmt.Sprintf("cannot find a post with id '%d'", postId))
 	}
@@ -66,5 +66,3 @@ func getPostFromDB(app *application.Application, conn *websocket.Conn, postId in
 
 	return post, nil
 }
-
-

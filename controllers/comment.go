@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
-	"strings"
 	"time"
 
 	"forum/application"
@@ -14,60 +13,60 @@ import (
 	"forum/model"
 	"forum/route/middleware/acl"
 	"forum/session"
+	"forum/wsmodel"
+	"forum/wsmodel/parse"
+
+	"github.com/gorilla/websocket"
 )
 
-// Proccess the post creation form
-func CreateCommentPOST(app *application.Application) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		var err error
-		var sess *session.Session
-		var postId int
-
-		// check if the user is logged in
-		if sess, err = session.Get(app, w, r); err != nil {
-			errorhandle.ServerError(app, w, r, fmt.Sprintf("func %s failed ", logger.GetCurrentFuncName()), err)
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": err.Error()})
-			w.WriteHeader(http.StatusBadRequest)
-			return
-		}
-
-		_, err = sess.Tidy(app)
-		if err != nil {
-			return// errHelper(app, conn, "invalid session status", err)
-		}
-		if !sess.IsLoggedin() {
-			errMsg := "Session " + sess.GetStatus()
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
-			app.InfoLog.Println("Failed create post attempt: User session has expired")
-			return
-		}
-
-		content := r.FormValue("text")
-		if strings.TrimSpace(content) == "" {
-			app.InfoLog.Println("Failed create post attempt: No text or title provided")
-			errMsg := "Text missing"
-			json.NewEncoder(w).Encode(map[string]string{"status": "failure", "error": errMsg})
-			return
-		}
-
-		if postId, err = strconv.Atoi(r.FormValue("postid")); err != nil {
-			errorhandle.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("A comment creating is faild: wrong athor id: %s, err: %s", r.FormValue("postid"), err))
-			return
-		}
-
-		// add the comment to the DB
-		id, err := app.ForumData.InsertComment(postId, r.FormValue("text"), nil, sess.User.ID, time.Now())
-		if err != nil {
-			errorhandle.ServerError(app, w, r, "insert a comment to DB failed", err)
-			return
-		}
-
-		app.InfoLog.Printf("New post created - '%v'", id)
-		json.NewEncoder(w).Encode(map[string]string{"status": "success"})
+// proccess the comment creation: adds the commnet to DB and replyes with the full post
+func replyNewComment(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
+	err := checkLoggedStatus(app, conn, NewCommentReply, sess)
+	if err != nil {
+		return err
 	}
+
+	comment, err := parse.PayloadToComment(payload)
+	if err != nil {
+		return errHelper(app, conn, fmt.Sprintf("Invalid payload for a new comment: %s", payload), err)
+	}
+
+	errmessage := comment.Validate()
+	if errmessage != "" {
+		return badRequestHelper(app, conn, NewCommentReply, errmessage)
+	}
+
+	err = saveCommentToDB(app, conn, comment, sess.User.ID)
+	if err != nil {
+		return err
+	}
+
+	post, err := getPostFromDB(app, conn, comment.PostID, sess)
+	if err != nil {
+		return err
+	}
+
+	err = sendReply(app, conn, NewCommentReply, post)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
-// Delete the comment
+func saveCommentToDB(app *application.Application, conn *websocket.Conn, comment wsmodel.Comment, authorID int) error {
+	dateCreate := time.Now()
+
+	id, err := app.ForumData.InsertComment(comment.PostID, comment.Text, nil, authorID, dateCreate)
+	if err != nil {
+		return errHelper(app, conn, "insert a new comment to DB failed", err)
+	}
+
+	app.InfoLog.Printf("A comment is added to DB. id: '%d'", id)
+	return nil
+}
+
+// Delete the comment -not WS version
 func DeleteComment(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var id int

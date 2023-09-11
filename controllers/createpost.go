@@ -16,8 +16,8 @@ import (
 )
 
 // Proccess the post creation
-func replyCreatePost(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
-	err := checkLoggedStatus(app, conn, sess)
+func replyNewPost(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
+	err := checkLoggedStatus(app, conn, NewPostReply, sess)
 	if err != nil {
 		return err
 	}
@@ -70,6 +70,6 @@ func savePostToDB(app *application.Application, conn *websocket.Conn, postData w
 		return errHelper(app, conn, "insert a new post to DB failed", err)
 	}
 
-	app.InfoLog.Printf("Post is added. id: '%d' categories: '%v', ", id, postData.CategoriesID)
+	app.InfoLog.Printf("Post is added to DB. id: '%d' categories: '%v' ", id, postData.CategoriesID)
 	return nil
 }
