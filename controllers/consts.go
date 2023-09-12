@@ -34,6 +34,7 @@ const (
 )
 
 const (
+	CurrentSession             = "currentSession"
 	FullPostAndCommentsRequest = "fullPostAndCommentsRequest"
 	FullPostAndCommentsReply   = "fullPostAndCommentsReply"
 	LoginRequest               = "loginRequest"

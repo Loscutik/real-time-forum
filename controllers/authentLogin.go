@@ -109,7 +109,7 @@ func replyLogout(app *application.Application, conn *websocket.Conn, sess *sessi
 
 	newSess := session.GetNotloggedinSession()
 
-	err = sendReply(app, conn, LogoutReply, newSess) // TODO does it make sense to send an empty session?
+	err = sendReply(app, conn, LogoutReply, newSess) 
 	if err != nil {
 		return sess, err
 	}

@@ -72,8 +72,8 @@ func Index(app *application.Application) http.HandlerFunc {
 // IndexWs handles websocket requests from the main page. URL: /ws
 func IndexWs(app *application.Application) http.HandlerFunc {
 	const (
-		pongWait = 60 * time.Second  // Time allowed to read the next pong message from the peer.
-		pingPeriod = (pongWait * 9) / 10  // Send pings to peer with this period. Must be less than pongWait.
+		pongWait   = 60 * time.Second    // Time allowed to read the next pong message from the peer.
+		pingPeriod = (pongWait * 9) / 10 // Send pings to peer with this period. Must be less than pongWait.
 	)
 	return func(w http.ResponseWriter, r *http.Request) {
 		sess, err := session.Get(app, w, r)
@@ -87,7 +87,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
 			return
 		}
-		ticker := time.NewTicker(pingPeriod) //TODO implement this
+		ticker := time.NewTicker(pingPeriod) // TODO implement this
 		defer func() {
 			ticker.Stop()
 			conn.Close()
@@ -95,8 +95,12 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		}()
 
 		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
-		
-//		sendSession(app, conn, sess)
+
+		err = sendSession(app, conn, sess)
+		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			return
+		}
+
 		// TODO ? what is the first message sent by JS after the request to connect to /ws? It shouldn't send an empty message but has to send a message when it is really necessary
 		for {
 			var message wsmodel.Message
@@ -202,4 +206,14 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 
 	}
 	return
+}
+
+func sendSession(app *application.Application, conn *websocket.Conn, sess *session.Session) error {
+	err := sendReply(app, conn, CurrentSession, sess)
+	if err != nil {
+		return err
+	}
+
+	app.InfoLog.Printf("Websocket: send a session message. Status: %s, user: %s", sess.GetStatus(), sess.User)
+	return nil
 }
