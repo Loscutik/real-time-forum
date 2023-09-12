@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -16,20 +15,20 @@ import (
 )
 
 // Proccess the post creation
-func replyNewPost(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
-	err := checkLoggedStatus(app, conn, NewPostReply, sess)
+func replyNewPost(app *application.Application, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, conn, message, sess)
 	if err != nil {
 		return err
 	}
 
-	postData, err := parse.PayloadToPost(payload)
+	postData, err := parse.PayloadToPost(message.Payload)
 	if err != nil {
-		return errHelper(app, conn, fmt.Sprintf("Invalid payload for a new post: %s", payload), err)
+		return errHelper(app, conn, fmt.Sprintf("Invalid payload for a new post: %s", message.Payload), err)
 	}
 
 	errmessage := postData.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, conn, NewPostReply, errmessage)
+		return badRequestHelper(app, conn, message, errmessage)
 	}
 
 	err = savePostToDB(app, conn, postData, sess.User.ID)
@@ -42,7 +41,7 @@ func replyNewPost(app *application.Application, conn *websocket.Conn, sess *sess
 		return err
 	}
 
-	err = sendReply(app, conn, NewPostReply, posts)
+	err = sendReply(app, conn, message, posts)
 	if err != nil {
 		return err
 	}

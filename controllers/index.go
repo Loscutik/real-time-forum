@@ -113,57 +113,68 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				return
 			}
 
-			//TODO rep := reply{handlers: map[string]func(*application.Application, *websocket.Conn, *session.Session)(*session.Session, error){"reply": replyLogout}}
-			switch message.Type {
-			// TODO should it return(close connection) when a post with the given ID wasn't found?
-			case FullPostAndCommentsRequest: // TODO Naming:  FullPostWithCommentsRequest
-				err := replyFullPostAndComments(app, conn, sess, message.Payload)
+			// switch message.Type {
+			// 
+			// case FullPostAndCommentsRequest: // TODO Naming:  FullPostWithCommentsRequest
+			// 	err := replyFullPostAndComments(app, conn, sess, message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case NewPostRequest:
+			// 	err := replyNewPost(app, conn, sess, message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case RegisterRequest:
+			// 	sess, err = replyRegister(app, w, conn, sess, message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case LoginRequest:
+			// 	sess, err = replyLogin(app,w,conn,sess,message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case LogoutRequest:
+			// 	sess, err = replyLogout(app,w, conn, sess,[]byte{})
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case PostsPortionRequest:
+			// 	err := replyPosts(app, conn, sess, message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case NewCommentRequest:
+			// 	err := replyNewComment(app, conn, sess, message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// default:
+			// 	app.ErrLog.Printf("unknown type message received: %s", message.Type)
+
+			// }
+			if message.IsAuthentification() { // authentication repliers return the session as well
+				sess, err = replierAuthenticators[message.Type](app, w, conn, sess, message)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
-			case NewPostRequest:
-				err := replyNewPost(app, conn, sess, message.Payload)
+
+			} else {
+				replier, ok := repliers[message.Type]
+				if !ok {
+					app.ErrLog.Printf("unknown type message received: %s", message.Type)
+				}
+
+				err := replier(app, conn, sess, message)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
-			case RegisterRequest:
-				sess, err = replyRegister(app, w, conn, sess, message.Payload)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					return
-				}
-			case LoginRequest:
-				sess, err = replyLogin(app, w, conn, sess, message.Payload)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					return
-				}
-			case LogoutRequest:
-				sess, err = replyLogout(app, conn, sess)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					return
-				}
-			case PostsPortionRequest:
-				err := replyPosts(app, conn, sess, message.Payload)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					return
-				}
-			case NewCommentRequest:
-				err := replyNewComment(app, conn, sess, message.Payload)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					return
-				}
-			default:
-				app.ErrLog.Printf("unknown type message received: %s", message.Type)
 
 			}
-
 		}
 	}
 }
-
-// type reply struct {
-// 	payload  json.RawMessage
-// 	handlers map[string]func(*application.Application, *websocket.Conn, *session.Session)(*session.Session, error)
-// }
 
 func checkAuthenticated(r *http.Request, viewVars *viewVarsMap) (sess *session.Session, userID int) {
 	userID = 0
@@ -219,9 +230,14 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 }
 
 func sendSession(app *application.Application, conn *websocket.Conn, sess *session.Session) error {
-	err := sendReply(app, conn, CurrentSession, sess)
+	
+	message, err := wsmodel.CreateMessage(wsmodel.CurrentSession, "success", sess)
 	if err != nil {
-		return err
+		return errCreateMessage(app, conn, err)
+	}
+
+	if err = conn.WriteJSON(message); err != nil {
+		return errWriteJSON(app, conn, err)
 	}
 
 	app.InfoLog.Printf("Websocket: send a session message. Status: %s, user: %s", sess.GetStatus(), sess.User)
