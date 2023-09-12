@@ -1,8 +1,7 @@
-// TODO tidy filtering of categories (get rid of ["CurrentCategory"], because filter has a method IsCheckedCategory(id)bool)
-// TODO change user checking to session check (ses.isLoggedIn)
 // TODO if adding filters, change name="author" to "authorID" in home.tmpl
 // TODO for security reason perhaps we should validate forms' fields on front-end and close the wedsocket connection after any errors including like "wrong username or password"
 // TODO if the server sends an error message "not logged in" the connection will not be closed, so JS can ask the user to login
+// TODO simplify the templates, cause javascript now rules the view
 // TODO delete fmt.Print...
 package controllers
 
@@ -73,11 +72,8 @@ func Index(app *application.Application) http.HandlerFunc {
 // IndexWs handles websocket requests from the main page. URL: /ws
 func IndexWs(app *application.Application) http.HandlerFunc {
 	const (
-		// Time allowed to read the next pong message from the peer.
-		pongWait = 60 * time.Second
-
-		// Send pings to peer with this period. Must be less than pongWait.
-		pingPeriod = (pongWait * 9) / 10
+		pongWait = 60 * time.Second  // Time allowed to read the next pong message from the peer.
+		pingPeriod = (pongWait * 9) / 10  // Send pings to peer with this period. Must be less than pongWait.
 	)
 	return func(w http.ResponseWriter, r *http.Request) {
 		sess, err := session.Get(app, w, r)
@@ -91,7 +87,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
 			return
 		}
-		ticker := time.NewTicker(pingPeriod)
+		ticker := time.NewTicker(pingPeriod) //TODO implement this
 		defer func() {
 			ticker.Stop()
 			conn.Close()
@@ -99,6 +95,8 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		}()
 
 		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
+		
+//		sendSession(app, conn, sess)
 		// TODO ? what is the first message sent by JS after the request to connect to /ws? It shouldn't send an empty message but has to send a message when it is really necessary
 		for {
 			var message wsmodel.Message

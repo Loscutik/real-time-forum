@@ -26,7 +26,7 @@ const (
 	TIME_BEFORE_AFTER_REFRESH = 30 * time.Second
 )
 
-const SESSION_TOKEN = "session_token"
+const SESSION_TOKEN = "forum_session_id"
 
 type Session struct {
 	loginStatus LoginStatus
