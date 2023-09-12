@@ -1,27 +1,27 @@
 package controllers
 
 import (
-	"encoding/json"
 	"fmt"
 	"strconv"
 
 	"forum/application"
 	"forum/model"
 	"forum/session"
+	"forum/wsmodel"
 	"forum/wsmodel/parse"
 
 	"github.com/gorilla/websocket"
 )
 
-func replyPosts(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
-	err := checkLoggedStatus(app, conn, PostsPortionReply, sess)
+func replyPosts(app *application.Application, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, conn, message, sess)
 	if err != nil {
 		return err
 	}
 
-	portion, err := parse.PayloadToPostPortions(payload)
+	portion, err := parse.PayloadToPostPortions(message.Payload)
 	if err != nil {
-		return errHelper(app, conn, fmt.Sprintf("Invalid postID '%s'", payload), err)
+		return errHelper(app, conn, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
 	}
 
 	postNumbers, err := strconv.Atoi(portion.PostsNumbers)
@@ -34,7 +34,7 @@ func replyPosts(app *application.Application, conn *websocket.Conn, sess *sessio
 		return err
 	}
 
-	err = sendReply(app, conn, PostsPortionReply, posts)
+	err = sendReply(app, conn, message, posts)
 	if err != nil {
 		return err
 	}

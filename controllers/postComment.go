@@ -20,20 +20,20 @@ import (
 )
 
 // proccess the comment creation: adds the commnet to DB and replyes with the full post
-func replyNewComment(app *application.Application, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) error {
-	err := checkLoggedStatus(app, conn, NewCommentReply, sess)
+func replyNewComment(app *application.Application, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, conn, message, sess)
 	if err != nil {
 		return err
 	}
 
-	comment, err := parse.PayloadToComment(payload)
+	comment, err := parse.PayloadToComment(message.Payload)
 	if err != nil {
-		return errHelper(app, conn, fmt.Sprintf("Invalid payload for a new comment: %s", payload), err)
+		return errHelper(app, conn, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
 	}
 
 	errmessage := comment.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, conn, NewCommentReply, errmessage)
+		return badRequestHelper(app, conn, message, errmessage)
 	}
 
 	err = saveCommentToDB(app, conn, comment, sess.User.ID)
@@ -41,12 +41,12 @@ func replyNewComment(app *application.Application, conn *websocket.Conn, sess *s
 		return err
 	}
 
-	post, err := getPostFromDB(app, conn, comment.PostID, sess)
+	post, err := getPostFromDB(app, conn, comment.PostID, sess, message)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, conn, NewCommentReply, post)
+	err = sendReply(app, conn, message, post)
 	if err != nil {
 		return err
 	}

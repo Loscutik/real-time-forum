@@ -1,8 +1,8 @@
-// TODO tidy filtering of categories (get rid of ["CurrentCategory"], because filter has a method IsCheckedCategory(id)bool)
-// TODO change user checking to session check (ses.isLoggedIn)
 // TODO if adding filters, change name="author" to "authorID" in home.tmpl
 // TODO for security reason perhaps we should validate forms' fields on front-end and close the wedsocket connection after any errors including like "wrong username or password"
 // TODO if the server sends an error message "not logged in" the connection will not be closed, so JS can ask the user to login
+// TODO simplify the templates, cause javascript now rules the view
+// TODO encode the password in the message from front end to base64 (or the all message content)
 // TODO delete fmt.Print...
 package controllers
 
@@ -73,11 +73,8 @@ func Index(app *application.Application) http.HandlerFunc {
 // IndexWs handles websocket requests from the main page. URL: /ws
 func IndexWs(app *application.Application) http.HandlerFunc {
 	const (
-		// Time allowed to read the next pong message from the peer.
-		pongWait = 60 * time.Second
-
-		// Send pings to peer with this period. Must be less than pongWait.
-		pingPeriod = (pongWait * 9) / 10
+		pongWait   = 60 * time.Second    // Time allowed to read the next pong message from the peer.
+		pingPeriod = (pongWait * 9) / 10 // Send pings to peer with this period. Must be less than pongWait.
 	)
 	return func(w http.ResponseWriter, r *http.Request) {
 		sess, err := session.Get(app, w, r)
@@ -91,7 +88,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
 			return
 		}
-		ticker := time.NewTicker(pingPeriod)
+		ticker := time.NewTicker(pingPeriod) // TODO implement this
 		defer func() {
 			ticker.Stop()
 			conn.Close()
@@ -99,11 +96,15 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		}()
 
 		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
-		// TODO ? what is the first message sent by JS after the request to connect to /ws? It shouldn't send an empty message but has to send a message when it is really necessary
+
+		err = sendSession(app, conn, sess)
+		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			return
+		}
 		for {
 			var message wsmodel.Message
 			err := conn.ReadJSON(&message)
-			fmt.Printf("message: %s\n", message)
+			fmt.Printf("message: %s,  err: %#v\n", message, err)
 			if err != nil {
 				if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 					app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", conn, conn.LocalAddr(), err)
@@ -112,43 +113,65 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				return
 			}
 
-			switch message.Type {
-			// TODO should it return(close connection) when a post with the given ID wasn't found?
-			case FullPostAndCommentsRequest: // TODO Naming:  FullPostWithCommentsRequest
-				err := replyFullPostAndComments(app, conn, sess, message.Payload)
+			// switch message.Type {
+			// 
+			// case FullPostAndCommentsRequest: // TODO Naming:  FullPostWithCommentsRequest
+			// 	err := replyFullPostAndComments(app, conn, sess, message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case NewPostRequest:
+			// 	err := replyNewPost(app, conn, sess, message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case RegisterRequest:
+			// 	sess, err = replyRegister(app, w, conn, sess, message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case LoginRequest:
+			// 	sess, err = replyLogin(app,w,conn,sess,message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case LogoutRequest:
+			// 	sess, err = replyLogout(app,w, conn, sess,[]byte{})
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case PostsPortionRequest:
+			// 	err := replyPosts(app, conn, sess, message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// case NewCommentRequest:
+			// 	err := replyNewComment(app, conn, sess, message.Payload)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		return
+			// 	}
+			// default:
+			// 	app.ErrLog.Printf("unknown type message received: %s", message.Type)
+
+			// }
+			if message.IsAuthentification() { // authentication repliers return the session as well
+				sess, err = replierAuthenticators[message.Type](app, w, conn, sess, message)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
-			case NewPostRequest:
-				err := replyNewPost(app, conn, sess, message.Payload)
+
+			} else {
+				replier, ok := repliers[message.Type]
+				if !ok {
+					app.ErrLog.Printf("unknown type message received: %s", message.Type)
+				}
+
+				err := replier(app, conn, sess, message)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
-			case RegisterRequest:
-				sess, err = replyRegister(app, w, conn, sess, message.Payload)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					return
-				}
-			case LoginRequest:
-				sess, err = replyLogin(app, w, conn, sess, message.Payload)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					return
-				}
-			case LogoutRequest:
-				sess, err = replyLogout(app, conn, sess)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					return
-				}
-			case PostsPortionRequest:
-				err := replyPosts(app, conn, sess, message.Payload)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					return
-				}
-			default:
-				app.ErrLog.Printf("unknown type message received: %s", message.Type)
 
 			}
-
 		}
 	}
 }
@@ -204,4 +227,19 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 
 	}
 	return
+}
+
+func sendSession(app *application.Application, conn *websocket.Conn, sess *session.Session) error {
+	
+	message, err := wsmodel.CreateMessage(wsmodel.CurrentSession, "success", sess)
+	if err != nil {
+		return errCreateMessage(app, conn, err)
+	}
+
+	if err = conn.WriteJSON(message); err != nil {
+		return errWriteJSON(app, conn, err)
+	}
+
+	app.InfoLog.Printf("Websocket: send a session message. Status: %s, user: %s", sess.GetStatus(), sess.User)
+	return nil
 }

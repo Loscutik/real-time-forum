@@ -13,11 +13,72 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+const (
+	CurrentSession             = "currentSession"
+	RegisterRequest            = "registerRequest"
+	RegisterReply              = "registerReply"
+	LoginRequest               = "loginRequest"
+	LoginReply                 = "loginReply"
+	LogoutRequest              = "logoutRequest"
+	LogoutReply                = "logoutReply"
+	PostsPortionRequest        = "PostsPortionRequest"
+	PostsPortionReply          = "PostsPortionReply"
+	FullPostAndCommentsRequest = "fullPostAndCommentsRequest"
+	FullPostAndCommentsReply   = "fullPostAndCommentsReply"
+	NewPostRequest             = "newPostRequest"
+	NewPostReply               = "newPostReply"
+	NewCommentRequest          = "newCommentRequest"
+	NewCommentReply            = "newCommentReply"
+
+	/*
+		6) onlineUsers (Server to client) (needed together with 3) allPosts)
+		10) chatHistoryRequest (Client to server, to see past sent messages)
+		11) chatHistoryReply (Server to client)
+		12) outgoingMessage (Client to server)
+		13) incomingMessage (Server to client)
+	*/
+)
+
 var ErrWarning = errors.New("Warning")
 
 type Message struct {
 	Type    string          `json:"type"`
 	Payload json.RawMessage `json:"payload"`
+}
+
+func (m *Message) String() string {
+	if m == nil {
+		return "nil"
+	}
+	return fmt.Sprintf("Type: %s | Payload: %s\n", m.Type, m.Payload)
+}
+
+func (m *Message) IsAuthentification() bool {
+	return strings.HasPrefix(m.Type, "Login") || strings.HasPrefix(m.Type, "Logout") || strings.HasPrefix(m.Type, "Register")
+}
+
+func (m *Message) CreateMessageReply(result string, data any) (Message, error) {
+	
+	messageType,ok:=strings.CutSuffix(m.Type,"Request")
+	if !ok {
+		return Message{}, fmt.Errorf("bad request message type: %s", m.Type)	
+	}
+	messageType +="Reply"
+
+	return CreateMessage(messageType, result, data)
+}
+
+func CreateMessage(messageType string, result string, data any) (Message, error) {
+	payload, err := json.Marshal(Payload{Result: result, Data: data})
+	if err != nil {
+		return Message{}, err
+	}
+	fmt.Printf("message to send: type: %s  |  payload:  %s\n", messageType, payload)
+	message := Message{
+		Type:    messageType,
+		Payload: payload,
+	}
+	return message, nil
 }
 
 type Payload struct {
@@ -33,22 +94,6 @@ type UserCredentials struct {
 	Gender    string `json:"gender,omitempty"`
 	FirstName string `json:"firstName,omitempty"`
 	LastName  string `json:"lastName,omitempty"`
-}
-
-type Post struct {
-	Theme        string `json:"theme"`
-	Text         string `json:"text"`
-	CategoriesID []int  `json:"categoriesID"`
-}
-
-type PostPortions struct {
-	AfterID      int    `json:"afterID"` // 0 or negative value to get posts from the last id
-	PostsNumbers string `json:"numbers"` // if JS doesn't want to determine the PostsNumbers, it can return a non digital value. Server will convert the number to a int value and if it fails to convert it will use the default value from the const POSTS_ON_POSTSVIEW
-}
-
-type Comment struct {
-	PostID int `json:"post_id"`
-	Text string `json:"text"`
 }
 
 func (u *UserCredentials) CreateUser() (*model.User, error) {
@@ -114,6 +159,12 @@ func (u *UserCredentials) Validate() string {
 	return ""
 }
 
+type Post struct {
+	Theme        string `json:"theme"`
+	Text         string `json:"text"`
+	CategoriesID []int  `json:"categoriesID"`
+}
+
 func (p *Post) Validate() string {
 	if validateField(p.Theme) {
 		return "Post's theme missing"
@@ -127,6 +178,16 @@ func (p *Post) Validate() string {
 	}
 
 	return ""
+}
+
+type PostPortions struct {
+	AfterID      int    `json:"afterID"` // 0 or negative value to get posts from the last id
+	PostsNumbers string `json:"numbers"` // if JS doesn't want to determine the PostsNumbers, it can return a non digital value. Server will convert the number to a int value and if it fails to convert it will use the default value from the const POSTS_ON_POSTSVIEW
+}
+
+type Comment struct {
+	PostID int    `json:"post_id"`
+	Text   string `json:"text"`
 }
 
 func (c *Comment) Validate() string {
@@ -143,25 +204,4 @@ func validateField(field string) bool {
 	return strings.TrimSpace(field) == "" || field == "undefined"
 }
 
-func CreateMessage(messageType string, result string, data any) (Message, error) {
-	payload, err := json.Marshal(Payload{Result: result, Data: data})
-	if err != nil {
-		return Message{}, err
-	}
 
-	fmt.Printf("message to send: type: %s  |  payload:  %s\n", messageType, payload)
-
-	message := Message{
-		Type:    messageType,
-		Payload: payload,
-	}
-
-	return message, nil
-}
-
-func (m *Message) String() string {
-	if m == nil {
-		return "nil"
-	}
-	return fmt.Sprintf("Type: %s | Payload: %s\n", m.Type, m.Payload)
-}

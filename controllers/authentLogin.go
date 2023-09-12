@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -19,7 +18,7 @@ import (
 
 // Process the login form
 
-func replyLogin(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, payload json.RawMessage) (*session.Session, error) {
+func replyLogin(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) (*session.Session, error) {
 	_, err := sess.Tidy(app)
 	if err != nil {
 		return sess, errHelper(app, conn, "invalid session status", err)
@@ -28,17 +27,17 @@ func replyLogin(app *application.Application, w http.ResponseWriter, conn *webso
 		return sess, errHelper(app, conn, "login is forbidden", errors.New("a user has already logged in"))
 	}
 
-	userCredentials, err := parse.PayloadToUserCredential(payload)
+	userCredentials, err := parse.PayloadToUserCredential(message.Payload)
 	if err != nil {
-		return sess, errHelper(app, conn, fmt.Sprintf("Invalid payload for user credential '%s'", payload), err)
+		return sess, errHelper(app, conn, fmt.Sprintf("Invalid payload for user credential '%s'", message.Payload), err)
 	}
 
-	err = validateCredentials(app, conn, userCredentials)
+	err = validateCredentials(app, conn, userCredentials, message)
 	if err != nil {
 		return sess, err
 	}
 
-	user, err := getUserFromDB(app, conn, userCredentials)
+	user, err := getUserFromDB(app, conn, userCredentials, message)
 	if err != nil {
 		return sess, err
 	}
@@ -48,7 +47,7 @@ func replyLogin(app *application.Application, w http.ResponseWriter, conn *webso
 		return sess, errHelper(app, conn, "session creation failed", err)
 	}
 
-	err = sendReply(app, conn, LoginReply, newSess)
+	err = sendReply(app, conn, message, newSess)
 	if err != nil {
 		return sess, err
 	}
@@ -57,17 +56,17 @@ func replyLogin(app *application.Application, w http.ResponseWriter, conn *webso
 	return newSess, nil
 }
 
-func validateCredentials(app *application.Application, conn *websocket.Conn, userCredentials wsmodel.UserCredentials) error {
+func validateCredentials(app *application.Application, conn *websocket.Conn, userCredentials wsmodel.UserCredentials, message wsmodel.Message) error {
 	if userCredentials.Username == "" || userCredentials.Username == "undefined" {
-		return badRequestHelper(app, conn, LoginReply, "Username missing")
+		return badRequestHelper(app, conn,message, "Username missing")
 	}
 	if userCredentials.Password == "" || userCredentials.Password == "undefined" {
-		return badRequestHelper(app, conn, LoginReply, "Password missing")
+		return badRequestHelper(app, conn,message, "Password missing")
 	}
 	return nil
 }
 
-func getUserFromDB(app *application.Application, conn *websocket.Conn, userCredentials wsmodel.UserCredentials) (*model.User, error) {
+func getUserFromDB(app *application.Application, conn *websocket.Conn, userCredentials wsmodel.UserCredentials, message wsmodel.Message) (*model.User, error) {
 	var user *model.User
 
 	address, err := mail.ParseAddress(userCredentials.Username)
@@ -80,20 +79,20 @@ func getUserFromDB(app *application.Application, conn *websocket.Conn, userCrede
 	// Did the given user exist in DB?
 	if err != nil {
 		if err == model.ErrNoRecord {
-			return nil, badRequestHelper(app, conn, LoginReply, fmt.Sprintf("User '%s' doesn't exist", userCredentials.Username))
+			return nil, badRequestHelper(app, conn,message, fmt.Sprintf("User '%s' doesn't exist", userCredentials.Username))
 		}
 		return nil, errHelper(app, conn, fmt.Sprintf("get the user '%s' from DB failed", userCredentials.Username), err)
 	}
 
 	// Does the password match?
 	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(userCredentials.Password)); err != nil {
-		return nil, badRequestHelper(app, conn, LoginReply, "Wrong password")
+		return nil, badRequestHelper(app, conn,message, "Wrong password")
 	}
 
 	return user, nil
 }
 
-func replyLogout(app *application.Application, conn *websocket.Conn, sess *session.Session) (*session.Session, error) {
+func replyLogout(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) (*session.Session, error) {
 	status, err := sess.Tidy(app)
 	if err != nil {
 		return sess, errHelper(app, conn, "invalid session status", err)
@@ -109,7 +108,7 @@ func replyLogout(app *application.Application, conn *websocket.Conn, sess *sessi
 
 	newSess := session.GetNotloggedinSession()
 
-	err = sendReply(app, conn, LogoutReply, newSess) // TODO does it make sense to send an empty session?
+	err = sendReply(app, conn, message, newSess)
 	if err != nil {
 		return sess, err
 	}

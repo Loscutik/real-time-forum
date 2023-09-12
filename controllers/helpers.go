@@ -25,8 +25,8 @@ func errWriteJSON(app *application.Application, conn *websocket.Conn, err error)
 	return errHelper(app, conn, "WriteJSON to websocket failed", err)
 }
 
-func badRequestHelper(app *application.Application, conn *websocket.Conn, messageType string, errMessage string) error {
-	errorhandle.WebSocketBadRequest(app, conn, messageType, errMessage)
+func badRequestHelper(app *application.Application, conn *websocket.Conn, requestMessage wsmodel.Message, errMessage string) error {
+	errorhandle.WebSocketBadRequest(app, conn, requestMessage, errMessage)
 	return errors.Join(wsmodel.ErrWarning, errors.New(errMessage))
 }
 
@@ -34,19 +34,19 @@ func badRequestHelper(app *application.Application, conn *websocket.Conn, messag
 checks the session status, changes it if necessary. Returns nil only if the session has Loggedin status,
 otherwise sends an error message to the websocket connection ('conn') and returns an error
 */
-func checkLoggedStatus(app *application.Application, conn *websocket.Conn, messageType string, sess *session.Session) error {
+func checkLoggedStatus(app *application.Application, conn *websocket.Conn, requestMessage wsmodel.Message, sess *session.Session) error {
 	_, err := sess.Tidy(app)
 	if err != nil {
 		return errHelper(app, conn, "invalid session status", err)
 	}
 	if !sess.IsLoggedin() {
-		return badRequestHelper(app, conn, messageType, "not logged in")
+		return badRequestHelper(app, conn, requestMessage, "not logged in")
 	}
 	return nil
 }
 
-func sendReply(app *application.Application, conn *websocket.Conn, messageType string, data any) error {
-	message, err := wsmodel.CreateMessage(messageType, "success", data)
+func sendReply(app *application.Application, conn *websocket.Conn, requestMessage wsmodel.Message, data any) error {
+	message, err := requestMessage.CreateMessageReply( "success", data)
 	if err != nil {
 		return errCreateMessage(app, conn, err)
 	}
