@@ -1,36 +1,3 @@
 {{define "postslist"}}
-    <div id="postsList" class="col-lg-9 pt-4 ps-0">
-        <!--h3 class="currentCatTitle fw-bold fs-4">{{/*.CurrentCategory*/}}</h3-->
-        {{range .Posts}}
-        {{$UserLiked:=false}}
-        {{$UserDisliked:=false}}
-        {{if eq .Message.UserReaction 0}} {{$UserLiked:=true}} {{end}}
-        {{if eq .Message.UserReaction 1}} {{$UserDisliked:=true}} {{end}}
-
-        <div class="card mb-3 border-0 pb-3">
-            <div class="card-header d-flex bg-transparent border-0 ps-0 pb-0 justify-content-between">
-                <div class="left-section d-flex align-items-center">
-                    <span class="post-title fw-bolder fs-5 text-decoration-none me-2" data-id="{{.ID}}">
-                        {{.Theme}}</span>
-                </div>
-                <div class="right-section d-flex flex-nowrap align-items-center">
-                    <span class="username me-3">{{.Message.Author.Name}}</span>
-                    <i class="giveLike reaction fa-regular fa-thumbs-up fa-xl me-1" data-id="{{.ID}}"
-                        data-selected="{{$UserLiked}}"></i>
-                    <span class="like-count me-3">{{index .Message.Likes 0}}</span>
-                    <i class="giveDislike reaction fa-regular fa-thumbs-up fa-flip-vertical fa-xl me-1"
-                        data-id="{{.ID}}" data-selected="{{$UserDisliked}}"></i>
-                    <span class="dislike-count me-3">{{index .Message.Likes 1}}</span>
-                    <i class="fa-regular fa-comment fa-xl me-1"></i>
-                    <span class="comment-count">{{.CommentsQuantity}}</span>
-                </div>
-            </div>
-            <div class="post-text-wrapper card-body text-decoration-none ps-0 pt-1" data-id="{{.ID}}">
-                <p class="post-text mb-0">
-                    {{.Message.Content}}
-                </p>
-            </div>
-        </div>
-        {{end}}
-    </div>
+    <div id="postsList" class="col-lg-9 pt-4 ps-0"></div>
 {{end}}
