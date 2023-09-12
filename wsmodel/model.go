@@ -54,7 +54,7 @@ func (m *Message) String() string {
 }
 
 func (m *Message) IsAuthentification() bool {
-	return strings.HasPrefix(m.Type, "Login") || strings.HasPrefix(m.Type, "Logout") || strings.HasPrefix(m.Type, "Register")
+	return strings.HasPrefix(m.Type, "login") || strings.HasPrefix(m.Type, "logout") || strings.HasPrefix(m.Type, "register")
 }
 
 func (m *Message) CreateMessageReply(result string, data any) (Message, error) {
