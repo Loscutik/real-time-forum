@@ -22,11 +22,17 @@ export default class LoginView {
     this.DOMElements.loginForm.removeEventListener("submit", this.handleLoginFormSubmit);
     this.DOMElements.goToRegisterButton.removeEventListener("click", this.handleGoToRegisterClick);
     document.getElementById("logoutSuccessMessage").setAttribute('hidden', '');
+    this.unfocusLoginFields();
     this.clearLoginForm();
   }
 
   handleGoToRegisterClick = () => {
     this.switchView("register");
+  }
+
+  unfocusLoginFields = () => {
+    document.getElementById("loginUsername").blur();
+    document.getElementById('loginPassword').blur();
   }
 
   handleLoginFormSubmit = (event) => {

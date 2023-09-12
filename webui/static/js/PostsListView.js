@@ -1,8 +1,14 @@
+import { debounce } from "./helpers.js";
+
 export default class PostsListView {
     constructor(DOMElements, switchChildView, webSocketManager) {
         this.DOMElements = DOMElements;
         this.switchChildView = switchChildView;
         this.webSocketManager = webSocketManager;
+        this.bottomPostID = 0;
+        this.lastScrollTop = 0;
+        this.allPostsLoaded = false;
+        this.debouncedHandleScroll = debounce(this.handleScroll.bind(this), 300);
         this.webSocketManager.on("PostsPortionReply", this.handlePostsPortionReceived);
     }
 
@@ -11,6 +17,7 @@ export default class PostsListView {
         this.DOMElements.postsListContainer.addEventListener("click", this.handleFullPostClick);
         this.DOMElements.postsListContainer.addEventListener("mouseover", this.handlePostHover);
         this.DOMElements.postsListContainer.addEventListener("mouseout", this.handlePostHoverOut);
+        window.addEventListener("scroll", this.debouncedHandleScroll);
     }
 
     hide() {
@@ -18,6 +25,7 @@ export default class PostsListView {
         this.DOMElements.postsListContainer.removeEventListener("click", this.handleFullPostClick);
         this.DOMElements.postsListContainer.removeEventListener("mouseover", this.handlePostHover);
         this.DOMElements.postsListContainer.removeEventListener("mouseout", this.handlePostHoverOut);
+        window.removeEventListener("scroll", this.debouncedHandleScroll);
     }
 
     handleFullPostClick = (event) => {
@@ -36,13 +44,40 @@ export default class PostsListView {
         }
     }
 
+    handleScroll = () => {
+        let currentScrollPos = window.scrollY || document.documentElement.scrollTop;
+
+        if (currentScrollPos <= 0) {
+            this.emptyPostsListAndGetTenNewestPosts();
+            return
+        }
+
+        if (this.allPostsLoaded === true) {
+            return
+        }
+        const offset = 600;
+        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - offset) {
+            this.webSocketManager.sendGetPostsPortionRequest(this.bottomPostID, "10");
+        }
+    }
+
     emptyPostsListAndGetTenNewestPosts() {
+        this.allPostsLoaded = false;
         this.DOMElements.postsListContainer.innerHTML = "";
         this.webSocketManager.sendGetPostsPortionRequest(0, "10");
     }
 
     handlePostsPortionReceived = (event) => {
-        event.data.forEach((postData) => {
+        this.removeLoadingSpinner();
+
+        if (event.data === null) {
+            this.allPostsLoaded = true;
+            this.showEndOfPostsMessage();
+            return
+        }
+
+        for (let i = 0; i < event.data.length; i++) {
+            const postData = event.data[i];
             const parsedPostData = {
                 postID: postData.id,
                 postLikesQty: postData.message.likes[0],
@@ -53,7 +88,13 @@ export default class PostsListView {
                 postContent: postData.message.content,
             }
             this.addPostToDOM(parsedPostData)
-        });
+
+            if (i === event.data.length - 1) {
+                this.bottomPostID = postData.id;
+            };
+        };
+
+        this.addLoadingSpinner();
     }
 
     addPostToDOM = (postData) => {
@@ -84,6 +125,27 @@ export default class PostsListView {
         </div>`
 
         this.DOMElements.postsListContainer.innerHTML += postHTML;
+    }
+
+    addLoadingSpinner = () => {
+        const spinnerHTML = `
+        <div id="postsListLoadingSpinner" class="d-flex justify-content-center mb-4">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>`
+        this.DOMElements.postsListContainer.innerHTML += spinnerHTML;
+    }
+
+    removeLoadingSpinner = () => {
+        const spinnerEl = document.getElementById("postsListLoadingSpinner");
+        if (spinnerEl) {
+            spinnerEl.remove();
+        }
+    }
+
+    showEndOfPostsMessage = () => {
+        const messageHTML = `<span class="d-block text-center mb-5">You've read all there is to read.</span>`;
+        this.DOMElements.postsListContainer.innerHTML += messageHTML;
+        window.scrollTo(0, document.body.scrollHeight);
     }
 
     handlePostHoverOut = (event) => {
