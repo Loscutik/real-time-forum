@@ -7,12 +7,12 @@ export default class DashboardView {
         this.DOMElements = DOMElements;
         this.switchView = switchView;
         this.webSocketManager = webSocketManager;
-        this.webSocketManager.on("fullPostAndCommentsReply", this.handleFullPostReceived)
+        this.webSocketManager.on("fullPostAndCommentsReply", this.handleFullPostReceived);
 
         this.childViews = {
-            "postsList": new PostsListView(this.DOMElements, this.switchChildView, this.webSocketManager),
-            "fullPost": new FullPostView(this.DOMElements, this.switchChildView, this.webSocketManager),
-            "chat": new ChatView(this.DOMElements, this.switchChildView, this.webSocketManager)
+            postsList: new PostsListView(this.DOMElements, this.switchChildView, this.webSocketManager),
+            fullPost: new FullPostView(this.DOMElements, this.switchChildView, this.webSocketManager),
+            chat: new ChatView(this.DOMElements, this.switchChildView, this.webSocketManager)
         }
 
         this.currentChildView = null;
@@ -29,6 +29,7 @@ export default class DashboardView {
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPostsListView));
         this.switchChildView("postsList");
         this.adjustSidebarPosition();
+        this.childViews["postsList"].emptyPostsListAndGetTenNewestPosts();
     }
 
     hide() {
