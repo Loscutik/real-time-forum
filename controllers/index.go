@@ -2,6 +2,7 @@
 // TODO for security reason perhaps we should validate forms' fields on front-end and close the wedsocket connection after any errors including like "wrong username or password"
 // TODO if the server sends an error message "not logged in" the connection will not be closed, so JS can ask the user to login
 // TODO simplify the templates, cause javascript now rules the view
+// TODO encode the password in the message from front end to base64 (or the all message content)
 // TODO delete fmt.Print...
 package controllers
 
@@ -100,12 +101,10 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 			return
 		}
-
-		// TODO ? what is the first message sent by JS after the request to connect to /ws? It shouldn't send an empty message but has to send a message when it is really necessary
 		for {
 			var message wsmodel.Message
 			err := conn.ReadJSON(&message)
-			fmt.Printf("message: %s\n", message)
+			fmt.Printf("message: %s,  err: %#v\n", message, err)
 			if err != nil {
 				if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 					app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", conn, conn.LocalAddr(), err)
@@ -114,6 +113,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				return
 			}
 
+			//TODO rep := reply{handlers: map[string]func(*application.Application, *websocket.Conn, *session.Session)(*session.Session, error){"reply": replyLogout}}
 			switch message.Type {
 			// TODO should it return(close connection) when a post with the given ID wasn't found?
 			case FullPostAndCommentsRequest: // TODO Naming:  FullPostWithCommentsRequest
@@ -146,6 +146,11 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
+			case NewCommentRequest:
+				err := replyNewComment(app, conn, sess, message.Payload)
+				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+					return
+				}
 			default:
 				app.ErrLog.Printf("unknown type message received: %s", message.Type)
 
@@ -154,6 +159,11 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		}
 	}
 }
+
+// type reply struct {
+// 	payload  json.RawMessage
+// 	handlers map[string]func(*application.Application, *websocket.Conn, *session.Session)(*session.Session, error)
+// }
 
 func checkAuthenticated(r *http.Request, viewVars *viewVarsMap) (sess *session.Session, userID int) {
 	userID = 0
