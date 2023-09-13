@@ -21,7 +21,7 @@ export default class DashboardView {
     show() {
         this.DOMElements.navBar.style.display = "block";
         this.DOMElements.dashboardContainer.style.display = "block";
-        this.DOMElements.forumTitle.addEventListener("click", this.switchToPostsListView);
+        this.DOMElements.forumTitle.addEventListener("click", this.handleForumTitleClick);
         this.DOMElements.onlineUsersList.addEventListener("click", this.handleOnlineUserClick);
         this.DOMElements.logOutButton.addEventListener("click", this.handleLogOutClick);
         this.DOMElements.createNewPostModal.addEventListener("hidden.bs.modal", this.clearNewPostForm);
@@ -35,7 +35,7 @@ export default class DashboardView {
     hide() {
         this.DOMElements.navBar.style.display = "none";
         this.DOMElements.dashboardContainer.style.display = "none";
-        this.DOMElements.forumTitle.removeEventListener("click", this.switchToPostsListView);
+        this.DOMElements.forumTitle.removeEventListener("click", this.handleForumTitleClick);
         this.DOMElements.onlineUsersList.removeEventListener("click", this.handleOnlineUserClick);
         this.DOMElements.logOutButton.removeEventListener("click", this.handleLogOutClick);
         this.DOMElements.createNewPostModal.removeEventListener("hidden.bs.modal", this.clearNewPostForm);
@@ -57,6 +57,11 @@ export default class DashboardView {
 
     handleLogOutClick = () => {
         this.webSocketManager.sendLogOutRequest();
+    }
+
+    handleForumTitleClick = () => {
+        this.childViews["postsList"].emptyPostsListAndGetTenNewestPosts();
+        this.switchChildView("postsList");
     }
 
     handleFullPostReceived = (event) => {
