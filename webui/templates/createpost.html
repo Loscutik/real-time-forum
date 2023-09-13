@@ -9,14 +9,16 @@
 			<h4 class="mt-0 ms-4 mb-3 text-start text-primary">Create new post</h4>
 			<form id="createPostForm">
 				<div class="form-group mb-2 mx-4">
-					<div id="newPostCategory"  class="form-control">
-						<label id="newPostCategoryLabel" for="newPostCategory">Pick a category</label>
-						{{range .AllCategories}}
-						<div>
-							<input type="checkbox" id={{.Name}} name="categoriesID" value="{{.ID}}"/>
-							<label for={{.Name}}>{{.Name}}</label>
+					<div id="newPostCategoryWrapper"  class="form-control">
+						<label id="newPostCategoryLabel" for="newPostCategory">Pick a category/categories</label>
+						<div id="newPostCategory">
+							{{range .AllCategories}}
+							<div>
+								<input type="checkbox" id={{.Name}} name="categoriesID" value="{{.ID}}"/>
+								<label for={{.Name}}>{{.Name}}</label>
+							</div>
+							{{end}}
 						</div>
-						{{end}}
 					</div>
 				</div>
 				<div class="form-floating mb-2 mx-4">

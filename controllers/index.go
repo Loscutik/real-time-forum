@@ -64,7 +64,7 @@ func Index(app *application.Application) http.HandlerFunc {
 
 		// render the view
 		if err = app.View.Execute(w, viewVars); err != nil {
-			errorhandle.ServerError(app, w, r, "tamplate executing faild", err)
+			errorhandle.ServerError(app, w, r, "template executing failed", err)
 			return
 		}
 	}

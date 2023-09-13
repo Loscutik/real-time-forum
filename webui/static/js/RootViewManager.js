@@ -9,6 +9,9 @@ const loginView = new LoginView(DOMElements, switchView, webSocketManager);
 const registerView = new RegisterView(DOMElements, switchView, webSocketManager);
 const dashboardView = new DashboardView(DOMElements, switchView, webSocketManager);
 
+webSocketManager.on("currentSession", handleExistingSession);
+webSocketManager.on("loginReply", handleLoginReply);
+webSocketManager.on("registerReply", handleRegisterReply)
 webSocketManager.on("logoutReply", handleLogOut);
 
 const views = {
@@ -29,10 +32,48 @@ export function showLoginView() {
   views["login"].show();
 }
 
-function handleLogOut(event) {
-  if (event.result === "success") {
+function handleLogOut(payload) {
+  if (payload.result === "success") {
     document.cookie = "forum_session_id=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
     loginView.showLoggedOutMessage();
     switchView("login");
   }
+}
+
+function handleExistingSession(payload) {
+  if (payload.result !== "success") {
+    return
+  }
+
+  if (payload.data.User !== null) {
+    handleLoginReply(payload);
+  }
+}
+
+function handleLoginReply(payload) {
+  if (payload.result === "success") {
+    handleSuccessfulLogin(payload);
+  } else {
+    loginView.handleLoginError(payload);
+  }
+}
+
+function handleRegisterReply(payload) {
+  if (payload.result === "success") {
+    handleSuccessfulLogin(payload);
+  } else {
+    registerView.handleRegisterError(payload);
+  }
+}
+
+function handleSuccessfulLogin(payload) {
+    storeSessionAsCookie(payload.data);
+    dashboardView.showUsernameInNavbar(payload.data.User.name);
+    switchView("dashboard");
+}
+
+function storeSessionAsCookie(data) {
+  const uuid = data.User.uuid;
+  const expiryTime = (new Date(data.User.expirySession)).toUTCString();
+  document.cookie = `forum_session_id=${uuid}; expires=${expiryTime}`;
 }
