@@ -6,76 +6,85 @@ export default class PostsListView {
         this.switchChildView = switchChildView;
         this.webSocketManager = webSocketManager;
         this.bottomPostID = 0;
-        this.lastScrollTop = 0;
+        this.lastScrollPos = 0;
         this.allPostsLoaded = false;
         this.debouncedHandleScroll = debounce(this.handleScroll.bind(this), 300);
-        this.webSocketManager.on("PostsPortionReply", this.handlePostsPortionReceived);
+        this.webSocketManager.on("PostsPortionReply", this.handleReceivedPostsPortion);
     }
 
     show() {
         this.DOMElements.postsListContainer.style.display = "block";
+        window.scrollTo({ left: 0, top: this.lastScrollPos, behavior: "instant" });
+        this.bindEventListeners();
+    }
+
+    hide() {
+        this.lastScrollPos = window.scrollY || document.documentElement.scrollTop;
+        this.DOMElements.postsListContainer.style.display = "none";
+        this.unbindEventListeners();
+    }
+
+    // ---------------------------- EVENT LISTENERS ---------------------------
+
+    bindEventListeners = () => {
         this.DOMElements.postsListContainer.addEventListener("click", this.handleFullPostClick);
         this.DOMElements.postsListContainer.addEventListener("mouseover", this.handlePostHover);
         this.DOMElements.postsListContainer.addEventListener("mouseout", this.handlePostHoverOut);
         window.addEventListener("scroll", this.debouncedHandleScroll);
     }
 
-    hide() {
-        this.DOMElements.postsListContainer.style.display = "none";
+    unbindEventListeners = () => {
         this.DOMElements.postsListContainer.removeEventListener("click", this.handleFullPostClick);
         this.DOMElements.postsListContainer.removeEventListener("mouseover", this.handlePostHover);
         this.DOMElements.postsListContainer.removeEventListener("mouseout", this.handlePostHoverOut);
         window.removeEventListener("scroll", this.debouncedHandleScroll);
     }
 
-    handleFullPostClick = (event) => {
-        const target = event.target.closest(".post-title, .post-text-wrapper");
-        if (target) {
-            this.togglePostHoverEffect(target, false);
-            const postId = target.dataset.id;
-            this.webSocketManager.sendFullPostRequest(Number(postId));
-        }
-    }
-
-    handlePostHover = (event) => {
-        const target = event.target.closest(".post-title, .post-text-wrapper");
-        if (target) {
-            this.togglePostHoverEffect(target, true);
-        }
-    }
+    // --------------------------- SCROLL HANDLING ----------------------------
 
     handleScroll = () => {
+        //Handle pull-to-refresh (user scrolls up on top of page)
         let currentScrollPos = window.scrollY || document.documentElement.scrollTop;
-
         if (currentScrollPos <= 0) {
             this.emptyPostsListAndGetTenNewestPosts();
             return
         }
 
+        //If it wasn't pull-to-refresh, check if all posts are loades
         if (this.allPostsLoaded === true) {
             return
         }
+
+        //If all posts are not loaded, check if user is below enough to get more posts
         const offset = 600;
         if (window.innerHeight + window.scrollY >= document.body.offsetHeight - offset) {
             this.webSocketManager.sendGetPostsPortionRequest(this.bottomPostID, "10");
         }
     }
 
+    // ------------------- RESET FEED, GET 10 LATEST POSTS --------------------
+
     emptyPostsListAndGetTenNewestPosts() {
+        this.lastScrollPos = 0;
         this.allPostsLoaded = false;
         this.DOMElements.postsListContainer.innerHTML = "";
         this.webSocketManager.sendGetPostsPortionRequest(0, "10");
     }
 
-    handlePostsPortionReceived = (event) => {
+    // -------------- RECEIVING POSTS FROM SERVER & SHOWING THEM --------------
+
+    handleReceivedPostsPortion = (event) => {
+        //Remove previous loading spinner if it exists
         this.removeLoadingSpinner();
 
+        //In case of no posts received, user has reached the end of feed
         if (event.data === null) {
             this.allPostsLoaded = true;
             this.showEndOfPostsMessage();
             return
         }
 
+        //Parse each post data to variables and add post to DOM
         for (let i = 0; i < event.data.length; i++) {
             const postData = event.data[i];
             const parsedPostData = {
@@ -89,16 +98,18 @@ export default class PostsListView {
             }
             this.addPostToDOM(parsedPostData)
 
+            //Store last posts ID for further requests to server
             if (i === event.data.length - 1) {
                 this.bottomPostID = postData.id;
             };
         };
 
-        this.addLoadingSpinner();
+        //Always show loading spinner on the bottom of the feed
+        this.showLoadingSpinner();
     }
 
-    addPostToDOM = (postData) => {
-        let postHTML = `
+    generatePostHTML = (postData) => {
+        return `
         <div class="card mb-3 border-0 pb-3">
             <div class="card-header d-flex bg-transparent border-0 ps-0 pb-0 justify-content-between">
                 <div class="left-section d-flex align-items-center">
@@ -123,18 +134,25 @@ export default class PostsListView {
                 </p>
             </div>
         </div>`
+    }
 
+    addPostToDOM = (postData) => {
+        const postHTML = this.generatePostHTML(postData);
         this.DOMElements.postsListContainer.innerHTML += postHTML;
     }
 
-    addLoadingSpinner = () => {
+    // ------------- LOADING SPINNER AND END OF POST FEED MESSAGE -------------
+
+    //Show spinner below last post while loading more posts from server
+    showLoadingSpinner = () => {
         const spinnerHTML = `
-        <div id="postsListLoadingSpinner" class="d-flex justify-content-center mb-4">
+        <div id="postsListLoadingSpinner" class="d-flex justify-content-center mb-5">
             <div class="spinner-border text-primary" role="status"></div>
         </div>`
         this.DOMElements.postsListContainer.innerHTML += spinnerHTML;
     }
 
+    //Hide loading spinner when new posts arrived or no more posts to show
     removeLoadingSpinner = () => {
         const spinnerEl = document.getElementById("postsListLoadingSpinner");
         if (spinnerEl) {
@@ -142,10 +160,21 @@ export default class PostsListView {
         }
     }
 
+    //Show a message in the bottom of posts feed when user has seen all existing posts
     showEndOfPostsMessage = () => {
         const messageHTML = `<span class="d-block text-center mb-5">You've read all there is to read.</span>`;
         this.DOMElements.postsListContainer.innerHTML += messageHTML;
         window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    // ------------------------ POST TITLE/TEXT HOVER -------------------------
+    //If user hovers on post title then also post text changes color and vice versa
+
+    handlePostHover = (event) => {
+        const target = event.target.closest(".post-title, .post-text-wrapper");
+        if (target) {
+            this.togglePostHoverEffect(target, true);
+        }
     }
 
     handlePostHoverOut = (event) => {
@@ -166,6 +195,17 @@ export default class PostsListView {
 
         if (relatedElement) {
             add ? relatedElement.classList.add("hovered") : relatedElement.classList.remove("hovered");
+        }
+    }
+
+    // ------- USER CLICKS ON SOME POST TO SEE FULL POST WITH COMMENTS --------
+
+    handleFullPostClick = (event) => {
+        const target = event.target.closest(".post-title, .post-text-wrapper");
+        if (target) {
+            this.togglePostHoverEffect(target, false);
+            const postId = target.dataset.id;
+            this.webSocketManager.sendFullPostRequest(Number(postId));
         }
     }
 }
