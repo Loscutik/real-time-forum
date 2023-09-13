@@ -33,7 +33,7 @@ func TestCreateDB(t *testing.T) {
 
 	f := ForumModel{db}
 
-	uss, err := f.GetUsers()
+	uss, err := f.GetAllUsers()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +60,7 @@ func TestCreateDB(t *testing.T) {
 	}
 	fmt.Printf("--id=%d-----\n", id)
 	fmt.Println("------------")
-	uss, err = f.GetUsers()
+	uss, err = f.GetAllUsers()
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -13,8 +13,19 @@ const ConstFields = ` u.id, u.name, u.email, u.dateCreate, u.dateBirth, u.gender
 /*
 returns list of all users in DB
 */
-func (f *ForumModel) GetUsers() ([]*model.User, error) {
-	q := `SELECT ` + ConstFields + ` FROM users u`
+func (f *ForumModel) GetAllUsers() ([]*model.User, error) {
+	return f.getUsersByCondition("")
+}
+
+/*
+returns list of all users in DB
+*/
+func (f *ForumModel) GetOnlineUsers() ([]*model.User, error) {
+	return f.getUsersByCondition(" WHERE  u.id IN (SELECT userID FROM usersessions) ")
+}
+
+func (f *ForumModel) getUsersByCondition(condition string) ([]*model.User, error) {
+	q := `SELECT ` + ConstFields + ` FROM users u ` + condition
 
 	rows, err := f.DB.Query(q)
 	if err != nil {
@@ -59,7 +70,7 @@ func (f *ForumModel) GetUserByID(id int) (*model.User, error) {
 	}
 
 	user.Uuid = uuidInDB.String
-	user.ExpirySession=expirySessionInDB.Time
+	user.ExpirySession = expirySessionInDB.Time
 	return user, nil
 }
 
@@ -83,10 +94,10 @@ func (f *ForumModel) GetUserByName(name string) (*model.User, error) {
 
 		return nil, err
 	}
-	
+
 	user.Uuid = uuidInDB.String
-	user.ExpirySession=expirySessionInDB.Time
-	
+	user.ExpirySession = expirySessionInDB.Time
+
 	return user, nil
 }
 
@@ -109,10 +120,10 @@ func (f *ForumModel) GetUserByEmail(email string) (*model.User, error) {
 		}
 		return nil, err
 	}
-	
+
 	user.Uuid = uuidInDB.String
-	user.ExpirySession=expirySessionInDB.Time
-	
+	user.ExpirySession = expirySessionInDB.Time
+
 	return user, nil
 }
 
@@ -134,9 +145,9 @@ func (f *ForumModel) GetUserByUUID(uuid string) (*model.User, error) {
 		}
 		return nil, err
 	}
-	
+
 	user.Uuid = uuidInDB.String
-	user.ExpirySession=expirySessionInDB.Time
+	user.ExpirySession = expirySessionInDB.Time
 
 	return user, nil
 }
@@ -163,7 +174,7 @@ adds a session uuid to the user with the given ID
 */
 func (f *ForumModel) AddUsersSession(id int, uuid string, expirySession time.Time) error {
 	q := `INSERT INTO usersessions (userID, uuid,expirySession,agent) VALUES (?,?,?,?)`
-	_, err := f.DB.Exec(q, id, uuid, expirySession, "" )
+	_, err := f.DB.Exec(q, id, uuid, expirySession, "")
 	if err != nil {
 		return err
 	}
@@ -221,7 +232,7 @@ func (f *ForumModel) AddUser(user *model.User) (int, error) {
 			return 0, model.ErrUniqueUserEmail
 		}
 	}
-	
+
 	return id, nil
 }
 
@@ -229,7 +240,7 @@ func (f *ForumModel) AddUser(user *model.User) (int, error) {
 changes an email of the user with the given id
 */
 func (f *ForumModel) ChangeUsersEmail(id int, email string) error {
-	err:= f.changeUsersField(id, "email", email)
+	err := f.changeUsersField(id, "email", email)
 	if err != nil {
 		errUnique := f.CheckUserByEmail(email)
 		if errUnique == nil {
