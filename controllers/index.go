@@ -114,7 +114,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			}
 
 			// switch message.Type {
-			// 
+			//
 			// case FullPostAndCommentsRequest: // TODO Naming:  FullPostWithCommentsRequest
 			// 	err := replyFullPostAndComments(app, conn, sess, message.Payload)
 			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
@@ -164,6 +164,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				replier, ok := repliers[message.Type]
 				if !ok {
 					app.ErrLog.Printf("unknown type message received: %s", message.Type)
+					continue
 				}
 
 				err := replier(app, conn, sess, message)
@@ -230,7 +231,7 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 }
 
 func sendSession(app *application.Application, conn *websocket.Conn, sess *session.Session) error {
-	
+
 	message, err := wsmodel.CreateMessage(wsmodel.CurrentSession, "success", sess)
 	if err != nil {
 		return errCreateMessage(app, conn, err)
