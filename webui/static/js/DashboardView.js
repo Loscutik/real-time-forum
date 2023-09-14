@@ -7,8 +7,10 @@ export default class DashboardView {
         this.DOMElements = DOMElements;
         this.switchView = switchView;
         this.webSocketManager = webSocketManager;
+        this.currentSessionUsername = "";
         this.webSocketManager.on("fullPostAndCommentsReply", this.handleFullPostReceived);
-        this.webSocketManager.on("newPostReply", this.handleNewPostReply)
+        this.webSocketManager.on("newPostReply", this.handleNewPostReply);
+        this.webSocketManager.on("onlineUsersReply", this.handleOnlineUsersReceived)
 
         this.childViews = {
             postsList: new PostsListView(this.DOMElements, this.switchChildView, this.webSocketManager),
@@ -30,6 +32,7 @@ export default class DashboardView {
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPostsListView));
         this.switchChildView("postsList");
         this.adjustSidebarPosition();
+        this.webSocketManager.sendOnlineUsersRequest();
         this.childViews["postsList"].emptyPostsListAndGetTenNewestPosts();
     }
 
@@ -68,6 +71,47 @@ export default class DashboardView {
     handleFullPostReceived = (event) => {
         this.childViews["fullPost"].setFullPostData(event);
         this.switchChildView("fullPost");
+    }
+
+    handleOnlineUsersReceived = (payload) => {
+        if (payload.result !== "success") {
+            return
+        }
+        
+        this.DOMElements.onlineUsersList.innerHTML = "";
+
+        let hasOnlineUsers = false;
+
+        payload.data.forEach((userData) => {
+            if (userData.name === this.currentSessionUsername) {
+                return
+            }
+            this.addOnlineUserToDOM(userData.name);
+            hasOnlineUsers = true;
+        });
+
+        if (!hasOnlineUsers) {
+            this.showNoOnlineUsersText();
+        }
+    }
+
+    generateOnlineUserHTML = (username) => {
+        return `
+        <div class="onlineUser ps-2 pb-1 d-inline-flex align-items-center">
+            <div class="greenCircle"></div>
+            <span>${username}</span>
+        </div>`
+    }
+
+    addOnlineUserToDOM = (username) => {
+        const userHTML = this.generateOnlineUserHTML(username);
+        this.DOMElements.onlineUsersList.innerHTML += userHTML;
+    }
+
+    showNoOnlineUsersText = () => {
+        console.log("Here");
+        const noUsersHTML = `<div id="nooneOnlineText">No users online</div>`
+        this.DOMElements.onlineUsersList.innerHTML += noUsersHTML;
     }
 
     handleOnlineUserClick = (event) => {
@@ -150,6 +194,7 @@ export default class DashboardView {
     }
 
     showUsernameInNavbar = (username) => {
+        this.currentSessionUsername = username;
         document.getElementById("navbarUsername").textContent = "Welcome, " + username + "!";
     }
 }

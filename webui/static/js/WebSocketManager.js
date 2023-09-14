@@ -70,4 +70,8 @@ export default class WebSocketManager {
     sendNewCommentSubmit(postID, text) {
         this.socket.send(JSON.stringify({ Type: 'newCommentRequest', Payload: { "post_id": postID, "text": text } }));
     }
+
+    sendOnlineUsersRequest() {
+        this.socket.send(JSON.stringify({ Type: 'onlineUsersRequest' }));
+    }
 }
