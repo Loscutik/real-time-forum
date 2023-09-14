@@ -15,6 +15,7 @@ import (
 
 const (
 	CurrentSession             = "currentSession"
+	ERROR                      = "ERROR"
 	RegisterRequest            = "registerRequest"
 	RegisterReply              = "registerReply"
 	LoginRequest               = "loginRequest"
@@ -29,9 +30,10 @@ const (
 	NewPostReply               = "newPostReply"
 	NewCommentRequest          = "newCommentRequest"
 	NewCommentReply            = "newCommentReply"
+	OnlineUsersRequest         = "onlineUsersRequest"
+	OnlineUsersReply           = "onlineUsersReply"
 
 	/*
-		6) onlineUsers (Server to client) (needed together with 3) allPosts)
 		10) chatHistoryRequest (Client to server, to see past sent messages)
 		11) chatHistoryReply (Server to client)
 		12) outgoingMessage (Client to server)
@@ -58,12 +60,11 @@ func (m *Message) IsAuthentification() bool {
 }
 
 func (m *Message) CreateMessageReply(result string, data any) (Message, error) {
-	
-	messageType,ok:=strings.CutSuffix(m.Type,"Request")
+	messageType, ok := strings.CutSuffix(m.Type, "Request")
 	if !ok {
-		return Message{}, fmt.Errorf("bad request message type: %s", m.Type)	
+		return Message{}, fmt.Errorf("bad request message type: %s", m.Type)
 	}
-	messageType +="Reply"
+	messageType += "Reply"
 
 	return CreateMessage(messageType, result, data)
 }
@@ -203,5 +204,3 @@ func (c *Comment) Validate() string {
 func validateField(field string) bool {
 	return strings.TrimSpace(field) == "" || field == "undefined"
 }
-
-

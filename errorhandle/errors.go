@@ -60,7 +60,7 @@ func Forbidden(app *application.Application, w http.ResponseWriter, r *http.Requ
 func WebSocketError(app *application.Application, conn *websocket.Conn, errmessage string, err error) {
 	app.ErrLog.Output(2, fmt.Sprintf("websocket:: handling connection to %s faild: %s. ERR: %v\nDebug Stack:  %s", conn.LocalAddr(), errmessage, err, debug.Stack()))
 
-	message, err := wsmodel.CreateMessage("ERROR", "serverError", errmessage)
+	message, err := wsmodel.CreateMessage(wsmodel.ERROR, "serverError", errmessage)
 	if err != nil {
 		app.ErrLog.Output(2, fmt.Sprintf("websocket:: can't serialize error message to JSON: %v\nDebug Stack:  %s", err, debug.Stack()))
 		return

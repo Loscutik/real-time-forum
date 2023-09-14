@@ -54,6 +54,7 @@ var (
 		wsmodel.FullPostAndCommentsRequest: replyFullPostAndComments,
 		wsmodel.NewPostRequest:             replyNewPost,
 		wsmodel.NewCommentRequest:          replyNewComment,
+		wsmodel.OnlineUsersRequest:         replyOnlineUsers,
 	}
 )
 
