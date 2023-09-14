@@ -35,6 +35,7 @@ export const DOMElements = {
     fullPostCommentsContainer: document.getElementById("fullPostCommentsContainer"),
 
     chatContainer: document.getElementById("chat-container"),
+    chatTitle: document.getElementById("chatTitle"),
     chatMessagesWrapper: document.getElementById("chatMessages"),
 
     createNewPostModal: document.getElementById("createPostModal"),
