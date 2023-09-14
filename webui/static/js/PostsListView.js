@@ -64,16 +64,28 @@ export default class PostsListView {
 
     // ------------------- RESET FEED, GET 10 LATEST POSTS --------------------
 
-    emptyPostsListAndGetTenNewestPosts() {
+    resetPostsList = () => {
         this.lastScrollPos = 0;
         this.allPostsLoaded = false;
         this.DOMElements.postsListContainer.innerHTML = "";
+    }
+
+    requestTenNewestPosts = () => {
         this.webSocketManager.sendGetPostsPortionRequest(0, "10");
+    }
+
+    emptyPostsListAndGetTenNewestPosts() {
+        this.resetPostsList();
+        this.requestTenNewestPosts();
     }
 
     // -------------- RECEIVING POSTS FROM SERVER & SHOWING THEM --------------
 
     handleReceivedPostsPortion = (event) => {
+        if (event.result !== "success") {
+            return
+        }
+
         //Remove previous loading spinner if it exists
         this.removeLoadingSpinner();
 

@@ -29,6 +29,7 @@ export default class WebSocketManager {
     //If receiving message, parse it and send to execute with binded functions
     handleMessage = (event) => {
         const message = JSON.parse(event.data);
+        console.log(message);
         this.emit(message.type, message.payload);
     }
 
@@ -64,5 +65,9 @@ export default class WebSocketManager {
 
     sendGetPostsPortionRequest(afterID, amount) {
         this.socket.send(JSON.stringify({ Type: 'PostsPortionRequest', Payload: { "afterID": afterID, "numbers": amount } }))
+    }
+
+    sendNewCommentSubmit(postID, text) {
+        this.socket.send(JSON.stringify({ Type: 'newCommentRequest', Payload: { "post_id": postID, "text": text } }));
     }
 }

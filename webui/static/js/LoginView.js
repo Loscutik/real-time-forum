@@ -3,7 +3,6 @@ export default class LoginView {
     this.DOMElements = DOMElements;
     this.switchView = switchView;
     this.webSocketManager = webSocketManager;
-    this.webSocketManager.on("loginReply", this.handleLoginReply)
   }
 
   show() {
@@ -58,24 +57,12 @@ export default class LoginView {
     this.webSocketManager.sendLoginRequest(username, password);
   }
 
-  handleLoginReply = (payload) => {
-    if (payload.result === "success") {
-      this.storeSessionAsCookie(payload.data);
-      this.switchView("dashboard");
-      document.getElementById("navbarUsername").textContent = "Welcome, " + payload.data.User.name + "!"; //TODO: Showing username could be handled in viewManager?
+  handleLoginError = (payload) => {
+    if (payload.data.startsWith("User")) {
+      this.showLoginFormError("loginUsername", payload.data);
     } else {
-      if (payload.data.startsWith("User")) {
-        this.showLoginFormError("loginUsername", payload.data);
-      } else {
-        this.showLoginFormError("loginPassword", payload.data);
-      }
-    }  
-  }
-
-  storeSessionAsCookie = (data) => {
-    const uuid = data.User.uuid;
-    const expiryTime = (new Date(data.User.expirySession)).toUTCString();
-    document.cookie = `forum_session_id=${uuid}; expires=${expiryTime}`;
+      this.showLoginFormError("loginPassword", payload.data);
+    }
   }
 
   showLoginFormError = (fieldID, message) => {

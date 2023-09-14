@@ -3,7 +3,6 @@ export default class RegisterView {
       this.DOMElements = DOMElements;
       this.switchView = switchView;
       this.webSocketManager = webSocketManager;
-      this.webSocketManager.on("registerReply", this.handleRegisterReply)
       this.createBirthdayOptions();
   }
 
@@ -107,15 +106,11 @@ export default class RegisterView {
                                               registerFormData.password);
   }
 
-  handleRegisterReply = (payload) => {
-    if (payload.result === "success") {
-
-    } else {
-      document.getElementById("registerTitle").style.marginBottom = "-1vh";
-      const registerErrorMessageField = document.getElementById("registerErrorMessage");
-      registerErrorMessageField.removeAttribute('hidden');
-      registerErrorMessageField.textContent = payload.data;
-    }
+  handleRegisterError = (payload) => {
+    document.getElementById("registerTitle").style.marginBottom = "-1vh";
+    const registerErrorMessageField = document.getElementById("registerErrorMessage");
+    registerErrorMessageField.removeAttribute('hidden');
+    registerErrorMessageField.textContent = payload.data;
   }
 
   enablePeekPassword = () => {

@@ -8,6 +8,7 @@ export default class DashboardView {
         this.switchView = switchView;
         this.webSocketManager = webSocketManager;
         this.webSocketManager.on("fullPostAndCommentsReply", this.handleFullPostReceived);
+        this.webSocketManager.on("newPostReply", this.handleNewPostReply)
 
         this.childViews = {
             postsList: new PostsListView(this.DOMElements, this.switchChildView, this.webSocketManager),
@@ -21,7 +22,7 @@ export default class DashboardView {
     show() {
         this.DOMElements.navBar.style.display = "block";
         this.DOMElements.dashboardContainer.style.display = "block";
-        this.DOMElements.forumTitle.addEventListener("click", this.handleForumTitleClick);
+        this.DOMElements.forumTitle.addEventListener("click", this.updateAndShowPostsList);
         this.DOMElements.onlineUsersList.addEventListener("click", this.handleOnlineUserClick);
         this.DOMElements.logOutButton.addEventListener("click", this.handleLogOutClick);
         this.DOMElements.createNewPostModal.addEventListener("hidden.bs.modal", this.clearNewPostForm);
@@ -35,7 +36,7 @@ export default class DashboardView {
     hide() {
         this.DOMElements.navBar.style.display = "none";
         this.DOMElements.dashboardContainer.style.display = "none";
-        this.DOMElements.forumTitle.removeEventListener("click", this.handleForumTitleClick);
+        this.DOMElements.forumTitle.removeEventListener("click", this.updateAndShowPostsList);
         this.DOMElements.onlineUsersList.removeEventListener("click", this.handleOnlineUserClick);
         this.DOMElements.logOutButton.removeEventListener("click", this.handleLogOutClick);
         this.DOMElements.createNewPostModal.removeEventListener("hidden.bs.modal", this.clearNewPostForm);
@@ -59,7 +60,7 @@ export default class DashboardView {
         this.webSocketManager.sendLogOutRequest();
     }
 
-    handleForumTitleClick = () => {
+    updateAndShowPostsList = () => {
         this.childViews["postsList"].emptyPostsListAndGetTenNewestPosts();
         this.switchChildView("postsList");
     }
@@ -101,6 +102,18 @@ export default class DashboardView {
         this.webSocketManager.sendCreateNewPostRequest(postTheme, postText, postCategories);
     }
 
+    handleNewPostReply = (event) => {
+        if (event.result !== "success") {
+            return
+        }
+        const bsNewPostModal = bootstrap.Modal.getInstance(this.DOMElements.createNewPostModal);
+        bsNewPostModal.hide();
+
+        this.childViews["postsList"].resetPostsList();
+        this.childViews["postsList"].handleReceivedPostsPortion(event);
+        this.switchChildView("postsList");
+    }
+
     validateNewPostFormData = (postTheme, postText, postCategories) => {
         if (postCategories.length < 1) {
             return { field: "newPostCategory", message: "Select at least 1 category for your post" };
@@ -134,5 +147,9 @@ export default class DashboardView {
         const navbarHeight = this.DOMElements.navBar.offsetHeight;
         const onlineUsersWrapper = document.getElementById('onlineUsersWrapper');
         onlineUsersWrapper.style.top = navbarHeight + 40 + 'px';
+    }
+
+    showUsernameInNavbar = (username) => {
+        document.getElementById("navbarUsername").textContent = "Welcome, " + username + "!";
     }
 }

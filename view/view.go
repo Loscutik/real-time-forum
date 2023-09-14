@@ -18,9 +18,9 @@ const (
 var (
 	Files = []string{
 		TEMPLATES_PATH + "base.html",
-		TEMPLATES_PATH + "menu.html",
-		TEMPLATES_PATH + "register.html",
 		TEMPLATES_PATH + "login.html",
+		TEMPLATES_PATH + "register.html",
+		TEMPLATES_PATH + "navbar.html",
 		TEMPLATES_PATH + "createpost.html",
 		TEMPLATES_PATH + "onlineusers.html",
 		TEMPLATES_PATH + "postslist.html",

@@ -1,6 +1,6 @@
 export const DOMElements = {
     loginRegisterWrapper: document.getElementById("loginRegisterWrapper"),
-        
+
     loginContainer: document.getElementById("loginContainer"),
     loginForm: document.getElementById("loginForm"),
     goToRegisterButton: document.getElementById("goToRegisterButton"),
@@ -27,6 +27,11 @@ export const DOMElements = {
     fullPostCommentAmount: document.getElementById("fullPostCommentAmount"),
     fullPostCategoriesWrapper: document.getElementById("fullPostCategoriesWrapper"),
     fullPostContent: document.getElementById("fullPostContent"),
+    fullPostIdForComment: document.getElementById("newCommentPostId"),
+    newCommentForm: document.getElementById("createCommentForm"),
+    newCommentInput: document.getElementById("newCommentText"),
+    commentFormButtons: document.getElementById("commentFormButtons"),
+    cancelNewComment: document.getElementById("cancelCreateComment"),
     fullPostCommentsContainer: document.getElementById("fullPostCommentsContainer"),
 
     chatContainer: document.getElementById("chat-container"),

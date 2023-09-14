@@ -6,7 +6,7 @@
 
 }
 
-/* -------------------------- LOGIN/REGISTER VIEW ----------------------- */
+/* ------------------------ LOGIN/REGISTER VIEW --------------------- */
 
 #loginRegisterWrapper {
     position: fixed;
@@ -151,14 +151,6 @@
     color: var(--text-dark);
 }
 
-.menu-hidden {
-    display: none;
-}
-
-.menu-shown {
-    display: auto;
-}
-
 /* --------------------------- MAIN CONTAINER -------------------------- */
 
 #mainContainer {
@@ -223,7 +215,7 @@
     color: #d20101;
 }
 
-/* ------------------------------ CATEGORIES -------------------------- */
+/* --------------------------- CATEGORIE BUBBLES ----------------------- */
 
 .categoryBubble {
     display: inline-block;
@@ -260,10 +252,25 @@
     background-color: #01d201;
 }
 
+/* --------------------------- CREATE NEW POST ------------------------ */
+
+#newPostCategory {
+    column-count: 5;
+    column-gap: 20px;
+}
+
+#newPostCategoryLabel {
+    column-span: all;
+}
+
 /* --------------------------- FULL POST VIEW ------------------------- */
 
 #fullPostContainer {
     display: none;
+}
+
+#commentFormButtons, #fullPostCommentsContainer .comment-box {
+    scroll-margin: 20px;
 }
 
 /* ------------------------------ CHAT VIEW --------------------------- */
