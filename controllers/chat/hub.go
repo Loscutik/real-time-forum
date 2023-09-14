@@ -3,9 +3,9 @@ package chat
 func NewHub() *Hub {
 	return &Hub{
 		clientToHub: make(chan []byte),
-		register:    make(chan *ChatClient),
-		unregister:  make(chan *ChatClient),
-		clients:     make(map[*ChatClient]bool),
+		register:    make(chan *Client),
+		unregister:  make(chan *Client),
+		clients:     make(map[*Client]bool),
 	}
 }
 
@@ -30,4 +30,17 @@ func (h *Hub) Run() {
 			}
 		}
 	}
+}
+
+// RegisterToHub registers the client to its hub
+func  (c *Client) RegisterToHub() {
+	c.Hub.register <- c
+}
+// RegisterToHub registers the client to its hub
+func  (c *Client) UnRegisterFromHub() {
+	c.Hub.unregister <- c
+}
+
+func (c *Client) SendMessageToHub(message []byte) {
+	c.Hub.clientToHub <- message
 }

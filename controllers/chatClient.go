@@ -1,9 +1,11 @@
-package chat
+package controllers
 
 import (
 	"bytes"
-	"log"
 	"time"
+
+	"forum/application"
+	"forum/controllers/chat"
 
 	"github.com/gorilla/websocket"
 )
@@ -27,19 +29,14 @@ var (
 	space   = []byte{' '}
 )
 
-// RegisterToHub registers the client to its hub
-func (c *ChatClient) RegisterToHub() {
-	c.Hub.register <- c
-}
-
 // readPump pumps messages from the websocket connection to the hub.
 //
 // The application runs readPump in a per-connection goroutine. The application
 // ensures that there is at most one reader on a connection by executing all
 // reads from this goroutine.
-func (c *ChatClient) ReadPump(errLog *log.Logger) {
+func ReadPump(app *application.Application, c *chat.Client) {
 	defer func() {
-		c.Hub.unregister <- c
+		c.UnRegisterFromHub()
 		c.Conn.Close()
 	}()
 	c.Conn.SetReadLimit(maxMessageSize)
@@ -49,12 +46,12 @@ func (c *ChatClient) ReadPump(errLog *log.Logger) {
 		_, message, err := c.Conn.ReadMessage()
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
-				errLog.Printf("websocket to %s was unexpected closed: %v", c.Conn.LocalAddr(), err)
+				app.ErrLog.Printf("websocket to %s was unexpected closed: %v", c.Conn.LocalAddr(), err)
 			}
 			break
 		}
 		message = bytes.TrimSpace(bytes.Replace(message, newline, space, -1))
-		c.Hub.clientToHub <- message
+		c.SendMessageToHub(message)
 	}
 }
 
@@ -63,7 +60,7 @@ func (c *ChatClient) ReadPump(errLog *log.Logger) {
 // A goroutine running writePump is started for each connection. The
 // application ensures that there is at most one writer to a connection by
 // executing all writes from this goroutine.
-func (c *ChatClient) WritePump(errLog *log.Logger, infoLog *log.Logger) {
+func WritePump(app *application.Application, c *chat.Client) {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
@@ -75,14 +72,14 @@ func (c *ChatClient) WritePump(errLog *log.Logger, infoLog *log.Logger) {
 			if !ok {
 				// The hub closed the channel.
 				c.Conn.WriteMessage(websocket.CloseMessage, []byte{})
-				infoLog.Printf("websocket '%s' is closed", c.Conn.LocalAddr())
+				app.InfoLog.Printf("websocket '%s' is closed", c.Conn.LocalAddr())
 				return
 			}
 
 			c.Conn.SetWriteDeadline(time.Now().Add(writeWait))
 			w, err := c.Conn.NextWriter(websocket.TextMessage)
 			if err != nil {
-				errLog.Printf("cannot create the NextWriter on the connenction %s : %v", c.Conn.LocalAddr(), err)
+				app.ErrLog.Printf("cannot create the NextWriter on the connenction %s : %v", c.Conn.LocalAddr(), err)
 				return
 			}
 			w.Write(message)
@@ -95,13 +92,13 @@ func (c *ChatClient) WritePump(errLog *log.Logger, infoLog *log.Logger) {
 			}
 
 			if err := w.Close(); err != nil {
-				errLog.Printf("cannot close the writer on the connenction %s : %v", c.Conn.LocalAddr(), err)
+				app.ErrLog.Printf("cannot close the writer on the connenction %s : %v", c.Conn.LocalAddr(), err)
 				return
 			}
 		case <-ticker.C:
 			c.Conn.SetWriteDeadline(time.Now().Add(writeWait))
 			if err := c.Conn.WriteMessage(websocket.PingMessage, nil); err != nil {
-				errLog.Printf("ping the connenction %s failed: %v", c.Conn.LocalAddr(), err)
+				app.ErrLog.Printf("ping the connenction %s failed: %v", c.Conn.LocalAddr(), err)
 				return
 			}
 		}

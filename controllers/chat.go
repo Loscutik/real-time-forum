@@ -62,12 +62,12 @@ func HandleChatWs(app *application.Application) http.HandlerFunc {
 
 		app.InfoLog.Printf("connection to '%s' is upgraded to the WebSocket protocol", r.URL.Path)
 
-		client := &chat.ChatClient{Hub: hub, Conn: conn, HubToClient: make(chan []byte, 256)}
+		client := &chat.Client{Hub: hub, Conn: conn, HubToClient: make(chan []byte, 256)}
 		client.RegisterToHub()
 
 		// Allow collection of memory referenced by the caller by doing all work in
 		// new goroutines.
-		go client.WritePump(app.ErrLog, app.InfoLog)
-		go client.ReadPump(app.ErrLog)
+		go WritePump(app, client)
+		go ReadPump(app, client)
 	}
 }

@@ -104,7 +104,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		for {
 			var message wsmodel.Message
 			err := conn.ReadJSON(&message)
-			fmt.Printf("message: %s,  err: %#v\n", message, err)
+			//TODO del fmt.Printf("message: %s,  err: %#v\n", message, err)
 			if err != nil {
 				if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 					app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", conn, conn.LocalAddr(), err)
@@ -113,47 +113,6 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 				return
 			}
 
-			// switch message.Type {
-			//
-			// case FullPostAndCommentsRequest: // TODO Naming:  FullPostWithCommentsRequest
-			// 	err := replyFullPostAndComments(app, conn, sess, message.Payload)
-			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			// 		return
-			// 	}
-			// case NewPostRequest:
-			// 	err := replyNewPost(app, conn, sess, message.Payload)
-			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			// 		return
-			// 	}
-			// case RegisterRequest:
-			// 	sess, err = replyRegister(app, w, conn, sess, message.Payload)
-			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			// 		return
-			// 	}
-			// case LoginRequest:
-			// 	sess, err = replyLogin(app,w,conn,sess,message.Payload)
-			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			// 		return
-			// 	}
-			// case LogoutRequest:
-			// 	sess, err = replyLogout(app,w, conn, sess,[]byte{})
-			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			// 		return
-			// 	}
-			// case PostsPortionRequest:
-			// 	err := replyPosts(app, conn, sess, message.Payload)
-			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			// 		return
-			// 	}
-			// case NewCommentRequest:
-			// 	err := replyNewComment(app, conn, sess, message.Payload)
-			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			// 		return
-			// 	}
-			// default:
-			// 	app.ErrLog.Printf("unknown type message received: %s", message.Type)
-
-			// }
 			if message.IsAuthentification() { // authentication repliers return the session as well
 				sess, err = replierAuthenticators[message.Type](app, w, conn, sess, message)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
