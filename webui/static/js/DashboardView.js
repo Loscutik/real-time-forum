@@ -58,7 +58,6 @@ export default class DashboardView {
             this.viewStack.push(viewName);
         }
         
-        console.log(this.viewStack);
         this.currentChildView = this.childViews[viewName];
         this.currentChildView.show();
     }
@@ -126,7 +125,6 @@ export default class DashboardView {
     }
 
     showNoOnlineUsersText = () => {
-        console.log("Here");
         const noUsersHTML = `<div id="nooneOnlineText">No users online</div>`
         this.DOMElements.onlineUsersList.innerHTML += noUsersHTML;
     }

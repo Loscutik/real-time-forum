@@ -101,7 +101,6 @@ export default class LoginView {
   }
 
   hideLoadingScreen = () => {
-    console.log("Here");
     this.DOMElements.loginTitle.style.transition = "none";
     this.DOMElements.loginWelcomeToText.style.transition = "none";
     this.DOMElements.loginForm.style.transition = "none";

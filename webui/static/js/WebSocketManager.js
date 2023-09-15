@@ -29,7 +29,6 @@ export default class WebSocketManager {
     //If receiving message, parse it and send to execute with binded functions
     handleMessage = (event) => {
         const message = JSON.parse(event.data);
-        console.log(message);
         this.emit(message.type, message.payload);
     }
 

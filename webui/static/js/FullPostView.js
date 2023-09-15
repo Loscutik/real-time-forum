@@ -22,7 +22,6 @@ export default class FullPostView {
     }
 
     setFullPostData(payload) {
-        console.log(payload);
         if (payload.result !== "success") {
             return
         }
@@ -99,7 +98,6 @@ export default class FullPostView {
             document.getElementById("newCommentTextLabel").innerHTML = "Add some text to your comment";
             return
         }
-        console.log(postID);
         this.webSocketManager.sendNewCommentSubmit(postID, commentText);
     }
 
