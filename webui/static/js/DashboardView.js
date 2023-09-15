@@ -85,8 +85,8 @@ export default class DashboardView {
         this.switchChildView("postsList");
     }
 
-    handleFullPostReceived = (event) => {
-        this.childViews["fullPost"].setFullPostData(event);
+    handleFullPostReceived = (payload) => {
+        this.childViews["fullPost"].setFullPostData(payload);
         this.switchChildView("fullPost");
     }
 
@@ -164,15 +164,15 @@ export default class DashboardView {
         this.webSocketManager.sendCreateNewPostRequest(postTheme, postText, postCategories);
     }
 
-    handleNewPostReply = (event) => {
-        if (event.result !== "success") {
+    handleNewPostReply = (payload) => {
+        if (payload.result !== "success") {
             return
         }
         const bsNewPostModal = bootstrap.Modal.getInstance(this.DOMElements.createNewPostModal);
         bsNewPostModal.hide();
 
         this.childViews["postsList"].resetPostsList();
-        this.childViews["postsList"].handleReceivedPostsPortion(event);
+        this.childViews["postsList"].handleReceivedPostsPortion(payload);
         this.switchChildView("postsList");
     }
 

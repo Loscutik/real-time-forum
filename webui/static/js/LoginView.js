@@ -29,6 +29,16 @@ export default class LoginView {
     this.switchView("register");
   }
 
+  showLoginForm = () => {
+    this.DOMElements.loginSpinner.style.display = "none";
+    this.DOMElements.loginTitle.style.marginTop = "-12px";
+    setTimeout(() => {
+      this.DOMElements.loginWelcomeToText.style.opacity = "1";
+      this.DOMElements.loginForm.style.opacity = "1";
+      this.DOMElements.goToRegisterButton.style.opacity = "1";
+    }, 400)
+  }
+
   unfocusLoginFields = () => {
     document.getElementById("loginUsername").blur();
     document.getElementById('loginPassword').blur();
@@ -90,7 +100,16 @@ export default class LoginView {
     document.getElementById('loginPassword').classList.remove("is-invalid");
   }
 
-  showLoggedOutMessage() {
+  showLoggedOutView = () => {
+    this.DOMElements.loginTitle.style.transition = "none";
+    this.DOMElements.loginWelcomeToText.style.transition = "none";
+    this.DOMElements.loginForm.style.transition = "none";
+    this.DOMElements.goToRegisterButton.style.transition = "none";
+    this.DOMElements.loginSpinner.style.display = "none";
+    this.DOMElements.loginTitle.style.marginTop = "-12px";
+    this.DOMElements.loginWelcomeToText.style.opacity = "1";
+    this.DOMElements.loginForm.style.opacity = "1";
+    this.DOMElements.goToRegisterButton.style.opacity = "1";
     document.getElementById("loginWelcomeToTxt").setAttribute('hidden', '');
     document.getElementById("logoutSuccessMessage").removeAttribute("hidden");
   }

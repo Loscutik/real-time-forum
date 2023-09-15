@@ -81,8 +81,8 @@ export default class PostsListView {
 
     // -------------- RECEIVING POSTS FROM SERVER & SHOWING THEM --------------
 
-    handleReceivedPostsPortion = (event) => {
-        if (event.result !== "success") {
+    handleReceivedPostsPortion = (payload) => {
+        if (payload.result !== "success") {
             return
         }
 
@@ -90,15 +90,15 @@ export default class PostsListView {
         this.removeLoadingSpinner();
 
         //In case of no posts received, user has reached the end of feed
-        if (event.data === null) {
+        if (payload.data === null) {
             this.allPostsLoaded = true;
             this.showEndOfPostsMessage();
             return
         }
 
         //Parse each post data to variables and add post to DOM
-        for (let i = 0; i < event.data.length; i++) {
-            const postData = event.data[i];
+        for (let i = 0; i < payload.data.length; i++) {
+            const postData = payload.data[i];
             const parsedPostData = {
                 postID: postData.id,
                 postLikesQty: postData.message.likes[0],
@@ -111,7 +111,7 @@ export default class PostsListView {
             this.addPostToDOM(parsedPostData)
 
             //Store last posts ID for further requests to server
-            if (i === event.data.length - 1) {
+            if (i === payload.data.length - 1) {
                 this.bottomPostID = postData.id;
             };
         };
