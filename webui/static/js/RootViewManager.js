@@ -28,7 +28,10 @@ function switchView(newView) {
   currentView.show();
 }
 
-export function showLoginView() {
+export function showLoginView(loadingScreen) {
+  if (!loadingScreen) {
+    views["login"].hideLoadingScreen();
+  }
   views["login"].show();
 }
 

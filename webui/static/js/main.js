@@ -5,8 +5,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
   enableReactionsIfLoggedIn();
 
-  showLoginView(); 
+  const possibleSession = checkIfSessionMayExist();
+  showLoginView(possibleSession); 
 });
 
+function checkIfSessionMayExist() {
+  const allCookies = document.cookie.split("; ");
 
-
+  return allCookies.some((cookie) => {
+    const cookieNameValuePair = cookie.split("=");
+    return decodeURIComponent(cookieNameValuePair[0]) === "forum_session_id";
+  })
+}

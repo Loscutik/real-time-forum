@@ -100,7 +100,8 @@ export default class LoginView {
     document.getElementById('loginPassword').classList.remove("is-invalid");
   }
 
-  showLoggedOutView = () => {
+  hideLoadingScreen = () => {
+    console.log("Here");
     this.DOMElements.loginTitle.style.transition = "none";
     this.DOMElements.loginWelcomeToText.style.transition = "none";
     this.DOMElements.loginForm.style.transition = "none";
@@ -110,6 +111,10 @@ export default class LoginView {
     this.DOMElements.loginWelcomeToText.style.opacity = "1";
     this.DOMElements.loginForm.style.opacity = "1";
     this.DOMElements.goToRegisterButton.style.opacity = "1";
+  }
+
+  showLoggedOutView = () => {
+    this.hideLoadingScreen();
     document.getElementById("loginWelcomeToTxt").setAttribute('hidden', '');
     document.getElementById("logoutSuccessMessage").removeAttribute("hidden");
   }
