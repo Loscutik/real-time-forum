@@ -8,7 +8,7 @@ export default class LoginView {
   show() {
     this.DOMElements.loginRegisterWrapper.style.display = "block";
     this.DOMElements.loginContainer.classList.add("d-flex");
-    this.DOMElements.loginContainer.style.display = "block";
+    // this.DOMElements.loginContainer.style.display = "block";
     document.getElementById("loginUsername").focus();
     this.DOMElements.loginForm.addEventListener("submit", this.handleLoginFormSubmit);
     this.DOMElements.goToRegisterButton.addEventListener("click", this.handleGoToRegisterClick);

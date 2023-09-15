@@ -176,7 +176,7 @@ export default class DashboardView {
 
     validateNewPostFormData = (postTheme, postText, postCategories) => {
         if (postCategories.length < 1) {
-            return { field: "newPostCategory", message: "Select at least 1 category for your post" };
+            return { field: "newPostCategoryWrapper", message: "Select at least 1 category for your post" };
         } else if (postTheme.trim() === "") {
             return { field: "newPostTitle", message: "Post title missing"};
         } else if (postText.trim() === "") {
@@ -190,7 +190,7 @@ export default class DashboardView {
     }
 
     cleanNewPostFormErrors() {
-        document.getElementById("newPostCategory").classList.remove("is-invalid")
+        document.getElementById("newPostCategoryWrapper").classList.remove("is-invalid")
         document.getElementById("newPostCategoryLabel").innerHTML = "Pick a category";
         document.getElementById("newPostTitle").classList.remove("is-invalid")
         document.getElementById("newPostTitleLabel").innerHTML = "Post title";
