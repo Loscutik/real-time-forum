@@ -22,7 +22,7 @@ const (
 )
 
 const (
-	EXP_SESSION               = 20 * time.Minute
+	EXP_SESSION               = 24 * time.Hour
 	TIME_BEFORE_AFTER_REFRESH = 30 * time.Second
 )
 

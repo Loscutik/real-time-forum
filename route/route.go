@@ -56,7 +56,7 @@ func Load(app *application.Application) http.Handler {
 func routes(app *application.Application) *http.ServeMux {
 	var (
 		GET  = method.Method(app, "GET")  // Only allow GET requests
-		POST = method.Method(app, "POST") // Only allow POST requests
+		//POST = method.Method(app, "POST") // Only allow POST requests
 	)
 
 	r := Mux{Mux: http.NewServeMux()}
@@ -64,13 +64,9 @@ func routes(app *application.Application) *http.ServeMux {
 	r.Handle("/", GET).ThenFunc(controllers.Index(app))
 	r.Handle("/ws").ThenFunc(controllers.IndexWs(app)) // TODO-Solved do we need GET here?-Answer: no, gorilla/websocket checks it in Upgrader
 
-	r.Handle("/chat/", GET, acl.DisallowAnon(app)).ThenFunc(controllers.OpenChat(app))
-	r.Handle("/chatws/", acl.DisallowAnon(app)).ThenFunc(controllers.HandleChatWs(app))
+	// r.Handle("/chat/", GET, acl.DisallowAnon(app)).ThenFunc(controllers.OpenChat(app))
+	// r.Handle("/chatws/", acl.DisallowAnon(app)).ThenFunc(controllers.HandleChatWs(app))
 
-	// r.Handle("/post/delete", POST).ThenFunc(controllers.DeletePost(app))
-
-	// r.Handle("/comment/create", POST).ThenFunc(controllers.CreateCommentPOST(app)) // no alc, contoller handles it because need unifed way to report errors (session expired)
-	r.Handle("/comment/delete", POST, acl.DisallowAnon(app)).ThenFunc(controllers.DeleteComment(app))
 
 	// r.Handle("/profile/", GET, acl.DisallowAnon(app)).ThenFunc(controllers.ProfileGET(app))
 

@@ -11,8 +11,6 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-const EXP_SESSION = 86400
-
 // form fields
 const (
 	F_NAME         = "name"

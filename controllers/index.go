@@ -1,8 +1,8 @@
 // TODO if adding filters, change name="author" to "authorID" in home.tmpl
-// TODO for security reason perhaps we should validate forms' fields on front-end and close the wedsocket connection after any errors including like "wrong username or password"
 // TODO if the server sends an error message "not logged in" the connection will not be closed, so JS can ask the user to login
 // TODO simplify the templates, cause javascript now rules the view
 // TODO encode the password in the message from front end to base64 (or the all message content)
+// TODO server must send OnlineUserUpdate message after login/out any of the users (keep connections in a  map, don't use sessions, just current connections)
 // TODO delete fmt.Print...
 package controllers
 

@@ -26,14 +26,14 @@ var (
 		FirstName: "AD",
 		LastName:  "MIN",
 	}
-	ADM_PASS  = "admin"
+	ADM_PASS = "admin"
 )
 
 type Application struct {
 	ErrLog    *log.Logger
 	InfoLog   *log.Logger
 	View      *view.View
-	Chats     map[string]*chat.Hub
+	Hub       *chat.Hub
 	ForumData *sqlpkg.ForumModel
 	Upgrader  websocket.Upgrader
 }
@@ -48,8 +48,10 @@ func New() (*Application, error) {
 		return &application, err
 	}
 
-	application.Chats = make(map[string]*chat.Hub)
-	application.Chats["test9999"] = chat.NewHub()
+	application.Hub = chat.NewHub()
+	go application.Hub.Run()
+
+	application.InfoLog.Println("The chat Hub is created")
 
 	application.Upgrader = websocket.Upgrader{
 		ReadBufferSize:  1024,

@@ -13,28 +13,26 @@ import (
 )
 
 /* URL /chat/#### */
-func OpenChat(app *application.Application) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		var chatID string
-		var hub *chat.Hub
-		// var err error
-		var ok bool
+// func OpenChat(app *application.Application) http.HandlerFunc {
+// 	return func(w http.ResponseWriter, r *http.Request) {
+// 		var chatID string
+// 		var hub *chat.Hub
+// 		// var err error
+// 		var ok bool
 
-		if chatID, ok = strings.CutPrefix(r.URL.Path, "/chat/"); !ok {
-			errorhandle.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("wrong chat URL: %s", r.URL.Path))
-			return
-		}
+// 		if chatID, ok = strings.CutPrefix(r.URL.Path, "/chat/"); !ok {
+// 			errorhandle.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("wrong chat URL: %s", r.URL.Path))
+// 			return
+// 		}
 
-		if hub, ok = app.Chats[chatID]; !ok {
-			hub = chat.NewHub()
-			app.Chats[chatID] = hub
-		}
-		go hub.Run()
-
-		app.InfoLog.Printf("The chat '#%s' is open", chatID)
-		json.NewEncoder(w).Encode(map[string]string{"status": "success"})
-	}
-}
+// 		if hub, ok = app.Hub[chatID]; !ok {
+// 			hub = chat.NewHub()
+// 			app.Hub[chatID] = hub
+// 		}
+		 
+// 		json.NewEncoder(w).Encode(map[string]string{"status": "success"})
+// 	}
+// }
 
 // HandleChatWs handles websocket requests from the peer.
 func HandleChatWs(app *application.Application) http.HandlerFunc {
@@ -49,7 +47,7 @@ func HandleChatWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		if hub, ok = app.Chats[chatID]; !ok {
+		if hub, ok = app.Hub[chatID]; !ok {
 			errorhandle.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("wrong chatID %s", chatID))
 			return
 		}
