@@ -1,14 +1,11 @@
 package controllers
 
 import (
+	"errors"
 	"fmt"
-	"net/http"
-	"strings"
 
 	"forum/application"
 	"forum/controllers/chat"
-	"forum/errorhandle"
-	"forum/logger"
 	"forum/model"
 	"forum/session"
 	"forum/wsmodel"
@@ -31,52 +28,63 @@ import (
 // 	}
 // }
 
-func replyOpenChat(app *application.Application, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) ( error) {
-return nil
-}
-func getRecepientChatClient(app *application.Application, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) (*chat.Client, error) {
-	err := checkLoggedStatus(app, conn, message, sess)
+func replyOpenChat(app *application.Application, currentUserConnection *usersConnection, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currentUserConnection, message)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	userID, err := parse.PayloadToInt(message.Payload)
 	if err != nil || userID <= 0 {
-		return nil, errHelper(app, conn, fmt.Sprintf("Invalid payload for openChat(shoud be userID): %s", message.Payload), err)
+		return errHelper(app, currentUserConnection.conn, fmt.Sprintf("Can't open a chat: invalid userID '%s'", message.Payload), err)
 	}
 
-	var chatClient *chat.Client
-	var ok bool
-	if chatClient, ok = app.Hub.GetClient(userID); !ok {
-		return nil, badRequestHelper(app, conn, message, fmt.Sprintf("user with id %d is offline", userID))
+	if _, ok := app.Hub.GetClient(userID); !ok {
+		return badRequestHelper(app, currentUserConnection.conn, message, fmt.Sprintf("user with id %d is offline", userID))
 	}
 
-	return chatClient, nil
+	chat, err := getChatHistory(app, currentUserConnection, userID, message) 
+	if err != nil {
+		return err
+	}
+
+	err = sendReply(app, currentUserConnection.conn, message, chat)
+	if err != nil {
+		return err
+	}
+
+	currentUserConnection.chatWithUserID = userID
+
+	app.InfoLog.Printf("Chat is open. id: '%d'", chat.ID)
+	return nil
+}
+
+func getChatHistory(app *application.Application, currentUserConnection *usersConnection, chatWithUserID int, message wsmodel.Message) (*model.Chat, error) {
+	chat, err := app.ForumData.GetChatMessagesByUsersIds(currentUserConnection.session.User.ID, chatWithUserID, 0, CHAT_MESSAGES_PORTION)
+	if errors.Is(err, model.ErrNoRecord) {
+		return createChat(app, currentUserConnection,chatWithUserID)
+	}
+	if err != nil {
+		return nil, errHelper(app, currentUserConnection.conn, "get the chat from DB failed", err)
+	}
+	if chat == nil {
+		return createChat(app, currentUserConnection,chatWithUserID)
+	}
+
+	return chat, nil
+}
+
+func createChat(app *application.Application, currentUserConnection *usersConnection, chatWithUserID int) (*model.Chat, error) {
+	chat, err := app.ForumData.CreatePrivatChat(currentUserConnection.session.User.ID, chatWithUserID)
+	if err != nil {
+		return nil, errHelper(app, currentUserConnection.conn, "creating a chat failed", err)
+	}
+	return chat, nil
 }
 
 // HandleChatWs handles websocket requests from the peer.
 func replySendPrivateMessage(app *application.Application, conn *websocket.Conn, sess *session.Session, currentChat *chat.Client, message wsmodel.Message) error {
-	
-	if hub, ok = app.Hub[chatID]; !ok {
-		errorhandle.ClientError(app, w, r, http.StatusBadRequest, fmt.Sprintf("wrong chatID %s", chatID))
-		return
-	}
-
-	conn, err := app.Upgrader.Upgrade(w, r, nil)
-	if err != nil {
-		errorhandle.ServerError(app, w, r, "Upgrade failed in "+logger.GetCurrentFuncName(), err)
-		return
-	}
-
-	app.InfoLog.Printf("connection to '%s' is upgraded to the WebSocket protocol", r.URL.Path)
-
-	client := &chat.Client{Hub: hub, Conn: conn, HubToClient: make(chan []byte, 256)}
-	client.RegisterToHub()
-
 	// Allow collection of memory referenced by the caller by doing all work in
 	// new goroutines.
-	go WritePump(app, client)
-	go ReadPump(app, client)
+	
 }
-
-

@@ -29,6 +29,7 @@ const (
 const POST_PREVIEW_LENGTH = 450
 
 const POSTS_ON_POSTSVIEW = 10
+const CHAT_MESSAGES_PORTION = 10
 
 const USER_IMAGES_DIR = "./images"
 
@@ -41,6 +42,7 @@ type usersConnection struct {
 	conn  *websocket.Conn
 	session    *session.Session
 	chatClient *chat.Client
+	chatWithUserID int
 }
 
 type (

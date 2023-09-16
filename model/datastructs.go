@@ -77,6 +77,7 @@ type Chat struct {
 	ID      int           `json:"id"`
 	Name    string        `json:"name"`
 	Type    string        `json:"type"`
+	Members map[int]*User `json:"members"`
 	Message []ChatMessage `json:"message"`
 }
 
@@ -150,7 +151,7 @@ func (c *Chat) String() string {
 	if c == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("chat id: %d | name: %s | type: %s  \n", c.ID, c.Name,c.Type)
+	return fmt.Sprintf("chat id: %d | name: %s | type: %s  \n", c.ID, c.Name, c.Type)
 }
 
 func (m *ChatMessage) String() string {
@@ -171,6 +172,6 @@ func (c *Comment) String() string {
 /*
 checkID must return true if a user with the given ID has to be added to the result of selection from DB
 */
-type IdChecker interface{
-	CheckID(id int)bool
+type IdChecker interface {
+	CheckID(id int) bool
 }

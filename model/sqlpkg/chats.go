@@ -10,34 +10,48 @@ import (
 	"forum/model"
 )
 
-func (f *ForumModel) CreatePrivatChat(name, userID int) (int, error) {
+func (f *ForumModel) CreatePrivatChat(userID1, userID2 int) (*model.Chat, error) {
 	q := `INSERT INTO chats (name, type) VALUES (?,?);`
+	name := fmt.Sprintf("%d-%d", userID1, userID2)
 	res, err := f.DB.Exec(q, name, 0)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 
 	id, err := res.LastInsertId()
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 
-	q = `INSERT INTO chat_members (chatID, userID) VALUES (?,?);`
-	_, err = f.DB.Exec(q, id, userID)
+	chatID := int(id)
+	err = f.AddUserToChat(chatID, userID1)
+	if err != nil {
+		return nil, err
+	}
+	err = f.AddUserToChat(chatID, userID2)
+	if err != nil {
+		return nil, err
+	}
+
+	return &model.Chat{ID: chatID, Name: name, Type: "0", Message: []model.ChatMessage{}}, nil
+}
+
+func (f *ForumModel) AddUserToChat(chatID, userID int) error {
+	q := `INSERT INTO chat_members (chatID, userID) VALUES (?,?);`
+	_, err := f.DB.Exec(q, chatID, userID)
 	if err != nil {
 		q = `DELETE FROM chats WHERE id=?`
-		_, errDel := f.DB.Exec(q, id)
+		_, errDel := f.DB.Exec(q, chatID)
 		if errDel != nil {
-			return 0, errDel
+			return errDel
 		}
-		return 0, err
+		return err
 	}
-
-	return int(id), nil
+	return nil
 }
 
 /*
-inserts a new chatvmessage into DB, returns an ID for the message
+inserts a new chat message into DB, returns an ID for the message
 */
 func (f *ForumModel) InsertChatMessage(chatID int, authorID int, content string, images []string, dateCreate time.Time) (int, error) {
 	var strOfImages sql.NullString
@@ -94,7 +108,7 @@ returns 'messageNumbers' messages with ids less than 'afterId' for the chat of t
 The messages are sorted by date of creation.
 If afterId and/or messageNumbers is less or equal to 0 it will ignore the conditions.
 */
-func (f *ForumModel) GetChatMessagesByUsersId(usrID1, usrID2 int, afterId int, messageNumbers int) (*model.Chat, error) {
+func (f *ForumModel) GetChatMessagesByUsersIds(usrID1, usrID2 int, afterId int, messageNumbers int) (*model.Chat, error) {
 	condition, arguments := createConditionSelectMessagesByUsersId(usrID1, usrID2, afterId)
 	query := createQuerySelectMessages(condition)
 	return f.execQuerySelectMessages(query, arguments, messageNumbers)
@@ -137,7 +151,6 @@ creates the query to select chat messages.
 Used in the GetChatMessagesByChatId and GetChatMessagesByUsersId function.
 */
 func createQuerySelectMessages(condition string) (query string) {
-	
 	query = `
 		SELECT  c.id, c.name, c.type, ms.content, ms.images, ms.dateCreate, mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName
 	    FROM chats c
@@ -178,10 +191,27 @@ func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, mess
 			break
 		}
 	}
+	for rows.Next() { // shearch for  all members of the chat
+		determinMessageAuthor(chat, messageCounter, authors)
+	}
 
 	if err := rows.Err(); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, model.ErrNoRecord
+		}
 		return nil, err
 	}
+
+	chat.Members = authors
+	// or
+	// members, err := f.getChatMembers(chat.ID)
+	// if errors.Is(err, sql.ErrNoRows) {
+	// 	chat.Members = map[int]*model.User{}
+	// }
+	// if err != nil {
+	// 	return nil, err
+	// }
+	// chat.Members = members
 
 	return chat, nil
 }
@@ -219,4 +249,33 @@ func determinMessageAuthor(chat *model.Chat, lastMessageIndex int, authors map[i
 	} else {
 		authors[author.ID] = author
 	}
+}
+
+func (f *ForumModel) getChatMembers(chatID int) (map[int]*model.User, error) {
+	q := `SELECT mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName 
+	      FROM chat_members mb  LEFT JOIN users u ON mb.userID=u.id	 WHERE mb.chatID=?  `
+	rows, err := f.DB.Query(q, chatID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	members := map[int]*model.User{}
+
+	for rows.Next() {
+		user := model.User{}
+		// SELECT  mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName
+		err := rows.Scan(&user.ID, &user.Name, &user.DateCreate, &user.Gender, &user.FirstName, &user.LastName)
+		if err != nil {
+			return nil, err
+		}
+
+		members[user.ID] = &user
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return members, nil
 }

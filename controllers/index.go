@@ -96,8 +96,6 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			currentConnection.chatClient = chat.NewClient(currentConnection.session.User, currentConnection.conn, app.Hub)
 		}
 
-		var currentChatWith int
-
 		ticker := time.NewTicker(pingPeriod) // TODO implement this
 		defer func() {
 			ticker.Stop()
@@ -111,6 +109,9 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 			return
 		}
+
+		go WritePump(app, client)
+		go ReadPump(app, client)
 		for {
 			var message wsmodel.Message
 			err := currentConnection.conn.ReadJSON(&message)
@@ -124,7 +125,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			}
 
 			if message.IsAuthentification() { // authentication repliers return the session as well
-				currentConnection, err = replierAuthenticators[message.Type](app, w, currentConnection, message)
+				err = replierAuthenticators[message.Type](app, w, currentConnection, message)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
