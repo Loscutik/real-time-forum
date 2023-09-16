@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"forum/application"
+	"forum/controllers/chat"
 	"forum/errorhandle"
 	"forum/model"
 	"forum/route/middleware/acl"
@@ -77,44 +78,53 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		pingPeriod = (pongWait * 9) / 10 // Send pings to peer with this period. Must be less than pongWait.
 	)
 	return func(w http.ResponseWriter, r *http.Request) {
-		sess, err := session.Get(app, w, r)
+		var currentConnection *usersConnection
+		var err error
+
+		currentConnection.session, err = session.Get(app, w, r)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "getting a session failed", err)
 			return
 		}
 
-		conn, err := app.Upgrader.Upgrade(w, r, nil)
+		currentConnection.conn, err = app.Upgrader.Upgrade(w, r, nil)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
 			return
 		}
+		if currentConnection.session.IsLoggedin() {
+			currentConnection.chatClient = chat.NewClient(currentConnection.session.User, currentConnection.conn, app.Hub)
+		}
+
+		var currentChatWith int
+
 		ticker := time.NewTicker(pingPeriod) // TODO implement this
 		defer func() {
 			ticker.Stop()
-			conn.Close()
+			currentConnection.conn.Close()
 			app.InfoLog.Printf("connection to '%s' is closed", r.URL.Path)
 		}()
 
-		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
+		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", currentConnection.conn, r.URL.Path)
 
-		err = sendSession(app, conn, sess)
+		err = sendSession(app, currentConnection)
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 			return
 		}
 		for {
 			var message wsmodel.Message
-			err := conn.ReadJSON(&message)
-			//TODO del fmt.Printf("message: %s,  err: %#v\n", message, err)
+			err := currentConnection.conn.ReadJSON(&message)
+			// TODO del fmt.Printf("message: %s,  err: %#v\n", message, err)
 			if err != nil {
 				if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
-					app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", conn, conn.LocalAddr(), err)
+					app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", currentConnection.conn, currentConnection.conn.LocalAddr(), err)
 				}
-				app.InfoLog.Printf("websocket connection '%p' to '%s' is closing: %#v", conn, conn.LocalAddr(), err)
+				app.InfoLog.Printf("websocket connection '%p' to '%s' is closing: %#v", currentConnection.conn, currentConnection.conn.LocalAddr(), err)
 				return
 			}
 
 			if message.IsAuthentification() { // authentication repliers return the session as well
-				sess, err = replierAuthenticators[message.Type](app, w, conn, sess, message)
+				currentConnection, err = replierAuthenticators[message.Type](app, w, currentConnection, message)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
@@ -126,7 +136,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 					continue
 				}
 
-				err := replier(app, conn, sess, message)
+				err := replier(app, currentConnection, message)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					return
 				}
@@ -189,17 +199,16 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 	return
 }
 
-func sendSession(app *application.Application, conn *websocket.Conn, sess *session.Session) error {
-
-	message, err := wsmodel.CreateMessage(wsmodel.CurrentSession, "success", sess)
+func sendSession(app *application.Application, currConn *usersConnection) error {
+	message, err := wsmodel.CreateMessage(wsmodel.CurrentSession, "success", currConn.session)
 	if err != nil {
-		return errCreateMessage(app, conn, err)
+		return errCreateMessage(app, currConn.conn, err)
 	}
 
-	if err = conn.WriteJSON(message); err != nil {
-		return errWriteJSON(app, conn, err)
+	if err = currConn.conn.WriteJSON(message); err != nil {
+		return errWriteJSON(app, currConn.conn, err)
 	}
 
-	app.InfoLog.Printf("Websocket: send a session message. Status: %s, user: %s", sess.GetStatus(), sess.User)
+	app.InfoLog.Printf("Websocket: send a session message. Status: %s, user: %s", currConn.session.GetStatus(), currConn.session.User)
 	return nil
 }

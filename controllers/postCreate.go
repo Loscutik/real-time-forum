@@ -7,7 +7,6 @@ import (
 
 	"forum/application"
 	"forum/model"
-	"forum/session"
 	"forum/wsmodel"
 	"forum/wsmodel/parse"
 
@@ -15,33 +14,33 @@ import (
 )
 
 // Proccess the post creation
-func replyNewPost(app *application.Application, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) error {
-	err := checkLoggedStatus(app, conn, message, sess)
+func replyNewPost(app *application.Application, currentUserConnection *usersConnection, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currentUserConnection, message)
 	if err != nil {
 		return err
 	}
 
 	postData, err := parse.PayloadToPost(message.Payload)
 	if err != nil {
-		return errHelper(app, conn, fmt.Sprintf("Invalid payload for a new post: %s", message.Payload), err)
+		return errHelper(app, currentUserConnection.conn, fmt.Sprintf("Invalid payload for a new post: %s", message.Payload), err)
 	}
 
 	errmessage := postData.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, conn, message, errmessage)
+		return badRequestHelper(app, currentUserConnection.conn, message, errmessage)
 	}
 
-	err = savePostToDB(app, conn, postData, sess.User.ID)
+	err = savePostToDB(app, currentUserConnection.conn, postData, currentUserConnection.session.User.ID)
 	if err != nil {
 		return err
 	}
 
-	posts, err := getPosts(app, conn, sess, 0, POSTS_ON_POSTSVIEW)
+	posts, err := getPosts(app, currentUserConnection.conn, currentUserConnection.session.User.ID, 0, POSTS_ON_POSTSVIEW)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, conn, message, posts)
+	err = sendReply(app, currentUserConnection.conn, message, posts)
 	if err != nil {
 		return err
 	}

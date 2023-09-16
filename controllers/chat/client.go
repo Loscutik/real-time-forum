@@ -8,8 +8,6 @@ import (
 
 // Client is a middleman between the websocket connection and the hub.
 type Client struct {
-	Hub *Hub
-
 	user *model.User
 
 	// The websocket connection.
@@ -18,13 +16,18 @@ type Client struct {
 	receivedMessages chan []byte
 }
 
-// RegisterToHub registers the client to its hub
-func (c *Client) RegisterToHub() {
-	c.Hub.register <- c
+func NewClient(user *model.User, conn *websocket.Conn, hub *Hub) *Client {
+	client := &Client{user: user, Conn: conn, receivedMessages: make(chan []byte, 256)}
+	client.RegisterToHub(hub)
+	return client
 }
 
 // RegisterToHub registers the client to its hub
-func (c *Client) UnRegisterFromHub() {
-	c.Hub.unregister <- c
+func (c *Client) RegisterToHub(hub *Hub) {
+	hub.register <- c
 }
 
+// RegisterToHub registers the client to its hub
+func (c *Client) UnRegisterFromHub(hub *Hub) {
+	hub.unregister <- c
+}

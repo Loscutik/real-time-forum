@@ -46,3 +46,10 @@ func (h *Hub) Run() {
 		}
 	}
 }
+
+func (h *Hub)GetClient(userID int) (*Client, bool) {
+	client,ok:= h.clients[userID]
+	return client,ok
+}
+
+

@@ -20,7 +20,7 @@ func (f *ForumModel) GetAllUsers() ([]*model.User, error) {
 /*
 returns list of all users in DB
 */
-func (f *ForumModel) GetOnlineUsers() ([]*model.User, error) {
+func (f *ForumModel) GetOnlineUsers(userIDs []int) ([]*model.User, error) {
 	return f.getUsersByCondition(" WHERE  u.id IN (SELECT userID FROM usersessions) ")
 }
 

@@ -9,8 +9,8 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-func replyOnlineUsers(app *application.Application, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) error {
-	err := checkLoggedStatus(app, conn, message, sess)
+func replyOnlineUsers(app *application.Application, currentUserConnection *usersConnection, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currentUserConnection, message)
 	if err != nil {
 		return err
 	}
@@ -20,7 +20,7 @@ func replyOnlineUsers(app *application.Application, conn *websocket.Conn, sess *
 		return err
 	}
 
-	err = sendReply(app, conn, message, users)
+	err = sendReply(app, currentUserConnection.conn, message, users)
 	if err != nil {
 		return err
 	}

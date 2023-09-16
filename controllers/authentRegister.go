@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"forum/application"
+	"forum/controllers/chat"
 	"forum/model"
 	"forum/session"
 	"forum/wsmodel"
@@ -15,42 +16,45 @@ import (
 )
 
 // Process the register form
-func replyRegister(app *application.Application, w http.ResponseWriter, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) (*session.Session, error) {
-	_, err := sess.Tidy(app)
+func replyRegister(app *application.Application, w http.ResponseWriter,  currentUserConnection *usersConnection, message wsmodel.Message) error {
+	sessionStatus, err := currentUserConnection.session.Tidy(app)
 	if err != nil {
-		return sess, errHelper(app, conn, "invalid session status", err)
+		return errHelper(app, currentUserConnection.conn, "invalid session status", err)
 	}
-	if sess.IsLoggedin() {
-		return sess, errHelper(app, conn, "register is forbidden", errors.New("a user has already logged in"))
+	if sessionStatus == session.Loggedin {
+		return errHelper(app, currentUserConnection.conn, "register is forbidden", errors.New("a user has already logged in"))
 	}
 
 	userCredentials, err := parse.PayloadToUserCredential(message.Payload)
 	if err != nil {
-		return sess, errHelper(app, conn, fmt.Sprintf("Invalid payload for user credential '%s'", message.Payload), err)
+		return errHelper(app, currentUserConnection.conn, fmt.Sprintf("Invalid payload for user credential '%s'", message.Payload), err)
 	}
 
 	errmessage := userCredentials.Validate()
 	if errmessage != "" {
-		return sess, badRequestHelper(app, conn, message, errmessage)
+		return badRequestHelper(app, currentUserConnection.conn, message, errmessage)
 	}
 
-	user, err := saveUserToDB(app, conn, userCredentials, message)
+	user, err := saveUserToDB(app, currentUserConnection.conn, userCredentials, message)
 	if err != nil {
-		return sess, err
+		return err
 	}
 
 	newSess, err := session.New(app, w, user)
 	if err != nil {
-		return sess, errHelper(app, conn, "session creation failed", err)
+		return errHelper(app, currentUserConnection.conn, "session creation failed", err)
 	}
 
-	err = sendReply(app, conn, message, newSess)
+	err = sendReply(app, currentUserConnection.conn, message, newSess)
 	if err != nil {
-		return sess, err
+		return err
 	}
 
 	app.InfoLog.Printf("User '%s'--'%s' signed up and logged in", user.Name, user.Email)
-	return newSess, nil
+
+	currentUserConnection.session = newSess
+	currentUserConnection.chatClient = chat.NewClient(newSess.User, currentUserConnection.conn, app.Hub)
+	return nil
 }
 
 func saveUserToDB(app *application.Application, conn *websocket.Conn, userCredentials wsmodel.UserCredentials, message wsmodel.Message) (*model.User, error) {

@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"forum/application"
+	"forum/controllers/chat"
 	"forum/session"
 	"forum/wsmodel"
 
@@ -36,9 +37,15 @@ const (
 	MaxUploadSize     = 10 * MaxFileUploadSize // 10 files by 20MB
 )
 
+type usersConnection struct {
+	conn  *websocket.Conn
+	session    *session.Session
+	chatClient *chat.Client
+}
+
 type (
-	replierAuthenticator func(*application.Application, http.ResponseWriter, *websocket.Conn, *session.Session, wsmodel.Message) (*session.Session, error)
-	replier              func(*application.Application, *websocket.Conn, *session.Session, wsmodel.Message) error
+	replierAuthenticator func(*application.Application, http.ResponseWriter, *usersConnection, wsmodel.Message)  error
+	replier              func(*application.Application, *usersConnection, wsmodel.Message) error
 )
 
 var (

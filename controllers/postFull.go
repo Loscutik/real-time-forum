@@ -1,16 +1,12 @@
 package controllers
 
 import (
-	"errors"
 	"fmt"
 
 	"forum/application"
 	"forum/model"
-	"forum/session"
 	"forum/wsmodel"
 	"forum/wsmodel/parse"
-
-	"github.com/gorilla/websocket"
 )
 
 func createPostsPreview(posts []*model.Post) {
@@ -27,42 +23,27 @@ func createPostsPreview(posts []*model.Post) {
 	}
 }
 
-func replyFullPostAndComments(app *application.Application, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) error {
-	err := checkLoggedStatus(app, conn, message, sess)
+func replyFullPostAndComments(app *application.Application, currentUserConnection *usersConnection, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currentUserConnection, message)
 	if err != nil {
 		return err
 	}
 
 	postId, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
-		return errHelper(app, conn, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
+		return errHelper(app, currentUserConnection.conn, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
 	}
 
-	post, err := getPostFromDB(app, conn, postId, sess, message) // TODO should it close the connection if a post with the given ID wasn't found?
+	post, err := getPost(app, currentUserConnection.conn, postId, currentUserConnection.session.User.ID, message) // TODO should it close the connection if a post with the given ID wasn't found?
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, conn, message, post)
+	err = sendReply(app, currentUserConnection.conn, message, post)
 	if err != nil {
 		return err
 	}
 
 	app.InfoLog.Printf("Post is sent. id: '%d'", post.ID)
 	return nil
-}
-
-func getPostFromDB(app *application.Application, conn *websocket.Conn, postId int, sess *session.Session, message wsmodel.Message) (*model.Post, error) {
-	post, err := app.ForumData.GetPostByID(postId, sess.User.ID)
-	if errors.Is(err, model.ErrNoRecord) {
-		return nil, badRequestHelper(app, conn, message, fmt.Sprintf("cannot find a post with id '%d'", postId))
-	}
-	if err != nil {
-		return nil, errHelper(app, conn, "get post from DB failed", err)
-	}
-	if post == nil {
-		return nil, badRequestHelper(app, conn, message, fmt.Sprintf("cannot find a post with id '%d'", postId))
-	}
-
-	return post, nil
 }

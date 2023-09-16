@@ -1,18 +1,10 @@
 package controllers
 
 import (
-	"encoding/json"
 	"fmt"
-	"net/http"
-	"strconv"
 	"time"
 
 	"forum/application"
-	"forum/errorhandle"
-	"forum/logger"
-	"forum/model"
-	"forum/route/middleware/acl"
-	"forum/session"
 	"forum/wsmodel"
 	"forum/wsmodel/parse"
 
@@ -20,33 +12,33 @@ import (
 )
 
 // proccess the comment creation: adds the commnet to DB and replyes with the full post
-func replyNewComment(app *application.Application, conn *websocket.Conn, sess *session.Session, message wsmodel.Message) error {
-	err := checkLoggedStatus(app, conn, message, sess)
+func replyNewComment(app *application.Application, currentUserConnection *usersConnection, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currentUserConnection, message)
 	if err != nil {
 		return err
 	}
 
 	comment, err := parse.PayloadToComment(message.Payload)
 	if err != nil {
-		return errHelper(app, conn, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
+		return errHelper(app, currentUserConnection.conn, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
 	}
 
 	errmessage := comment.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, conn, message, errmessage)
+		return badRequestHelper(app, currentUserConnection.conn, message, errmessage)
 	}
 
-	err = saveCommentToDB(app, conn, comment, sess.User.ID)
+	err = saveCommentToDB(app, currentUserConnection.conn, comment, currentUserConnection.session.User.ID)
 	if err != nil {
 		return err
 	}
 
-	post, err := getPostFromDB(app, conn, comment.PostID, sess, message)
+	post, err := getPost(app, currentUserConnection.conn, comment.PostID, currentUserConnection.session.User.ID, message)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, conn, message, post)
+	err = sendReply(app, currentUserConnection.conn, message, post)
 	if err != nil {
 		return err
 	}
@@ -67,6 +59,7 @@ func saveCommentToDB(app *application.Application, conn *websocket.Conn, comment
 }
 
 // Delete the comment -not WS version
+/*
 func DeleteComment(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var id int
@@ -127,3 +120,4 @@ func DeleteComment(app *application.Application) http.HandlerFunc {
 		json.NewEncoder(w).Encode(map[string]string{"status": "success", "redirect": fmt.Sprintf("/post/%v", comment.PostID)})
 	}
 }
+*/

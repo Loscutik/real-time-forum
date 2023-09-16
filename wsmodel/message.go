@@ -1,0 +1,86 @@
+package wsmodel
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+)
+
+const (
+	CurrentSession             = "currentSession"
+	ERROR                      = "ERROR"
+	RegisterRequest            = "registerRequest"
+	RegisterReply              = "registerReply"
+	LoginRequest               = "loginRequest"
+	LoginReply                 = "loginReply"
+	LogoutRequest              = "logoutRequest"
+	LogoutReply                = "logoutReply"
+	PostsPortionRequest        = "PostsPortionRequest"
+	PostsPortionReply          = "PostsPortionReply"
+	FullPostAndCommentsRequest = "fullPostAndCommentsRequest"
+	FullPostAndCommentsReply   = "fullPostAndCommentsReply"
+	NewPostRequest             = "newPostRequest"
+	NewPostReply               = "newPostReply"
+	NewCommentRequest          = "newCommentRequest"
+	NewCommentReply            = "newCommentReply"
+	OnlineUsersRequest         = "onlineUsersRequest"
+	OnlineUsersReply           = "onlineUsersReply"
+
+	/*
+		10) chatHistoryRequest (Client to server, to see past sent messages)
+		11) chatHistoryReply (Server to client)
+		12) outgoingMessage (Client to server)
+		13) incomingMessage (Server to client)
+	*/
+)
+
+var ErrWarning = errors.New("Warning")
+
+type Message struct {
+	Type    string          `json:"type"`
+	Payload json.RawMessage `json:"payload"`
+}
+
+func (m *Message) String() string {
+	if m == nil {
+		return "nil"
+	}
+	return fmt.Sprintf("Type: %s | Payload: %s\n", m.Type, m.Payload)
+}
+
+func (m *Message) IsAuthentification() bool {
+	return strings.HasPrefix(m.Type, "login") || strings.HasPrefix(m.Type, "logout") || strings.HasPrefix(m.Type, "register")
+}
+
+func (m *Message) CreateMessageReply(result string, data any) (Message, error) { //TODO rename it to CreateReplyToRequestMessage
+	messageType, ok := strings.CutSuffix(m.Type, "Request")
+	if !ok {
+		return Message{}, fmt.Errorf("bad request message type: %s", m.Type)
+	}
+	messageType += "Reply"
+
+	return CreateMessage(messageType, result, data)
+}
+
+func CreateMessage(messageType string, result string, data any) (Message, error) {
+	payload, err := json.Marshal(Payload{Result: result, Data: data})
+	if err != nil {
+		return Message{}, err
+	}
+	fmt.Printf("message to send: type: %s  |  payload:  %s\n", messageType, payload)
+	message := Message{
+		Type:    messageType,
+		Payload: payload,
+	}
+	return message, nil
+}
+
+type Payload struct {
+	Result string `json:"result"`
+	Data   any    `json:"data,omitempty"` // TODO ? would be better to get 'null' in JS
+}
+
+func validateField(field string) bool {
+	return strings.TrimSpace(field) == "" || field == "undefined"
+}
