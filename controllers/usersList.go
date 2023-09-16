@@ -3,7 +3,6 @@ package controllers
 import (
 	"forum/application"
 	"forum/model"
-	"forum/session"
 	"forum/wsmodel"
 
 	"github.com/gorilla/websocket"
@@ -15,7 +14,7 @@ func replyOnlineUsers(app *application.Application, currentUserConnection *users
 		return err
 	}
 
-	users, err := getUsers(app, conn, sess)
+	users, err := getUsers(app, currentUserConnection.conn)
 	if err != nil {
 		return err
 	}
@@ -28,8 +27,8 @@ func replyOnlineUsers(app *application.Application, currentUserConnection *users
 	return nil
 }
 
-func getUsers(app *application.Application, conn *websocket.Conn, sess *session.Session) ([]*model.User, error) {
-	users, err := app.ForumData.GetOnlineUsers()
+func getUsers(app *application.Application, conn *websocket.Conn) ([]*model.User, error) {
+	users, err := app.ForumData.GetOnlineUsers(app.Hub)
 	if err != nil {
 		return nil, errHelper(app, conn, "getting users from DB failed", err)
 	}

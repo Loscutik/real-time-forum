@@ -18,10 +18,33 @@ func (f *ForumModel) GetAllUsers() ([]*model.User, error) {
 }
 
 /*
-returns list of all users in DB
+returns list of users in DB whose ID is a key of the given map 
 */
-func (f *ForumModel) GetOnlineUsers(userIDs []int) ([]*model.User, error) {
-	return f.getUsersByCondition(" WHERE  u.id IN (SELECT userID FROM usersessions) ")
+func (f *ForumModel) GetOnlineUsers(userIDs model.IdChecker) ([]*model.User, error) {
+	q := `SELECT ` + ConstFields + ` FROM users u `
+	rows, err := f.DB.Query(q)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var users []*model.User
+	for rows.Next() {
+		user := &model.User{}
+		err := rows.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName)
+		if err != nil {
+			return nil, err
+		}
+		if  userIDs.CheckID(user.ID) {
+			users = append(users, user)
+		}
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return users, nil
 }
 
 func (f *ForumModel) getUsersByCondition(condition string) ([]*model.User, error) {

@@ -167,3 +167,10 @@ func (c *Comment) String() string {
 	}
 	return fmt.Sprintf("comment id: %d | Comment Message: \n%s\n", c.ID, c.Message.String())
 }
+
+/*
+checkID must return true if a user with the given ID has to be added to the result of selection from DB
+*/
+type IdChecker interface{
+	CheckID(id int)bool
+}

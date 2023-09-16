@@ -6,7 +6,7 @@ type Hub struct {
 	clients map[int]*Client
 
 	// Inbound messages from the clients.
-	//clientToHub chan []byte
+	// clientToHub chan []byte
 
 	// register requests from the clients.
 	register chan *Client
@@ -34,22 +34,25 @@ func (h *Hub) Run() {
 				delete(h.clients, client.user.ID)
 				close(client.receivedMessages)
 			}
-		// case message := <-h.clientToHub:
-		// 	for client := range h.clients {
-		// 		select {
-		// 		case client.HubToClient <- message:
-		// 		default:
-		// 			close(client.HubToClient)
-		// 			delete(h.clients, client)
-		// 		}
-		// 	}
+			// case message := <-h.clientToHub:
+			// 	for client := range h.clients {
+			// 		select {
+			// 		case client.HubToClient <- message:
+			// 		default:
+			// 			close(client.HubToClient)
+			// 			delete(h.clients, client)
+			// 		}
+			// 	}
 		}
 	}
 }
 
-func (h *Hub)GetClient(userID int) (*Client, bool) {
-	client,ok:= h.clients[userID]
-	return client,ok
+func (h *Hub) GetClient(userID int) (*Client, bool) {
+	client, ok := h.clients[userID]
+	return client, ok
 }
 
-
+func (h *Hub) CheckID(userID int) bool {
+	_, ok := h.clients[userID]
+	return ok
+}

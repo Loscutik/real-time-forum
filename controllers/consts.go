@@ -64,3 +64,4 @@ var (
 )
 
 var ErrNoPost = errors.New("could not find post") // TODO Naming:  perhaps ErrMissedPost would be better
+
