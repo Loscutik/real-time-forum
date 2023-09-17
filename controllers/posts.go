@@ -5,19 +5,20 @@ import (
 	"strconv"
 
 	"forum/application"
+	"forum/controllers/chat"
 	"forum/wsmodel"
 	"forum/wsmodel/parse"
 )
 
-func replyPosts(app *application.Application, currentUserConnection *usersConnection, message wsmodel.Message) error {
-	err := checkLoggedStatus(app, currentUserConnection, message)
+func replyPosts(app *application.Application, currentClient *chat.Client, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currentClient, message)
 	if err != nil {
 		return err
 	}
 
 	portion, err := parse.PayloadToPostPortions(message.Payload)
 	if err != nil {
-		return errHelper(app, currentUserConnection, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
+		return errHelper(app, currentClient, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
 	}
 
 	postNumbers, err := strconv.Atoi(portion.PostsNumbers)
@@ -25,12 +26,12 @@ func replyPosts(app *application.Application, currentUserConnection *usersConnec
 		postNumbers = POSTS_ON_POSTSVIEW
 	}
 
-	posts, err := getPosts(app, currentUserConnection,  portion.AfterID, postNumbers)
+	posts, err := getPosts(app, currentClient, portion.AfterID, postNumbers)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, currentUserConnection, message, posts)
+	err = sendReply(app, currentClient, message, posts)
 	if err != nil {
 		return err
 	}

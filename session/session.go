@@ -1,4 +1,3 @@
-// TODO remove  sending error messages to client, has to just return an error.
 package session
 
 import (
@@ -48,7 +47,7 @@ func (s *Session) IsLoggedin() bool {
 }
 
 /*
-checks if a loggedin session is expired and change the session status 
+checks if a loggedin session is expired and change the session status
 or if the session is expired then delete the session and change the session status to loggedout.
 Returns the new status of the session.
 */

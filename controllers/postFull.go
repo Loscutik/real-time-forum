@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"forum/application"
+	"forum/controllers/chat"
 	"forum/model"
 	"forum/wsmodel"
 	"forum/wsmodel/parse"
@@ -23,23 +24,23 @@ func createPostsPreview(posts []*model.Post) {
 	}
 }
 
-func replyFullPostAndComments(app *application.Application, currentUserConnection *usersConnection, message wsmodel.Message) error {
-	err := checkLoggedStatus(app, currentUserConnection, message)
+func replyFullPostAndComments(app *application.Application, currentClient *chat.Client, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currentClient, message)
 	if err != nil {
 		return err
 	}
 
 	postId, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
-		return errHelper(app, currentUserConnection, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
+		return errHelper(app, currentClient, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
 	}
 
-	post, err := getPost(app, currentUserConnection, postId, message) // TODO should it close the connection if a post with the given ID wasn't found?
+	post, err := getPost(app, currentClient, postId, message) // TODO should it close the connection if a post with the given ID wasn't found?
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, currentUserConnection, message, post)
+	err = sendReply(app, currentClient, message, post)
 	if err != nil {
 		return err
 	}

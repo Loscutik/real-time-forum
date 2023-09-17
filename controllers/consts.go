@@ -5,11 +5,7 @@ import (
 	"net/http"
 
 	"forum/application"
-	"forum/controllers/chat"
-	"forum/session"
 	"forum/wsmodel"
-
-	"github.com/gorilla/websocket"
 )
 
 // form fields
@@ -28,8 +24,10 @@ const (
 
 const POST_PREVIEW_LENGTH = 450
 
-const POSTS_ON_POSTSVIEW = 10
-const CHAT_MESSAGES_PORTION = 10
+const (
+	POSTS_ON_POSTSVIEW    = 10
+	CHAT_MESSAGES_PORTION = 10
+)
 
 const USER_IMAGES_DIR = "./images"
 
@@ -38,15 +36,8 @@ const (
 	MaxUploadSize     = 10 * MaxFileUploadSize // 10 files by 20MB
 )
 
-type usersConnection struct {
-	conn  *websocket.Conn
-	session    *session.Session
-	chatClient *chat.Client
-	chatWithUserID int
-}
-
 type (
-	replierAuthenticator func(*application.Application, http.ResponseWriter, *usersConnection, wsmodel.Message)  error
+	replierAuthenticator func(*application.Application, http.ResponseWriter, *usersConnection, wsmodel.Message) error
 	replier              func(*application.Application, *usersConnection, wsmodel.Message) error
 )
 
@@ -66,4 +57,3 @@ var (
 )
 
 var ErrNoPost = errors.New("could not find post") // TODO Naming:  perhaps ErrMissedPost would be better
-

@@ -78,10 +78,9 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		pingPeriod = (pongWait * 9) / 10 // Send pings to peer with this period. Must be less than pongWait.
 	)
 	return func(w http.ResponseWriter, r *http.Request) {
-		var currentConnection *usersConnection
 		var err error
 
-		currentConnection.session, err = session.Get(app, w, r)
+		session, err := session.Get(app, w, r)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "getting a session failed", err)
 			return
@@ -92,9 +91,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
 			return
 		}
-		if currentConnection.session.IsLoggedin() {
-			currentConnection.chatClient = chat.NewClient(currentConnection.session.User, currentConnection.conn, app.Hub)
-		}
+		currentConnection.chatClient = chat.NewClient(currentConnection.session.User, currentConnection.conn, app.Hub)
 
 		ticker := time.NewTicker(pingPeriod) // TODO implement this
 		defer func() {
@@ -105,12 +102,12 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 
 		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", currentConnection.conn, r.URL.Path)
 
+		go WritePump(app, currentConnection.chatClient)
 		err = sendSession(app, currentConnection)
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 			return
 		}
 
-		go WritePump(app, currentConnection.chatClient)
 		// go ReadPump(app, client)
 		for {
 			var message wsmodel.Message

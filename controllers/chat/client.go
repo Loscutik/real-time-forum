@@ -8,16 +8,18 @@ import (
 
 // Client is a middleman between the websocket connection and the hub.
 type Client struct {
-	user *model.User
+	User *model.User
 
 	// The websocket connection.
 	Conn *websocket.Conn
 	// Buffered channel of received messages.
 	ReceivedMessages chan []byte
+
+	OpenedChatWithUserID int
 }
 
 func NewClient(user *model.User, conn *websocket.Conn, hub *Hub) *Client {
-	client := &Client{user: user, Conn: conn, ReceivedMessages: make(chan []byte, 256)}
+	client := &Client{User: user, Conn: conn, ReceivedMessages: make(chan []byte, 256)}
 	client.RegisterToHub(hub)
 	return client
 }

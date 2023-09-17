@@ -51,7 +51,7 @@ func ReadPump(app *application.Application, c *chat.Client) {
 			break
 		}
 		message = bytes.TrimSpace(bytes.Replace(message, newline, space, -1))
-	//	c.SendMessageToHub(message)
+		//	c.SendMessageToHub(message)
 	}
 }
 

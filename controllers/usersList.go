@@ -2,22 +2,23 @@ package controllers
 
 import (
 	"forum/application"
+	"forum/controllers/chat"
 	"forum/model"
 	"forum/wsmodel"
 )
 
-func replyOnlineUsers(app *application.Application, currentUserConnection *usersConnection, message wsmodel.Message) error {
-	err := checkLoggedStatus(app, currentUserConnection, message)
+func replyOnlineUsers(app *application.Application, currentClient *chat.Client, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currentClient, message)
 	if err != nil {
 		return err
 	}
 
-	users, err := getUsers(app, currentUserConnection)
+	users := getOnlineUsers(app)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, currentUserConnection, message, users)
+	err = sendReply(app, currentClient, message, users)
 	if err != nil {
 		return err
 	}
@@ -25,11 +26,13 @@ func replyOnlineUsers(app *application.Application, currentUserConnection *users
 	return nil
 }
 
-func getUsers(app *application.Application, currentUserConnection *usersConnection) ([]*model.User, error) {
-	users, err := app.ForumData.GetOnlineUsers(app.Hub)
-	if err != nil {
-		return nil, errHelper(app, currentUserConnection, "getting users from DB failed", err)
+func getOnlineUsers(app *application.Application) []*model.User {
+	users := make([]*model.User, 0, len(app.Hub.Clients))
+	for client := range app.Hub.Clients {
+		if client.User != nil {
+			users = append(users, client.User)
+		}
 	}
 
-	return users, nil
+	return users
 }
