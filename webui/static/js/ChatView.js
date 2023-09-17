@@ -17,4 +17,8 @@ export default class ChatView {
     scrollToChatBottom = () => {
         this.DOMElements.chatMessagesWrapper.scrollTop = this.DOMElements.chatMessagesWrapper.scrollHeight;
     }
+
+    setChatUsername = (username) => {
+        this.DOMElements.chatTitle.textContent = "Chat with " + username;
+    }
 }

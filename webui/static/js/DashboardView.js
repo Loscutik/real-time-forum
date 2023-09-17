@@ -7,18 +7,20 @@ export default class DashboardView {
         this.DOMElements = DOMElements;
         this.switchView = switchView;
         this.webSocketManager = webSocketManager;
-        this.currentSessionUsername = "";
+
         this.webSocketManager.on("fullPostAndCommentsReply", this.handleFullPostReceived);
         this.webSocketManager.on("newPostReply", this.handleNewPostReply);
         this.webSocketManager.on("onlineUsersReply", this.handleOnlineUsersReceived)
 
         this.childViews = {
-            postsList: new PostsListView(this.DOMElements, this.switchChildView, this.webSocketManager),
-            fullPost: new FullPostView(this.DOMElements, this.switchChildView, this.webSocketManager),
-            chat: new ChatView(this.DOMElements, this.switchChildView, this.webSocketManager)
+            "postsList": new PostsListView(this.DOMElements, this.switchChildView, this.webSocketManager),
+            "fullPost": new FullPostView(this.DOMElements, this.switchChildView, this.webSocketManager),
+            "chat": new ChatView(this.DOMElements, this.switchChildView, this.webSocketManager)
         }
 
+        this.viewStack = [];
         this.currentChildView = null;
+        this.currentSessionUsername = "";
     }
 
     show() {
@@ -29,7 +31,7 @@ export default class DashboardView {
         this.DOMElements.logOutButton.addEventListener("click", this.handleLogOutClick);
         this.DOMElements.createNewPostModal.addEventListener("hidden.bs.modal", this.clearNewPostForm);
         this.DOMElements.createNewPostForm.addEventListener("submit", this.handleSubmittingNewPost);
-        Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPostsListView));
+        Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPreviousView));
         this.switchChildView("postsList");
         this.adjustSidebarPosition();
         this.webSocketManager.sendOnlineUsersRequest();
@@ -44,19 +46,32 @@ export default class DashboardView {
         this.DOMElements.logOutButton.removeEventListener("click", this.handleLogOutClick);
         this.DOMElements.createNewPostModal.removeEventListener("hidden.bs.modal", this.clearNewPostForm);
         this.DOMElements.createNewPostForm.removeEventListener("submit", this.handleSubmittingNewPost);
-        Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.removeEventListener("click", this.switchToPostsListView));
+        Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.removeEventListener("click", this.switchToPreviousView));
     }
 
     switchChildView = (viewName) => {
         if (this.currentChildView) {
             this.currentChildView.hide();
         }
+
+        if (this.viewStack[this.viewStack.length - 1] !== viewName) {
+            this.viewStack.push(viewName);
+        }
+        
         this.currentChildView = this.childViews[viewName];
         this.currentChildView.show();
     }
 
-    switchToPostsListView = () => {
-        this.switchChildView("postsList");
+    switchToPreviousView = () => {
+        if (this.viewStack.length <= 1) {
+            return
+        }
+
+        this.viewStack.pop();
+
+        const previousViewName = this.viewStack[this.viewStack.length - 1]
+
+        this.switchChildView(previousViewName);
     }
 
     handleLogOutClick = () => {
@@ -64,12 +79,13 @@ export default class DashboardView {
     }
 
     updateAndShowPostsList = () => {
+        this.viewStack = [];
         this.childViews["postsList"].emptyPostsListAndGetTenNewestPosts();
         this.switchChildView("postsList");
     }
 
-    handleFullPostReceived = (event) => {
-        this.childViews["fullPost"].setFullPostData(event);
+    handleFullPostReceived = (payload) => {
+        this.childViews["fullPost"].setFullPostData(payload);
         this.switchChildView("fullPost");
     }
 
@@ -77,7 +93,7 @@ export default class DashboardView {
         if (payload.result !== "success") {
             return
         }
-        
+
         this.DOMElements.onlineUsersList.innerHTML = "";
 
         let hasOnlineUsers = false;
@@ -97,7 +113,7 @@ export default class DashboardView {
 
     generateOnlineUserHTML = (username) => {
         return `
-        <div class="onlineUser ps-2 pb-1 d-inline-flex align-items-center">
+        <div class="onlineUser ps-2 pb-1 d-inline-flex align-items-center" data-id=${username}>
             <div class="greenCircle"></div>
             <span>${username}</span>
         </div>`
@@ -109,7 +125,6 @@ export default class DashboardView {
     }
 
     showNoOnlineUsersText = () => {
-        console.log("Here");
         const noUsersHTML = `<div id="nooneOnlineText">No users online</div>`
         this.DOMElements.onlineUsersList.innerHTML += noUsersHTML;
     }
@@ -117,6 +132,7 @@ export default class DashboardView {
     handleOnlineUserClick = (event) => {
         const target = event.target.closest('.onlineUser');
         if (target) {
+            this.childViews.chat.setChatUsername(target.dataset.id);
             this.switchChildView("chat");
         }
     }
@@ -146,21 +162,21 @@ export default class DashboardView {
         this.webSocketManager.sendCreateNewPostRequest(postTheme, postText, postCategories);
     }
 
-    handleNewPostReply = (event) => {
-        if (event.result !== "success") {
+    handleNewPostReply = (payload) => {
+        if (payload.result !== "success") {
             return
         }
         const bsNewPostModal = bootstrap.Modal.getInstance(this.DOMElements.createNewPostModal);
         bsNewPostModal.hide();
 
         this.childViews["postsList"].resetPostsList();
-        this.childViews["postsList"].handleReceivedPostsPortion(event);
+        this.childViews["postsList"].handleReceivedPostsPortion(payload);
         this.switchChildView("postsList");
     }
 
     validateNewPostFormData = (postTheme, postText, postCategories) => {
         if (postCategories.length < 1) {
-            return { field: "newPostCategory", message: "Select at least 1 category for your post" };
+            return { field: "newPostCategoryWrapper", message: "Select at least 1 category for your post" };
         } else if (postTheme.trim() === "") {
             return { field: "newPostTitle", message: "Post title missing"};
         } else if (postText.trim() === "") {
@@ -174,7 +190,7 @@ export default class DashboardView {
     }
 
     cleanNewPostFormErrors() {
-        document.getElementById("newPostCategory").classList.remove("is-invalid")
+        document.getElementById("newPostCategoryWrapper").classList.remove("is-invalid")
         document.getElementById("newPostCategoryLabel").innerHTML = "Pick a category";
         document.getElementById("newPostTitle").classList.remove("is-invalid")
         document.getElementById("newPostTitleLabel").innerHTML = "Post title";

@@ -8,7 +8,7 @@ export default class LoginView {
   show() {
     this.DOMElements.loginRegisterWrapper.style.display = "block";
     this.DOMElements.loginContainer.classList.add("d-flex");
-    this.DOMElements.loginContainer.style.display = "block";
+    // this.DOMElements.loginContainer.style.display = "block";
     document.getElementById("loginUsername").focus();
     this.DOMElements.loginForm.addEventListener("submit", this.handleLoginFormSubmit);
     this.DOMElements.goToRegisterButton.addEventListener("click", this.handleGoToRegisterClick);
@@ -27,6 +27,16 @@ export default class LoginView {
 
   handleGoToRegisterClick = () => {
     this.switchView("register");
+  }
+
+  showLoginForm = () => {
+    this.DOMElements.loginSpinner.style.display = "none";
+    this.DOMElements.loginTitle.style.marginTop = "-12px";
+    setTimeout(() => {
+      this.DOMElements.loginWelcomeToText.style.opacity = "1";
+      this.DOMElements.loginForm.style.opacity = "1";
+      this.DOMElements.goToRegisterButton.style.opacity = "1";
+    }, 400)
   }
 
   unfocusLoginFields = () => {
@@ -90,7 +100,20 @@ export default class LoginView {
     document.getElementById('loginPassword').classList.remove("is-invalid");
   }
 
-  showLoggedOutMessage() {
+  hideLoadingScreen = () => {
+    this.DOMElements.loginTitle.style.transition = "none";
+    this.DOMElements.loginWelcomeToText.style.transition = "none";
+    this.DOMElements.loginForm.style.transition = "none";
+    this.DOMElements.goToRegisterButton.style.transition = "none";
+    this.DOMElements.loginSpinner.style.display = "none";
+    this.DOMElements.loginTitle.style.marginTop = "-12px";
+    this.DOMElements.loginWelcomeToText.style.opacity = "1";
+    this.DOMElements.loginForm.style.opacity = "1";
+    this.DOMElements.goToRegisterButton.style.opacity = "1";
+  }
+
+  showLoggedOutView = () => {
+    this.hideLoadingScreen();
     document.getElementById("loginWelcomeToTxt").setAttribute('hidden', '');
     document.getElementById("logoutSuccessMessage").removeAttribute("hidden");
   }

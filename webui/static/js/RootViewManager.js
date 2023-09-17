@@ -35,7 +35,7 @@ export function showLoginView() {
 function handleLogOut(payload) {
   if (payload.result === "success") {
     document.cookie = "forum_session_id=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    loginView.showLoggedOutMessage();
+    loginView.showLoggedOutView();
     switchView("login");
   }
 }
@@ -45,9 +45,13 @@ function handleExistingSession(payload) {
     return
   }
 
-  if (payload.data.User !== null) {
-    handleLoginReply(payload);
-  }
+  setTimeout(() => {
+    if (payload.data.User !== null) {
+      handleLoginReply(payload);
+    } else {
+      loginView.showLoginForm();
+    }
+  }, 250)
 }
 
 function handleLoginReply(payload) {

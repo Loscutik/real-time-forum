@@ -2,7 +2,11 @@ export const DOMElements = {
     loginRegisterWrapper: document.getElementById("loginRegisterWrapper"),
 
     loginContainer: document.getElementById("loginContainer"),
+    loginWelcomeToText: document.getElementById("loginWelcomeToTxt"),
+    loginTitle: document.getElementById("loginTitle"),
+    loginSpinner: document.getElementById("loginSpinner"),
     loginForm: document.getElementById("loginForm"),
+    loginUsernameInput: document.getElementById("loginUsername"),
     goToRegisterButton: document.getElementById("goToRegisterButton"),
 
     registerContainer: document.getElementById("registerContainer"),
@@ -35,6 +39,7 @@ export const DOMElements = {
     fullPostCommentsContainer: document.getElementById("fullPostCommentsContainer"),
 
     chatContainer: document.getElementById("chat-container"),
+    chatTitle: document.getElementById("chatTitle"),
     chatMessagesWrapper: document.getElementById("chatMessages"),
 
     createNewPostModal: document.getElementById("createPostModal"),
