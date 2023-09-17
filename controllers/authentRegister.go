@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"forum/application"
-	chat "forum/controllers/chat"
+	"forum/controllers/chat"
 	"forum/model"
 	"forum/session"
 	"forum/wsmodel"

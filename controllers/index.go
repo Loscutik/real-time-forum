@@ -7,6 +7,7 @@
 package controllers
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -204,9 +205,11 @@ func sendSession(app *application.Application, currConn *usersConnection) error 
 		return errCreateMessage(app, currConn, err)
 	}
 
-	if err = currConn.Client.Conn.WriteJSON(message); err != nil {
+	wsMessage, err := json.Marshal(message)
+	if err != nil {
 		return errMarshalJSON(app, currConn, err)
 	}
+	currConn.Client.WriteMessage(wsMessage)
 
 	app.InfoLog.Printf("Websocket: send a session message. Status: %s, user: %s", currConn.session.GetStatus(), currConn.session.User)
 	return nil

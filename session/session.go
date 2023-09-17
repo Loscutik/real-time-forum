@@ -78,7 +78,7 @@ func (s *Session) Tidy(app *application.Application) (LoginStatus, error) {
 		s.User = nil
 		return Notloggedin, nil
 	}
-	return Loggedin, nil
+	return  s.loginStatus , nil
 }
 
 func (s *Session) GetStatus() string {

@@ -68,7 +68,6 @@ func CreateMessage(messageType string, result string, data any) (Message, error)
 	if err != nil {
 		return Message{}, err
 	}
-	fmt.Printf("message to send: type: %s  |  payload:  %s\n", messageType, payload)
 	message := Message{
 		Type:    messageType,
 		Payload: payload,

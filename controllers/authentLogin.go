@@ -7,7 +7,7 @@ import (
 	"net/mail"
 
 	"forum/application"
-	chat "forum/controllers/chat"
+	"forum/controllers/chat"
 	"forum/model"
 	"forum/session"
 	"forum/wsmodel"
@@ -119,7 +119,6 @@ func replyLogout(app *application.Application, w http.ResponseWriter, currConnec
 	app.InfoLog.Printf("User '%s' logged out", currConnection.session.User.Name)
 
 	currConnection.session = newSess
-	currConnection.Client = nil
-
+	currConnection.Client.User = nil
 	return nil
 }

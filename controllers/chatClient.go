@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"bytes"
+	"fmt"
 	"time"
 
 	"forum/application"
@@ -82,12 +83,15 @@ func WritePump(app *application.Application, c *chat.Client) {
 				app.ErrLog.Printf("cannot create the NextWriter on the connenction %s : %v", c.Conn.LocalAddr(), err)
 				return
 			}
+			fmt.Printf("writing message: '%s'\n\n", message)
 			w.Write(message)
 
 			// Add queued chat messages to the current websocket message.
 			n := len(c.ReceivedMessages)
 			for i := 0; i < n; i++ {
-				w.Write(<-c.ReceivedMessages)
+				m := <-c.ReceivedMessages
+				fmt.Printf("writing message: '%s'\n\n", m)
+				w.Write(m)
 			}
 
 			if err := w.Close(); err != nil {
