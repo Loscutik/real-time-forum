@@ -13,11 +13,11 @@ type Client struct {
 	// The websocket connection.
 	Conn *websocket.Conn
 	// Buffered channel of received messages.
-	receivedMessages chan []byte
+	ReceivedMessages chan []byte
 }
 
 func NewClient(user *model.User, conn *websocket.Conn, hub *Hub) *Client {
-	client := &Client{user: user, Conn: conn, receivedMessages: make(chan []byte, 256)}
+	client := &Client{user: user, Conn: conn, ReceivedMessages: make(chan []byte, 256)}
 	client.RegisterToHub(hub)
 	return client
 }

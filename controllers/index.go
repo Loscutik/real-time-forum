@@ -110,8 +110,8 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		go WritePump(app, client)
-		go ReadPump(app, client)
+		go WritePump(app, currentConnection.chatClient)
+		//go ReadPump(app, client)
 		for {
 			var message wsmodel.Message
 			err := currentConnection.conn.ReadJSON(&message)

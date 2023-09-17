@@ -52,9 +52,11 @@ func sendReply(app *application.Application, conn *websocket.Conn, requestMessag
 		return errCreateMessage(app, conn, err)
 	}
 
+
 	if err = conn.WriteJSON(message); err != nil {
 		return errWriteJSON(app, conn, err)
 	}
+	
 
 	return nil
 }

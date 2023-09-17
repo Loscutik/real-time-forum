@@ -36,7 +36,7 @@ var (
 // reads from this goroutine.
 func ReadPump(app *application.Application, c *chat.Client) {
 	defer func() {
-		c.UnRegisterFromHub()
+		c.UnRegisterFromHub(app.Hub)
 		c.Conn.Close()
 	}()
 	c.Conn.SetReadLimit(maxMessageSize)
@@ -51,7 +51,7 @@ func ReadPump(app *application.Application, c *chat.Client) {
 			break
 		}
 		message = bytes.TrimSpace(bytes.Replace(message, newline, space, -1))
-		c.SendMessageToHub(message)
+	//	c.SendMessageToHub(message)
 	}
 }
 
@@ -68,7 +68,7 @@ func WritePump(app *application.Application, c *chat.Client) {
 	}()
 	for {
 		select {
-		case message, ok := <-c.HubToClient:
+		case message, ok := <-c.ReceivedMessages:
 			if !ok {
 				// The hub closed the channel.
 				c.Conn.WriteMessage(websocket.CloseMessage, []byte{})
@@ -85,10 +85,9 @@ func WritePump(app *application.Application, c *chat.Client) {
 			w.Write(message)
 
 			// Add queued chat messages to the current websocket message.
-			n := len(c.HubToClient)
+			n := len(c.ReceivedMessages)
 			for i := 0; i < n; i++ {
-				w.Write(newline)
-				w.Write(<-c.HubToClient)
+				w.Write(<-c.ReceivedMessages)
 			}
 
 			if err := w.Close(); err != nil {

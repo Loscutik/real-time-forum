@@ -279,3 +279,12 @@ func (f *ForumModel) getChatMembers(chatID int) (map[int]*model.User, error) {
 
 	return members, nil
 }
+
+func (f *ForumModel) DeleteChatMessage(id int) error {
+	q := `DELETE FROM chat_messages WHERE id=?`
+	_, err := f.DB.Exec(q, id)
+	if err != nil {
+		return err
+	}
+	return nil
+}

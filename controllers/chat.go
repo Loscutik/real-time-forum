@@ -86,5 +86,5 @@ func createChat(app *application.Application, currentUserConnection *usersConnec
 func replySendPrivateMessage(app *application.Application, conn *websocket.Conn, sess *session.Session, currentChat *chat.Client, message wsmodel.Message) error {
 	// Allow collection of memory referenced by the caller by doing all work in
 	// new goroutines.
-	
+	return nil
 }

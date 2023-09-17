@@ -32,7 +32,7 @@ func (h *Hub) Run() {
 		case client := <-h.unregister:
 			if _, ok := h.clients[client.user.ID]; ok {
 				delete(h.clients, client.user.ID)
-				close(client.receivedMessages)
+				close(client.ReceivedMessages)
 			}
 			// case message := <-h.clientToHub:
 			// 	for client := range h.clients {
