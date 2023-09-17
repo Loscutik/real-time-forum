@@ -7,8 +7,6 @@ import (
 	"forum/application"
 	"forum/wsmodel"
 	"forum/wsmodel/parse"
-
-	"github.com/gorilla/websocket"
 )
 
 // proccess the comment creation: adds the commnet to DB and replyes with the full post
@@ -20,25 +18,25 @@ func replyNewComment(app *application.Application, currentUserConnection *usersC
 
 	comment, err := parse.PayloadToComment(message.Payload)
 	if err != nil {
-		return errHelper(app, currentUserConnection.conn, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
+		return errHelper(app, currentUserConnection, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
 	}
 
 	errmessage := comment.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, currentUserConnection.conn, message, errmessage)
+		return badRequestHelper(app, currentUserConnection, message, errmessage)
 	}
 
-	err = saveCommentToDB(app, currentUserConnection.conn, comment, currentUserConnection.session.User.ID)
+	err = saveCommentToDB(app, currentUserConnection, comment, currentUserConnection.session.User.ID)
 	if err != nil {
 		return err
 	}
 
-	post, err := getPost(app, currentUserConnection.conn, comment.PostID, currentUserConnection.session.User.ID, message)
+	post, err := getPost(app, currentUserConnection, comment.PostID, message)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, currentUserConnection.conn, message, post)
+	err = sendReply(app, currentUserConnection, message, post)
 	if err != nil {
 		return err
 	}
@@ -46,12 +44,12 @@ func replyNewComment(app *application.Application, currentUserConnection *usersC
 	return nil
 }
 
-func saveCommentToDB(app *application.Application, conn *websocket.Conn, comment wsmodel.Comment, authorID int) error {
+func saveCommentToDB(app *application.Application, currentUserConnection *usersConnection, comment wsmodel.Comment, authorID int) error {
 	dateCreate := time.Now()
 
 	id, err := app.ForumData.InsertComment(comment.PostID, comment.Text, nil, authorID, dateCreate)
 	if err != nil {
-		return errHelper(app, conn, "insert a new comment to DB failed", err)
+		return errHelper(app, currentUserConnection, "insert a new comment to DB failed", err)
 	}
 
 	app.InfoLog.Printf("A comment is added to DB. id: '%d'", id)

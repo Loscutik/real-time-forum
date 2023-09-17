@@ -1,6 +1,7 @@
 package errorhandle
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"runtime/debug"
@@ -8,8 +9,6 @@ import (
 	"forum/application"
 	"forum/view"
 	"forum/wsmodel"
-
-	"github.com/gorilla/websocket"
 )
 
 // Opens a beautiful HTML 404 web page instead of the status 404 "Page not found"
@@ -57,8 +56,8 @@ func Forbidden(app *application.Application, w http.ResponseWriter, r *http.Requ
 }
 
 // WebSocketError sends to the front-end side websocket connection `conn` a message of  type 'ERROR'  with the Payload= `errmessage`. It also logs the `errmessage` and `err` to the app.ErrLog logger.
-func WebSocketError(app *application.Application, conn *websocket.Conn, errmessage string, err error) {
-	app.ErrLog.Output(2, fmt.Sprintf("websocket:: handling connection to %s faild: %s. ERR: %v\nDebug Stack:  %s", conn.LocalAddr(), errmessage, err, debug.Stack()))
+func WebSocketError(app *application.Application, writeChannel chan []byte, errmessage string, err error) {
+	app.ErrLog.Output(2, fmt.Sprintf("websocket:: ERROR: %s: %v\nDebug Stack:  %s", errmessage, err, debug.Stack()))
 
 	message, err := wsmodel.CreateMessage(wsmodel.ERROR, "serverError", errmessage)
 	if err != nil {
@@ -66,25 +65,32 @@ func WebSocketError(app *application.Application, conn *websocket.Conn, errmessa
 		return
 	}
 
-	// Send scores to front-end
-	if err := conn.WriteJSON(message); err != nil {
-		app.ErrLog.Output(2, fmt.Sprintf("websocket:: can't send error message to websocket connecton to %s: %v\nDebug Stack:  %s", conn.RemoteAddr(), err, debug.Stack()))
+	wsMessage, err := json.Marshal(message)
+	if err != nil {
+		errText := fmt.Sprintf("websocket:: can't serialize the message to JSON: %#v : %v", message, err)
+		writeChannel <- []byte(errText)
+		app.ErrLog.Output(2, fmt.Sprintf("%s\nDebug Stack:  %s", errText, debug.Stack()))
 		return
 	}
+	writeChannel <- wsMessage
 }
 
 // WebSocketBadRequest sends to the front-end side websocket connection `conn` a message of `messageType` with the result = "error" and Data= `messageText`. It also logs the messageText to the app.InfoLog logger.
-func WebSocketBadRequest(app *application.Application, conn *websocket.Conn, messageRequest wsmodel.Message, messageText string) { // TODO Naming: WebSocketClientDataError  , WebSocketWarning
+func WebSocketBadRequest(app *application.Application, writeChannel chan []byte, messageRequest wsmodel.Message, messageText string) { // TODO Naming: WebSocketClientDataError  , WebSocketWarning
 	app.InfoLog.Printf("websocket:: send reply '%s' to: '%s'\n", messageText, messageRequest.Type)
 
 	message, err := messageRequest.CreateMessageReply("error", messageText)
 	if err != nil {
-		app.ErrLog.Output(2, fmt.Sprintf("can't serialize error message to JSON: %v\nDebug Stack:  %s", err, debug.Stack()))
+		app.ErrLog.Output(2, fmt.Sprintf("websocket:: can't serialize error message to JSON: %v\nDebug Stack:  %s", err, debug.Stack()))
 		return
 	}
 
-	if err := conn.WriteJSON(message); err != nil {
-		app.ErrLog.Output(2, fmt.Sprintf("can't send a message %#v to the websocket connection to %s: %v\nDebug Stack:  %s", message, conn.RemoteAddr(), err, debug.Stack()))
+	wsMessage, err := json.Marshal(message)
+	if err != nil {
+		errText := fmt.Sprintf("websocket:: can't serialize the message to JSON: %#v : %v", message, err)
+		writeChannel <- []byte(errText)
+		app.ErrLog.Output(2, fmt.Sprintf("%s\nDebug Stack:  %s", errText, debug.Stack()))
 		return
 	}
+	writeChannel <- wsMessage
 }

@@ -36,19 +36,19 @@ func replyOpenChat(app *application.Application, currentUserConnection *usersCon
 
 	userID, err := parse.PayloadToInt(message.Payload)
 	if err != nil || userID <= 0 {
-		return errHelper(app, currentUserConnection.conn, fmt.Sprintf("Can't open a chat: invalid userID '%s'", message.Payload), err)
+		return errHelper(app, currentUserConnection, fmt.Sprintf("Can't open a chat: invalid userID '%s'", message.Payload), err)
 	}
 
 	if _, ok := app.Hub.GetClient(userID); !ok {
-		return badRequestHelper(app, currentUserConnection.conn, message, fmt.Sprintf("user with id %d is offline", userID))
+		return badRequestHelper(app, currentUserConnection, message, fmt.Sprintf("user with id %d is offline", userID))
 	}
 
-	chat, err := getChatHistory(app, currentUserConnection, userID, message) 
+	chat, err := getChatHistory(app, currentUserConnection, userID, message)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, currentUserConnection.conn, message, chat)
+	err = sendReply(app, currentUserConnection, message, chat)
 	if err != nil {
 		return err
 	}
@@ -62,13 +62,13 @@ func replyOpenChat(app *application.Application, currentUserConnection *usersCon
 func getChatHistory(app *application.Application, currentUserConnection *usersConnection, chatWithUserID int, message wsmodel.Message) (*model.Chat, error) {
 	chat, err := app.ForumData.GetChatMessagesByUsersIds(currentUserConnection.session.User.ID, chatWithUserID, 0, CHAT_MESSAGES_PORTION)
 	if errors.Is(err, model.ErrNoRecord) {
-		return createChat(app, currentUserConnection,chatWithUserID)
+		return createChat(app, currentUserConnection, chatWithUserID)
 	}
 	if err != nil {
-		return nil, errHelper(app, currentUserConnection.conn, "get the chat from DB failed", err)
+		return nil, errHelper(app, currentUserConnection, "get the chat from DB failed", err)
 	}
 	if chat == nil {
-		return createChat(app, currentUserConnection,chatWithUserID)
+		return createChat(app, currentUserConnection, chatWithUserID)
 	}
 
 	return chat, nil
@@ -77,7 +77,7 @@ func getChatHistory(app *application.Application, currentUserConnection *usersCo
 func createChat(app *application.Application, currentUserConnection *usersConnection, chatWithUserID int) (*model.Chat, error) {
 	chat, err := app.ForumData.CreatePrivatChat(currentUserConnection.session.User.ID, chatWithUserID)
 	if err != nil {
-		return nil, errHelper(app, currentUserConnection.conn, "creating a chat failed", err)
+		return nil, errHelper(app, currentUserConnection, "creating a chat failed", err)
 	}
 	return chat, nil
 }

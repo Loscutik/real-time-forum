@@ -17,7 +17,7 @@ func replyPosts(app *application.Application, currentUserConnection *usersConnec
 
 	portion, err := parse.PayloadToPostPortions(message.Payload)
 	if err != nil {
-		return errHelper(app, currentUserConnection.conn, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
+		return errHelper(app, currentUserConnection, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
 	}
 
 	postNumbers, err := strconv.Atoi(portion.PostsNumbers)
@@ -25,12 +25,12 @@ func replyPosts(app *application.Application, currentUserConnection *usersConnec
 		postNumbers = POSTS_ON_POSTSVIEW
 	}
 
-	posts, err := getPosts(app, currentUserConnection.conn, currentUserConnection.session.User.ID, portion.AfterID, postNumbers)
+	posts, err := getPosts(app, currentUserConnection,  portion.AfterID, postNumbers)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, currentUserConnection.conn, message, posts)
+	err = sendReply(app, currentUserConnection, message, posts)
 	if err != nil {
 		return err
 	}

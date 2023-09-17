@@ -11,41 +11,39 @@ import (
 	"forum/session"
 	"forum/wsmodel"
 	"forum/wsmodel/parse"
-
-	"github.com/gorilla/websocket"
 )
 
 // Process the register form
-func replyRegister(app *application.Application, w http.ResponseWriter,  currentUserConnection *usersConnection, message wsmodel.Message) error {
+func replyRegister(app *application.Application, w http.ResponseWriter, currentUserConnection *usersConnection, message wsmodel.Message) error {
 	sessionStatus, err := currentUserConnection.session.Tidy(app)
 	if err != nil {
-		return errHelper(app, currentUserConnection.conn, "invalid session status", err)
+		return errHelper(app, currentUserConnection, "invalid session status", err)
 	}
 	if sessionStatus == session.Loggedin {
-		return errHelper(app, currentUserConnection.conn, "register is forbidden", errors.New("a user has already logged in"))
+		return errHelper(app, currentUserConnection, "register is forbidden", errors.New("a user has already logged in"))
 	}
 
 	userCredentials, err := parse.PayloadToUserCredential(message.Payload)
 	if err != nil {
-		return errHelper(app, currentUserConnection.conn, fmt.Sprintf("Invalid payload for user credential '%s'", message.Payload), err)
+		return errHelper(app, currentUserConnection, fmt.Sprintf("Invalid payload for user credential '%s'", message.Payload), err)
 	}
 
 	errmessage := userCredentials.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, currentUserConnection.conn, message, errmessage)
+		return badRequestHelper(app, currentUserConnection, message, errmessage)
 	}
 
-	user, err := saveUserToDB(app, currentUserConnection.conn, userCredentials, message)
+	user, err := saveUserToDB(app, currentUserConnection, userCredentials, message)
 	if err != nil {
 		return err
 	}
 
 	newSess, err := session.New(app, w, user)
 	if err != nil {
-		return errHelper(app, currentUserConnection.conn, "session creation failed", err)
+		return errHelper(app, currentUserConnection, "session creation failed", err)
 	}
 
-	err = sendReply(app, currentUserConnection.conn, message, newSess)
+	err = sendReply(app, currentUserConnection, message, newSess)
 	if err != nil {
 		return err
 	}
@@ -57,11 +55,11 @@ func replyRegister(app *application.Application, w http.ResponseWriter,  current
 	return nil
 }
 
-func saveUserToDB(app *application.Application, conn *websocket.Conn, userCredentials wsmodel.UserCredentials, message wsmodel.Message) (*model.User, error) {
+func saveUserToDB(app *application.Application, currentUserConnection *usersConnection, userCredentials wsmodel.UserCredentials, message wsmodel.Message) (*model.User, error) {
 	user, err := userCredentials.CreateUser()
 	if err != nil {
 		errmessage := fmt.Sprintf("failed to create a user: %v", err)
-		return nil, badRequestHelper(app, conn, message, errmessage)
+		return nil, badRequestHelper(app, currentUserConnection, message, errmessage)
 	}
 
 	id, err := app.ForumData.AddUser(user)
@@ -69,12 +67,12 @@ func saveUserToDB(app *application.Application, conn *websocket.Conn, userCreden
 		switch err {
 		case model.ErrUniqueUserName:
 			errmessage := fmt.Sprintf("Username '%s' is already taken", user.Name)
-			return nil, badRequestHelper(app, conn, message, errmessage)
+			return nil, badRequestHelper(app, currentUserConnection, message, errmessage)
 		case model.ErrUniqueUserEmail:
 			errmessage := fmt.Sprintf("Account with email' %s' already exists", user.Email)
-			return nil, badRequestHelper(app, conn, message, errmessage)
+			return nil, badRequestHelper(app, currentUserConnection, message, errmessage)
 		default:
-			return nil, errHelper(app, conn, fmt.Sprintf("add a new user '%s' to DB failed", userCredentials.Username), err)
+			return nil, errHelper(app, currentUserConnection, fmt.Sprintf("add a new user '%s' to DB failed", userCredentials.Username), err)
 		}
 	}
 

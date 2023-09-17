@@ -31,15 +31,15 @@ func replyFullPostAndComments(app *application.Application, currentUserConnectio
 
 	postId, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
-		return errHelper(app, currentUserConnection.conn, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
+		return errHelper(app, currentUserConnection, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
 	}
 
-	post, err := getPost(app, currentUserConnection.conn, postId, currentUserConnection.session.User.ID, message) // TODO should it close the connection if a post with the given ID wasn't found?
+	post, err := getPost(app, currentUserConnection, postId, message) // TODO should it close the connection if a post with the given ID wasn't found?
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, currentUserConnection.conn, message, post)
+	err = sendReply(app, currentUserConnection, message, post)
 	if err != nil {
 		return err
 	}

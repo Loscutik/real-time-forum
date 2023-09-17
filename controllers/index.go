@@ -111,7 +111,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		}
 
 		go WritePump(app, currentConnection.chatClient)
-		//go ReadPump(app, client)
+		// go ReadPump(app, client)
 		for {
 			var message wsmodel.Message
 			err := currentConnection.conn.ReadJSON(&message)
@@ -203,11 +203,11 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 func sendSession(app *application.Application, currConn *usersConnection) error {
 	message, err := wsmodel.CreateMessage(wsmodel.CurrentSession, "success", currConn.session)
 	if err != nil {
-		return errCreateMessage(app, currConn.conn, err)
+		return errCreateMessage(app, currConn, err)
 	}
 
 	if err = currConn.conn.WriteJSON(message); err != nil {
-		return errWriteJSON(app, currConn.conn, err)
+		return errMarshalJSON(app, currConn, err)
 	}
 
 	app.InfoLog.Printf("Websocket: send a session message. Status: %s, user: %s", currConn.session.GetStatus(), currConn.session.User)
