@@ -28,56 +28,57 @@ import (
 // 	}
 // }
 
-func replyOpenChat(app *application.Application, currentClient *chat.Client, message wsmodel.Message) error {
-	err := checkLoggedStatus(app, currentClient, message)
+func replyOpenChat(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err
 	}
 
 	userID, err := parse.PayloadToInt(message.Payload)
 	if err != nil || userID <= 0 {
-		return errHelper(app, currentClient, fmt.Sprintf("Can't open a chat: invalid userID '%s'", message.Payload), err)
+		return errHelper(app, currConnection, fmt.Sprintf("Can't open a chat: invalid userID '%s'", message.Payload), err)
 	}
 
-	if _, ok := app.Hub.GetClient(userID); !ok {
-		return badRequestHelper(app, currentClient, message, fmt.Sprintf("user with id %d is offline", userID))
+	OpenedChatWith, ok := app.Hub.GetUsersClient(userID)
+	if !ok {
+		return badRequestHelper(app, currConnection, message, fmt.Sprintf("user with id %d is offline", userID))
 	}
 
-	chat, err := getChatHistory(app, currentClient, userID, message)
+	chat, err := getChatHistory(app, currConnection, OpenedChatWith, message)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, currentClient, message, chat)
+	err = sendReply(app, currConnection, message, chat)
 	if err != nil {
 		return err
 	}
 
-	currentClient.chatWithUserID = userID
+	currConnection.Client.OpenedChatWith = OpenedChatWith
 
 	app.InfoLog.Printf("Chat is open. id: '%d'", chat.ID)
 	return nil
 }
 
-func getChatHistory(app *application.Application, currentClient *chat.Client, chatWithUserID int, message wsmodel.Message) (*model.Chat, error) {
-	chat, err := app.ForumData.GetChatMessagesByUsersIds(currentClient.session.User.ID, chatWithUserID, 0, CHAT_MESSAGES_PORTION)
+func getChatHistory(app *application.Application, currConnection *usersConnection, OpenedChatWith *chat.Client, message wsmodel.Message) (*model.Chat, error) {
+	chat, err := app.ForumData.GetChatMessagesByUsersIds(currConnection.Client.User.ID, OpenedChatWith.User.ID, 0, CHAT_MESSAGES_PORTION)
 	if errors.Is(err, model.ErrNoRecord) {
-		return createChat(app, currentClient, chatWithUserID)
+		return createChat(app, currConnection, OpenedChatWith)
 	}
 	if err != nil {
-		return nil, errHelper(app, currentClient, "get the chat from DB failed", err)
+		return nil, errHelper(app, currConnection, "get the chat from DB failed", err)
 	}
 	if chat == nil {
-		return createChat(app, currentClient, chatWithUserID)
+		return createChat(app, currConnection, OpenedChatWith)
 	}
 
 	return chat, nil
 }
 
-func createChat(app *application.Application, currentClient *chat.Client, chatWithUserID int) (*model.Chat, error) {
-	chat, err := app.ForumData.CreatePrivatChat(currentClient.session.User.ID, chatWithUserID)
+func createChat(app *application.Application, currConnection *usersConnection, OpenedChatWith *chat.Client) (*model.Chat, error) {
+	chat, err := app.ForumData.CreatePrivatChat(currConnection.session.User.ID, OpenedChatWith.User.ID)
 	if err != nil {
-		return nil, errHelper(app, currentClient, "creating a chat failed", err)
+		return nil, errHelper(app, currConnection, "creating a chat failed", err)
 	}
 	return chat, nil
 }

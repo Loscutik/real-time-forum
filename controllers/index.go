@@ -79,30 +79,31 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 	)
 	return func(w http.ResponseWriter, r *http.Request) {
 		var err error
+		currentConnection := &usersConnection{}
 
-		session, err := session.Get(app, w, r)
+		currentConnection.session, err = session.Get(app, w, r)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "getting a session failed", err)
 			return
 		}
 
-		currentConnection.conn, err = app.Upgrader.Upgrade(w, r, nil)
+		conn, err := app.Upgrader.Upgrade(w, r, nil)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
 			return
 		}
-		currentConnection.chatClient = chat.NewClient(currentConnection.session.User, currentConnection.conn, app.Hub)
+		currentConnection.Client = chat.NewClient(currentConnection.session.User, conn, app.Hub)
 
 		ticker := time.NewTicker(pingPeriod) // TODO implement this
 		defer func() {
 			ticker.Stop()
-			currentConnection.conn.Close()
+			conn.Close()
 			app.InfoLog.Printf("connection to '%s' is closed", r.URL.Path)
 		}()
 
-		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", currentConnection.conn, r.URL.Path)
+		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
 
-		go WritePump(app, currentConnection.chatClient)
+		go WritePump(app, currentConnection.Client)
 		err = sendSession(app, currentConnection)
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 			return
@@ -111,13 +112,13 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		// go ReadPump(app, client)
 		for {
 			var message wsmodel.Message
-			err := currentConnection.conn.ReadJSON(&message)
+			err := conn.ReadJSON(&message)
 			// TODO del fmt.Printf("message: %s,  err: %#v\n", message, err)
 			if err != nil {
 				if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
-					app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", currentConnection.conn, currentConnection.conn.LocalAddr(), err)
+					app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", conn, conn.LocalAddr(), err)
 				}
-				app.InfoLog.Printf("websocket connection '%p' to '%s' is closing: %#v", currentConnection.conn, currentConnection.conn.LocalAddr(), err)
+				app.InfoLog.Printf("websocket connection '%p' to '%s' is closing: %#v", conn, conn.LocalAddr(), err)
 				return
 			}
 
@@ -203,7 +204,7 @@ func sendSession(app *application.Application, currConn *usersConnection) error 
 		return errCreateMessage(app, currConn, err)
 	}
 
-	if err = currConn.conn.WriteJSON(message); err != nil {
+	if err = currConn.Client.Conn.WriteJSON(message); err != nil {
 		return errMarshalJSON(app, currConn, err)
 	}
 

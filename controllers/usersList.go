@@ -2,13 +2,12 @@ package controllers
 
 import (
 	"forum/application"
-	"forum/controllers/chat"
 	"forum/model"
 	"forum/wsmodel"
 )
 
-func replyOnlineUsers(app *application.Application, currentClient *chat.Client, message wsmodel.Message) error {
-	err := checkLoggedStatus(app, currentClient, message)
+func replyOnlineUsers(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err
 	}
@@ -18,7 +17,7 @@ func replyOnlineUsers(app *application.Application, currentClient *chat.Client, 
 		return err
 	}
 
-	err = sendReply(app, currentClient, message, users)
+	err = sendReply(app, currConnection, message, users)
 	if err != nil {
 		return err
 	}

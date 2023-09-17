@@ -5,39 +5,38 @@ import (
 	"time"
 
 	"forum/application"
-	"forum/controllers/chat"
 	"forum/wsmodel"
 	"forum/wsmodel/parse"
 )
 
 // proccess the comment creation: adds the commnet to DB and replyes with the full post
-func replyNewComment(app *application.Application, currentClient *chat.Client, message wsmodel.Message) error {
-	err := checkLoggedStatus(app, currentClient, message)
+func replyNewComment(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err
 	}
 
 	comment, err := parse.PayloadToComment(message.Payload)
 	if err != nil {
-		return errHelper(app, currentClient, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
+		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
 	}
 
 	errmessage := comment.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, currentClient, message, errmessage)
+		return badRequestHelper(app, currConnection, message, errmessage)
 	}
 
-	err = saveCommentToDB(app, currentClient, comment, currentClient.session.User.ID)
+	err = saveCommentToDB(app, currConnection, comment, currConnection.session.User.ID)
 	if err != nil {
 		return err
 	}
 
-	post, err := getPost(app, currentClient, comment.PostID, message)
+	post, err := getPost(app, currConnection, comment.PostID, message)
 	if err != nil {
 		return err
 	}
 
-	err = sendReply(app, currentClient, message, post)
+	err = sendReply(app, currConnection, message, post)
 	if err != nil {
 		return err
 	}
@@ -45,12 +44,12 @@ func replyNewComment(app *application.Application, currentClient *chat.Client, m
 	return nil
 }
 
-func saveCommentToDB(app *application.Application, currentClient *chat.Client, comment wsmodel.Comment, authorID int) error {
+func saveCommentToDB(app *application.Application, currConnection *usersConnection, comment wsmodel.Comment, authorID int) error {
 	dateCreate := time.Now()
 
 	id, err := app.ForumData.InsertComment(comment.PostID, comment.Text, nil, authorID, dateCreate)
 	if err != nil {
-		return errHelper(app, currentClient, "insert a new comment to DB failed", err)
+		return errHelper(app, currConnection, "insert a new comment to DB failed", err)
 	}
 
 	app.InfoLog.Printf("A comment is added to DB. id: '%d'", id)

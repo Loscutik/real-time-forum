@@ -5,6 +5,8 @@ import (
 	"net/http"
 
 	"forum/application"
+	chat "forum/controllers/chat"
+	"forum/session"
 	"forum/wsmodel"
 )
 
@@ -35,6 +37,11 @@ const (
 	MaxFileUploadSize = 20 << 20               // 20MB
 	MaxUploadSize     = 10 * MaxFileUploadSize // 10 files by 20MB
 )
+
+type usersConnection struct {
+	session *session.Session
+	Client  *chat.Client
+}
 
 type (
 	replierAuthenticator func(*application.Application, http.ResponseWriter, *usersConnection, wsmodel.Message) error

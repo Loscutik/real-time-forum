@@ -55,3 +55,12 @@ func (h *Hub) IsUserOnline(userID int) bool {
 	}
 	return false
 }
+
+func (h *Hub) GetUsersClient(userID int) (*Client, bool) {
+	for client := range h.Clients {
+		if client.User.ID == userID {
+			return client, true
+		}
+	}
+	return nil, false
+}

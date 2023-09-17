@@ -14,52 +14,52 @@ import (
 )
 
 // Process the register form
-func replyRegister(app *application.Application, w http.ResponseWriter, currentClient *chat.Client, message wsmodel.Message) error {
-	sessionStatus, err := currentClient.session.Tidy(app)
+func replyRegister(app *application.Application, w http.ResponseWriter, currConnection *usersConnection, message wsmodel.Message) error {
+	sessionStatus, err := currConnection.session.Tidy(app)
 	if err != nil {
-		return errHelper(app, currentClient, "invalid session status", err)
+		return errHelper(app, currConnection, "invalid session status", err)
 	}
 	if sessionStatus == session.Loggedin {
-		return errHelper(app, currentClient, "register is forbidden", errors.New("a user has already logged in"))
+		return errHelper(app, currConnection, "register is forbidden", errors.New("a user has already logged in"))
 	}
 
 	userCredentials, err := parse.PayloadToUserCredential(message.Payload)
 	if err != nil {
-		return errHelper(app, currentClient, fmt.Sprintf("Invalid payload for user credential '%s'", message.Payload), err)
+		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for user credential '%s'", message.Payload), err)
 	}
 
 	errmessage := userCredentials.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, currentClient, message, errmessage)
+		return badRequestHelper(app, currConnection, message, errmessage)
 	}
 
-	user, err := saveUserToDB(app, currentClient, userCredentials, message)
+	user, err := saveUserToDB(app, currConnection, userCredentials, message)
 	if err != nil {
 		return err
 	}
 
 	newSess, err := session.New(app, w, user)
 	if err != nil {
-		return errHelper(app, currentClient, "session creation failed", err)
+		return errHelper(app, currConnection, "session creation failed", err)
 	}
 
-	err = sendReply(app, currentClient, message, newSess)
+	err = sendReply(app, currConnection, message, newSess)
 	if err != nil {
 		return err
 	}
 
 	app.InfoLog.Printf("User '%s'--'%s' signed up and logged in", user.Name, user.Email)
 
-	currentClient.session = newSess
-	currentClient.chatClient = chat.NewClient(newSess.User, currentClient.conn, app.Hub)
+	currConnection.session = newSess
+	currConnection.Client = chat.NewClient(newSess.User, currConnection.Client.Conn, app.Hub)
 	return nil
 }
 
-func saveUserToDB(app *application.Application, currentClient *chat.Client, userCredentials wsmodel.UserCredentials, message wsmodel.Message) (*model.User, error) {
+func saveUserToDB(app *application.Application, currConnection *usersConnection, userCredentials wsmodel.UserCredentials, message wsmodel.Message) (*model.User, error) {
 	user, err := userCredentials.CreateUser()
 	if err != nil {
 		errmessage := fmt.Sprintf("failed to create a user: %v", err)
-		return nil, badRequestHelper(app, currentClient, message, errmessage)
+		return nil, badRequestHelper(app, currConnection, message, errmessage)
 	}
 
 	id, err := app.ForumData.AddUser(user)
@@ -67,12 +67,12 @@ func saveUserToDB(app *application.Application, currentClient *chat.Client, user
 		switch err {
 		case model.ErrUniqueUserName:
 			errmessage := fmt.Sprintf("Username '%s' is already taken", user.Name)
-			return nil, badRequestHelper(app, currentClient, message, errmessage)
+			return nil, badRequestHelper(app, currConnection, message, errmessage)
 		case model.ErrUniqueUserEmail:
 			errmessage := fmt.Sprintf("Account with email' %s' already exists", user.Email)
-			return nil, badRequestHelper(app, currentClient, message, errmessage)
+			return nil, badRequestHelper(app, currConnection, message, errmessage)
 		default:
-			return nil, errHelper(app, currentClient, fmt.Sprintf("add a new user '%s' to DB failed", userCredentials.Username), err)
+			return nil, errHelper(app, currConnection, fmt.Sprintf("add a new user '%s' to DB failed", userCredentials.Username), err)
 		}
 	}
 

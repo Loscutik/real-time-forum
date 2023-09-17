@@ -6,27 +6,26 @@ import (
 	"fmt"
 
 	"forum/application"
-	"forum/controllers/chat"
 	"forum/errorhandle"
 	"forum/model"
 	"forum/wsmodel"
 )
 
-func errHelper(app *application.Application, currentClient *chat.Client, errMessage string, err error) error {
-	errorhandle.WebSocketError(app, currentClient.chatClient.ReceivedMessages, errMessage, err)
+func errHelper(app *application.Application, currConnection *usersConnection, errMessage string, err error) error {
+	errorhandle.WebSocketError(app, currConnection.Client, errMessage, err)
 	return fmt.Errorf("%s: %w", errMessage, err)
 }
 
-func errCreateMessage(app *application.Application, currentClient *chat.Client, err error) error {
-	return errHelper(app, currentClient, "creating message to websocket failed", err)
+func errCreateMessage(app *application.Application, currConnection *usersConnection, err error) error {
+	return errHelper(app, currConnection, "creating message to websocket failed", err)
 }
 
-func errMarshalJSON(app *application.Application, currentClient *chat.Client, err error) error {
-	return errHelper(app, currentClient, "Marshaling to JSON failed", err)
+func errMarshalJSON(app *application.Application, currConnection *usersConnection, err error) error {
+	return errHelper(app, currConnection, "Marshaling to JSON failed", err)
 }
 
-func badRequestHelper(app *application.Application, currentClient *chat.Client, requestMessage wsmodel.Message, errMessage string) error {
-	errorhandle.WebSocketBadRequest(app, currentClient.chatClient.ReceivedMessages, requestMessage, errMessage)
+func badRequestHelper(app *application.Application, currConnection *usersConnection, requestMessage wsmodel.Message, errMessage string) error {
+	errorhandle.WebSocketBadRequest(app, currConnection.Client, requestMessage, errMessage)
 	return errors.Join(wsmodel.ErrWarning, errors.New(errMessage))
 }
 
@@ -34,29 +33,29 @@ func badRequestHelper(app *application.Application, currentClient *chat.Client, 
 checks the session status, changes it if necessary. Returns nil only if the session has Loggedin status,
 otherwise sends an error message to the websocket connection ('conn') and returns an error
 */
-func checkLoggedStatus(app *application.Application, currentClient *chat.Client, requestMessage wsmodel.Message) error {
-	_, err := currentClient.session.Tidy(app)
+func checkLoggedStatus(app *application.Application, currConnection *usersConnection, requestMessage wsmodel.Message) error {
+	_, err := currConnection.session.Tidy(app)
 	if err != nil {
-		return errHelper(app, currentClient, "invalid session status", err)
+		return errHelper(app, currConnection, "invalid session status", err)
 	}
-	if !currentClient.session.IsLoggedin() {
-		return badRequestHelper(app, currentClient, requestMessage, "not logged in")
+	if !currConnection.session.IsLoggedin() {
+		return badRequestHelper(app, currConnection, requestMessage, "not logged in")
 	}
 
 	return nil
 }
 
-func sendReply(app *application.Application, currentClient *chat.Client, requestMessage wsmodel.Message, data any) error {
+func sendReply(app *application.Application, currConnection *usersConnection, requestMessage wsmodel.Message, data any) error {
 	message, err := requestMessage.CreateMessageReply("success", data)
 	if err != nil {
-		return errCreateMessage(app, currentClient, err)
+		return errCreateMessage(app, currConnection, err)
 	}
 
 	wsMessage, err := json.Marshal(message)
 	if err != nil {
-		return errMarshalJSON(app, currentClient, err)
+		return errMarshalJSON(app, currConnection, err)
 	}
-	currentClient.chatClient.ReceivedMessages <- wsMessage
+	currConnection.Client.WriteMessage(wsMessage)
 
 	return nil
 }
@@ -64,16 +63,16 @@ func sendReply(app *application.Application, currentClient *chat.Client, request
 /*
 gets a post from DB by its ID
 */
-func getPost(app *application.Application, currentClient *chat.Client, postId int, message wsmodel.Message) (*model.Post, error) {
-	post, err := app.ForumData.GetPostByID(postId, currentClient.session.User.ID)
+func getPost(app *application.Application, currConnection *usersConnection, postId int, message wsmodel.Message) (*model.Post, error) {
+	post, err := app.ForumData.GetPostByID(postId, currConnection.session.User.ID)
 	if errors.Is(err, model.ErrNoRecord) {
-		return nil, badRequestHelper(app, currentClient, message, fmt.Sprintf("cannot find a post with id '%d'", postId))
+		return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("cannot find a post with id '%d'", postId))
 	}
 	if err != nil {
-		return nil, errHelper(app, currentClient, "get post from DB failed", err)
+		return nil, errHelper(app, currConnection, "get post from DB failed", err)
 	}
 	if post == nil {
-		return nil, badRequestHelper(app, currentClient, message, fmt.Sprintf("cannot find a post with id '%d'", postId))
+		return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("cannot find a post with id '%d'", postId))
 	}
 
 	return post, nil
@@ -82,10 +81,10 @@ func getPost(app *application.Application, currentClient *chat.Client, postId in
 /*
 gets 'postNumbers' posts from DB with ids less than 'afterId'
 */
-func getPosts(app *application.Application, currentClient *chat.Client, afterId, postsNumber int) ([]*model.Post, error) {
-	posts, err := app.ForumData.GetPosts(afterId, postsNumber, &model.Filter{}, currentClient.session.User.ID)
+func getPosts(app *application.Application, currConnection *usersConnection, afterId, postsNumber int) ([]*model.Post, error) {
+	posts, err := app.ForumData.GetPosts(afterId, postsNumber, &model.Filter{}, currConnection.session.User.ID)
 	if err != nil {
-		return nil, errHelper(app, currentClient, "getting posts from DB failed", err)
+		return nil, errHelper(app, currConnection, "getting posts from DB failed", err)
 	}
 
 	createPostsPreview(posts)

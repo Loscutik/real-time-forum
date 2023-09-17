@@ -15,7 +15,7 @@ type Client struct {
 	// Buffered channel of received messages.
 	ReceivedMessages chan []byte
 
-	OpenedChatWithUserID int
+	OpenedChatWith *Client
 }
 
 func NewClient(user *model.User, conn *websocket.Conn, hub *Hub) *Client {
@@ -32,4 +32,8 @@ func (c *Client) RegisterToHub(hub *Hub) {
 // RegisterToHub registers the client to its hub
 func (c *Client) UnRegisterFromHub(hub *Hub) {
 	hub.unregister <- c
+}
+
+func (c *Client) WriteMessage(message []byte) {
+	c.ReceivedMessages <- message
 }
