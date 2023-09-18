@@ -26,7 +26,7 @@ export default class DashboardView {
     show() {
         this.DOMElements.navBar.style.display = "block";
         this.DOMElements.dashboardContainer.style.display = "block";
-        this.DOMElements.forumTitle.addEventListener("click", this.updateAndShowPostsList);
+        this.DOMElements.forumTitle.addEventListener("click", this.updateAndNavitagateToPostsList);
         this.DOMElements.onlineUsersList.addEventListener("click", this.handleOnlineUserClick);
         this.DOMElements.logOutButton.addEventListener("click", this.handleLogOutClick);
         this.DOMElements.createNewPostModal.addEventListener("hidden.bs.modal", this.clearNewPostForm);
@@ -41,7 +41,7 @@ export default class DashboardView {
     hide() {
         this.DOMElements.navBar.style.display = "none";
         this.DOMElements.dashboardContainer.style.display = "none";
-        this.DOMElements.forumTitle.removeEventListener("click", this.updateAndShowPostsList);
+        this.DOMElements.forumTitle.removeEventListener("click", this.updateAndNavitagateToPostsList);
         this.DOMElements.onlineUsersList.removeEventListener("click", this.handleOnlineUserClick);
         this.DOMElements.logOutButton.removeEventListener("click", this.handleLogOutClick);
         this.DOMElements.createNewPostModal.removeEventListener("hidden.bs.modal", this.clearNewPostForm);
@@ -62,10 +62,18 @@ export default class DashboardView {
         this.currentChildView.show();
     }
 
+    closeChatIfNavigatingAway = () => {
+        if (this.viewStack[this.viewStack.length - 1] === "chat") {
+            this.webSocketManager.sendCloseChatRequest();
+        }
+    }
+
     switchToPreviousView = () => {
         if (this.viewStack.length <= 1) {
             return
         }
+
+        this.closeChatIfNavigatingAway();
 
         this.viewStack.pop();
 
@@ -78,7 +86,8 @@ export default class DashboardView {
         this.webSocketManager.sendLogOutRequest();
     }
 
-    updateAndShowPostsList = () => {
+    updateAndNavitagateToPostsList = () => {
+        this.closeChatIfNavigatingAway();
         this.viewStack = [];
         this.childViews["postsList"].emptyPostsListAndGetTenNewestPosts();
         this.switchChildView("postsList");
@@ -132,7 +141,11 @@ export default class DashboardView {
     handleOnlineUserClick = (event) => {
         const target = event.target.closest('.onlineUser');
         if (target) {
-            this.childViews.chat.setChatUsername(target.dataset.id);
+            const recipientUsername = target.dataset.id;
+            this.webSocketManager.sendOpenChatRequest(recipientUsername);
+
+            //TODO: Next two lines should execute after receiving openChatReply
+            this.childViews.chat.setChatUsername(recipientUsername);
             this.switchChildView("chat");
         }
     }
