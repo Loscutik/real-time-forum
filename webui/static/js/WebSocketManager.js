@@ -75,8 +75,8 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'onlineUsersRequest' }));
     }
 
-    sendOpenChatRequest(recipientUsername) {
-        this.socket.send(JSON.stringify({ Type: 'openChatRequest', Payload: recipientUsername }));
+    sendOpenChatRequest(recipientUserID) {
+        this.socket.send(JSON.stringify({ Type: 'openChatRequest', Payload: recipientUserID }));
     }
 
     sendCloseChatRequest() {
