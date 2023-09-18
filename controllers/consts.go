@@ -43,8 +43,8 @@ type usersConnection struct {
 	Client  *chat.Client
 }
 
-func (c *usersConnection) renewClientForUser(app *application.Application, session *session.Session){
-	c.Client.UnRegisterFromHub(app.Hub) 
+func (c *usersConnection) renewClientForUser(app *application.Application, session *session.Session) {
+	c.Client.UnRegisterFromHub(app.Hub)
 	c.Client = chat.NewClient(session.User, c.Client.Conn, app.Hub)
 }
 
