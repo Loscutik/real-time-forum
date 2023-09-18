@@ -27,11 +27,6 @@ const (
 	maxMessageSize = 512
 )
 
-var (
-	newline = []byte{'\n'}
-	space   = []byte{' '}
-)
-
 // readPump pumps messages from the websocket connection to the hub.
 //
 // The application runs readPump in a per-connection goroutine. The application
@@ -59,6 +54,11 @@ func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConn
 		}
 		if message.IsAuthentification() { // authentication repliers return the session as well
 			err = replierAuthenticators[message.Type](app, w, uc, message)
+			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+				break
+			}
+
+			err = sendOnlineUsers(app, uc)
 			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 				break
 			}

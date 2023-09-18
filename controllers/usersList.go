@@ -12,17 +12,7 @@ func replyOnlineUsers(app *application.Application, currConnection *usersConnect
 		return err
 	}
 
-	users := getOnlineUsers(app)
-	if err != nil {
-		return err
-	}
-
-	err = sendReply(app, currConnection, message, users)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return sendOnlineUsers(app, currConnection)
 }
 
 func getOnlineUsers(app *application.Application) []*model.User {
@@ -34,4 +24,9 @@ func getOnlineUsers(app *application.Application) []*model.User {
 	}
 
 	return users
+}
+
+func sendOnlineUsers(app *application.Application, currConnection *usersConnection) error {
+	users := getOnlineUsers(app)
+	return sendSuccessMessage(app, currConnection, wsmodel.OnlineUsersReply, users)
 }

@@ -51,12 +51,6 @@ func replyRegister(app *application.Application, w http.ResponseWriter, currConn
 
 	currConnection.session = newSess
 	currConnection.renewClientForUser(app, newSess)
-	
-	users := getOnlineUsers(app)
-	if err != nil {
-		return err
-	}
-	sendSuccessMessage(app,currConnection, wsmodel.OnlineUsersReply,users)
 
 	return nil
 }

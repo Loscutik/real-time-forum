@@ -61,7 +61,7 @@ func replyLogin(app *application.Application, w http.ResponseWriter, currConnect
 		return err
 	}
 	sendSuccessMessage(app,currConnection, wsmodel.OnlineUsersReply,users)
-	
+
 	return nil
 }
 
@@ -126,12 +126,6 @@ func replyLogout(app *application.Application, w http.ResponseWriter, currConnec
 
 	currConnection.session = newSess
 	currConnection.renewClientForUser(app, newSess)
-
-	users := getOnlineUsers(app)
-	if err != nil {
-		return err
-	}
-	sendSuccessMessage(app,currConnection, wsmodel.OnlineUsersReply,users)
 
 	return nil
 }
