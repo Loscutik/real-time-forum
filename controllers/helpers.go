@@ -57,11 +57,11 @@ func sendReply(app *application.Application, currConnection *usersConnection, re
 	}
 
 	currConnection.Client.WriteMessage(wsMessage)
-	app.InfoLog.Printf("Websocket: send message: %s",wsMessage)
+	app.InfoLog.Printf("Websocket: send message: %s", wsMessage)
 	return nil
 }
 
-func sendSuccessMessage(app *application.Application, currConnection *usersConnection, messageType string,  data any) error {
+func sendSuccessMessage(app *application.Application, currConnection *usersConnection, messageType string, data any) error {
 	message, err := wsmodel.CreateMessage(messageType, "success", data)
 	if err != nil {
 		return errCreateMessage(app, currConnection, err)
@@ -73,7 +73,7 @@ func sendSuccessMessage(app *application.Application, currConnection *usersConne
 	}
 
 	currConnection.Client.WriteMessage(wsMessage)
-	app.InfoLog.Printf("Websocket: send message: %s",wsMessage)
+	app.InfoLog.Printf("Websocket: send message: %s", wsMessage)
 	return nil
 }
 
@@ -106,4 +106,23 @@ func getPosts(app *application.Application, currConnection *usersConnection, aft
 
 	createPostsPreview(posts)
 	return posts, nil
+}
+
+func sendOnlineUsersToAllClients(app *application.Application, currConnection *usersConnection) error {
+	users := getOnlineUsers(app)
+
+	message, err := wsmodel.CreateMessage(wsmodel.OnlineUsersReply, "success", users)
+	if err != nil {
+		return errCreateMessage(app, currConnection, err)
+	}
+
+	wsMessage, err := json.Marshal(message)
+	if err != nil {
+		return errMarshalJSON(app, currConnection, err)
+	}
+
+	app.Hub.SendMessageToAllClients(wsMessage)
+	app.InfoLog.Printf("Websocket: send message: %s", wsMessage)
+
+	return nil
 }

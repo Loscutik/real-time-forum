@@ -5,8 +5,8 @@ type Hub struct {
 	// Registered Clients.
 	Clients map[*Client]bool
 
-	// Inbound messages from the clients.
-	// clientToHub chan []byte
+	// Inbound messages from a client.
+	messageForAll chan []byte
 
 	// register requests from the clients.
 	register chan *Client
@@ -17,10 +17,10 @@ type Hub struct {
 
 func NewHub() *Hub {
 	return &Hub{
-		// clientToHub: make(chan []byte),
-		Clients:    make(map[*Client]bool),
-		register:   make(chan *Client),
-		unregister: make(chan *Client),
+		messageForAll: make(chan []byte),
+		Clients:       make(map[*Client]bool),
+		register:      make(chan *Client),
+		unregister:    make(chan *Client),
 	}
 }
 
@@ -34,15 +34,15 @@ func (h *Hub) Run() {
 				delete(h.Clients, client)
 				close(client.ReceivedMessages)
 			}
-			// case message := <-h.clientToHub:
-			// 	for client := range h.clients {
-			// 		select {
-			// 		case client.HubToClient <- message:
-			// 		default:
-			// 			close(client.HubToClient)
-			// 			delete(h.clients, client)
-			// 		}
-			// 	}
+		case message := <-h.messageForAll:
+			for client := range h.Clients {
+				select {
+				case client.ReceivedMessages <- message:
+				default:
+					close(client.ReceivedMessages)
+					delete(h.Clients, client)
+				}
+			}
 		}
 	}
 }
@@ -63,4 +63,8 @@ func (h *Hub) GetUsersClient(userID int) (*Client, bool) {
 		}
 	}
 	return nil, false
+}
+
+func (h *Hub) SendMessageToAllClients(message []byte) {
+	h.messageForAll <- message
 }

@@ -36,12 +36,7 @@ func replyNewComment(app *application.Application, currConnection *usersConnecti
 		return err
 	}
 
-	err = sendReply(app, currConnection, message, post)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return sendReply(app, currConnection, message, post)
 }
 
 func saveCommentToDB(app *application.Application, currConnection *usersConnection, comment wsmodel.Comment, authorID int) error {

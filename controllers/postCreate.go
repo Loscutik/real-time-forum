@@ -38,12 +38,7 @@ func replyNewPost(app *application.Application, currConnection *usersConnection,
 		return err
 	}
 
-	err = sendReply(app, currConnection, message, posts)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return sendReply(app, currConnection, message, posts)
 }
 
 func savePostToDB(app *application.Application, currConnection *usersConnection, postData wsmodel.Post) error {

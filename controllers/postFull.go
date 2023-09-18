@@ -39,11 +39,5 @@ func replyFullPostAndComments(app *application.Application, currConnection *user
 		return err
 	}
 
-	err = sendReply(app, currConnection, message, post)
-	if err != nil {
-		return err
-	}
-
-	app.InfoLog.Printf("Post is sent. id: '%d'", post.ID)
-	return nil
+	return sendReply(app, currConnection, message, post)
 }

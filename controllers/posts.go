@@ -30,10 +30,5 @@ func replyPosts(app *application.Application, currConnection *usersConnection, m
 		return err
 	}
 
-	err = sendReply(app, currConnection, message, posts)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return sendReply(app, currConnection, message, posts)
 }

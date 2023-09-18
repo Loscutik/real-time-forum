@@ -58,7 +58,7 @@ func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConn
 				break
 			}
 
-			err = sendOnlineUsers(app, uc)
+			err = sendOnlineUsersToAllClients(app, uc)
 			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 				break
 			}
