@@ -41,6 +41,8 @@ export const DOMElements = {
     chatContainer: document.getElementById("chat-container"),
     chatTitle: document.getElementById("chatTitle"),
     chatMessagesWrapper: document.getElementById("chatMessages"),
+    chatInput: document.getElementById("chatInput"),
+    sendMessageButton: document.getElementById("sendMessageBtn"),
 
     createNewPostModal: document.getElementById("createPostModal"),
     createNewPostForm: document.getElementById("createPostForm"),

@@ -3,7 +3,8 @@
     --hover-gray: #8c8c8c;
     --text-dark: rgb(19, 19, 19);
     --text-gray: rgb(115, 115, 115);
-
+    --paper-plane-blue: rgb(27, 114, 249);
+    --paper-plane-hover: rgb(20, 91, 199);
 }
 
 /* ------------------------ LOGIN/REGISTER VIEW --------------------- */
@@ -350,12 +351,21 @@
     position: relative;
 }
 
-.paper-plane {
+#sendMessageBtn {
     position: absolute;
     right: 10px;
     top: 50%;
     transform: translateY(-50%);
+    color: var(--hover-gray);
+}
+
+#sendMessageBtn.sendMessageBtnActive {
+    color: var(--hover-blue);
     cursor: pointer;
+}
+
+#sendMessageBtn.sendMessageBtnActive:hover {
+    color: var(--paper-plane-hover);
 }
 
 #chatMessageInput {

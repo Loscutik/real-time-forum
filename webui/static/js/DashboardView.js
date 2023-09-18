@@ -114,7 +114,7 @@ export default class DashboardView {
             if (userData.name === this.currentSessionUsername) {
                 return
             }
-            this.addOnlineUserToDOM(userData.name);
+            this.addOnlineUserToDOM(userData);
             hasOnlineUsers = true;
         });
 
@@ -123,16 +123,16 @@ export default class DashboardView {
         }
     }
 
-    generateOnlineUserHTML = (username) => {
+    generateOnlineUserHTML = (userData) => {
         return `
-        <div class="onlineUser selectableUser ps-2 pb-1 d-inline-flex align-items-center" data-id=${username}>
+        <div class="onlineUser selectableUser ps-2 pb-1 d-inline-flex align-items-center" data-id=${userData.id} data-username=${userData.name}>
             <div class="greenCircle"></div>
-            <span>${username}</span>
+            <span>${userData.name}</span>
         </div>`
     }
 
-    addOnlineUserToDOM = (username) => {
-        const userHTML = this.generateOnlineUserHTML(username);
+    addOnlineUserToDOM = (userData) => {
+        const userHTML = this.generateOnlineUserHTML(userData);
         this.DOMElements.onlineUsersList.innerHTML += userHTML;
     }
 
@@ -144,19 +144,29 @@ export default class DashboardView {
     handleOnlineUserClick = (event) => {
         const target = event.target.closest('.onlineUser');
         if (target) {
-            const recipientUsername = target.dataset.id;
+            const recipientUserID = target.dataset.id;
+            const recipientUsername = target.dataset.username;
 
-            //Send open chat request if user doesn't have this chat already opened
-            if (recipientUsername !== this.currentChatRecipient) {
-                this.webSocketManager.sendOpenChatRequest(recipientUsername);
-                
-                //TODO: Next lines should execute after receiving openChatReply
-                this.makePreviousChatUsernameClickable();
-                target.classList.remove("selectableUser");
-                this.currentChatRecipient = recipientUsername;
-                this.childViews.chat.setChatUsername(recipientUsername);
-                this.switchChildView("chat");
+            //Do nothing if chat with this user is already open
+            if (recipientUsername === this.currentChatRecipient) {
+                return
             }
+
+            //Send close chat message if user already has some chat open
+            if (this.currentChatRecipient !== "") {
+                this.webSocketManager.sendCloseChatRequest();
+            }
+
+            //TODO: Next line should wait executing if there was closeChat request being sent
+            //Send open chat request if user doesn't have this chat already opened
+            this.webSocketManager.sendOpenChatRequest(Number(recipientUserID));
+            
+            //TODO: Next lines should execute after receiving openChatReply
+            this.makePreviousChatUsernameClickable();
+            target.classList.remove("selectableUser");
+            this.currentChatRecipient = recipientUsername;
+            this.childViews.chat.setChatUsername(recipientUsername);
+            this.switchChildView("chat");
         }
     }
 
@@ -164,7 +174,7 @@ export default class DashboardView {
         if (this.currentChatRecipient === "") {
             return
         }
-        const usernameEl = document.querySelector(`.onlineUser[data-id="${this.currentChatRecipient}"]`);
+        const usernameEl = document.querySelector(`.onlineUser[data-username="${this.currentChatRecipient}"]`);
         usernameEl.classList.add("selectableUser");
     }
 
