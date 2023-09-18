@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
-	"time"
 
 	"forum/application"
 	"forum/controllers/chat"
@@ -20,8 +19,6 @@ import (
 	"forum/route/middleware/acl"
 	"forum/session"
 	"forum/wsmodel"
-
-	"github.com/gorilla/websocket"
 )
 
 type viewVarsMap map[string]any
@@ -73,10 +70,6 @@ func Index(app *application.Application) http.HandlerFunc {
 
 // IndexWs handles websocket requests from the main page. URL: /ws
 func IndexWs(app *application.Application) http.HandlerFunc {
-	const (
-		pongWait   = 60 * time.Second    // Time allowed to read the next pong message from the peer.
-		pingPeriod = (pongWait * 9) / 10 // Send pings to peer with this period. Must be less than pongWait.
-	)
 	return func(w http.ResponseWriter, r *http.Request) {
 		var err error
 		currentConnection := &usersConnection{}
@@ -92,56 +85,19 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
 			return
 		}
+		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
+		// the connection will be closed in WritePump or ReadPump functions
 		currentConnection.Client = chat.NewClient(currentConnection.session.User, conn, app.Hub)
 
-		ticker := time.NewTicker(pingPeriod) // TODO implement this
-		defer func() {
-			ticker.Stop()
-			conn.Close()
-			app.InfoLog.Printf("connection to '%s' is closed", r.URL.Path)
-		}()
-
-		app.InfoLog.Printf("connection '%p' to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
-
 		go WritePump(app, currentConnection.Client)
+		// go ReadPump(app, client)
+
 		err = sendSession(app, currentConnection)
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 			return
 		}
 
-		// go ReadPump(app, client)
-		for {
-			var message wsmodel.Message
-			err := conn.ReadJSON(&message)
-			// TODO del fmt.Printf("message: %s,  err: %#v\n", message, err)
-			if err != nil {
-				if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
-					app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", conn, conn.LocalAddr(), err)
-				}
-				app.InfoLog.Printf("websocket connection '%p' to '%s' is closing: %#v", conn, conn.LocalAddr(), err)
-				return
-			}
-
-			if message.IsAuthentification() { // authentication repliers return the session as well
-				err = replierAuthenticators[message.Type](app, w, currentConnection, message)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					return
-				}
-
-			} else {
-				replier, ok := repliers[message.Type]
-				if !ok {
-					app.ErrLog.Printf("unknown type message received: %s", message.Type)
-					continue
-				}
-
-				err := replier(app, currentConnection, message)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					return
-				}
-
-			}
-		}
+		go ReadPump(app, w, currentConnection)
 	}
 }
 

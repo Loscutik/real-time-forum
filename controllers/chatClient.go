@@ -1,11 +1,14 @@
+// TODO handle (add handling) error of writing to Conn
 package controllers
 
 import (
-	"bytes"
+	"errors"
+	"net/http"
 	"time"
 
 	"forum/application"
 	"forum/controllers/chat"
+	"forum/wsmodel"
 
 	"github.com/gorilla/websocket"
 )
@@ -34,24 +37,45 @@ var (
 // The application runs readPump in a per-connection goroutine. The application
 // ensures that there is at most one reader on a connection by executing all
 // reads from this goroutine.
-func ReadPump(app *application.Application, c *chat.Client) {
+func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConnection) {
 	defer func() {
-		c.UnRegisterFromHub(app.Hub)
-		c.Conn.Close()
+		uc.Client.UnRegisterFromHub(app.Hub)
+		uc.Client.Conn.Close()
+		app.InfoLog.Printf("connection '%p' is closed", uc.Client.Conn)
 	}()
-	c.Conn.SetReadLimit(maxMessageSize)
-	c.Conn.SetReadDeadline(time.Now().Add(pongWait))
-	// c.conn.SetPongHandler(func(string) error { c.conn.SetReadDeadline(time.Now().Add(pongWait)); return nil })
+
+	uc.Client.Conn.SetReadLimit(maxMessageSize)
+	uc.Client.Conn.SetReadDeadline(time.Now().Add(pongWait))
+	uc.Client.Conn.SetPongHandler(func(string) error { uc.Client.Conn.SetReadDeadline(time.Now().Add(pongWait)); return nil }) // TODO what if the ping has not sent in the pingPeriod cause of sending not control messages during that period?
 	for {
-		_, message, err := c.Conn.ReadMessage()
+		var message wsmodel.Message
+		err := uc.Client.Conn.ReadJSON(&message)
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
-				app.ErrLog.Printf("websocket to %s was unexpected closed: %v", c.Conn.LocalAddr(), err)
+				app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", uc.Client.Conn, uc.Client.Conn.LocalAddr(), err)
 			}
+			app.InfoLog.Printf("websocket connection '%p' to '%s' is closing: %#v", uc.Client.Conn, uc.Client.Conn.LocalAddr(), err)
 			break
 		}
-		message = bytes.TrimSpace(bytes.Replace(message, newline, space, -1))
-		//	c.SendMessageToHub(message)
+		if message.IsAuthentification() { // authentication repliers return the session as well
+			err = replierAuthenticators[message.Type](app, w, uc, message)
+			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+				break
+			}
+
+		} else {
+			replier, ok := repliers[message.Type]
+			if !ok {
+				app.ErrLog.Printf("unknown type message received: %s", message.Type)
+				continue
+			}
+
+			err := replier(app, uc, message)
+			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+				break
+			}
+
+		}
 	}
 }
 
@@ -65,6 +89,7 @@ func WritePump(app *application.Application, c *chat.Client) {
 	defer func() {
 		ticker.Stop()
 		c.Conn.Close()
+		app.InfoLog.Printf("connection '%p' is closed", c.Conn)
 	}()
 	for {
 		select {
@@ -89,9 +114,9 @@ func WritePump(app *application.Application, c *chat.Client) {
 			// Add queued chat messages to the current websocket message.
 			n := len(c.ReceivedMessages)
 			for i := 0; i < n; i++ {
-				m := <-c.ReceivedMessages
-				w.Write(m)
-				app.InfoLog.Printf("Websocket: send message: %s", m)
+				message = <-c.ReceivedMessages
+				w.Write(message)
+				app.InfoLog.Printf("Websocket: send message: %s", message)
 			}
 
 			if err := w.Close(); err != nil {
