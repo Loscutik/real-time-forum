@@ -8,8 +8,9 @@ export default class LoginView {
   show() {
     this.DOMElements.loginRegisterWrapper.style.display = "block";
     this.DOMElements.loginContainer.classList.add("d-flex");
+    //TODO: Delete outcommented lines?
     // this.DOMElements.loginContainer.style.display = "block";
-    document.getElementById("loginUsername").focus();
+    // document.getElementById("loginUsername").focus();
     this.DOMElements.loginForm.addEventListener("submit", this.handleLoginFormSubmit);
     this.DOMElements.goToRegisterButton.addEventListener("click", this.handleGoToRegisterClick);
   }
@@ -33,9 +34,16 @@ export default class LoginView {
     this.DOMElements.loginSpinner.style.display = "none";
     this.DOMElements.loginTitle.style.marginTop = "-12px";
     setTimeout(() => {
+      this.DOMElements.loginForm.style.visibility = "visible";
       this.DOMElements.loginWelcomeToText.style.opacity = "1";
       this.DOMElements.loginForm.style.opacity = "1";
       this.DOMElements.goToRegisterButton.style.opacity = "1";
+
+      //For delaying browser autologin pop-up showing before animation is done
+      setTimeout(() => {
+        document.getElementById("loginUsername").focus();
+      }, 200);
+      
     }, 400)
   }
 
@@ -114,6 +122,7 @@ export default class LoginView {
 
   showLoggedOutView = () => {
     this.hideLoadingScreen();
+    this.DOMElements.loginForm.style.visibility = "visible";
     document.getElementById("loginWelcomeToTxt").setAttribute('hidden', '');
     document.getElementById("logoutSuccessMessage").removeAttribute("hidden");
   }

@@ -56,6 +56,7 @@
 }
 
 #loginForm {
+    visibility: hidden;
     width: 25%;
     margin-bottom: 3vh;
 }
@@ -227,11 +228,11 @@
 
 /* ----------------------------- ONLINE USERS ------------------------- */
 
-.onlineUser {
+.selectableUser {
     cursor: pointer;
 }
 
-.onlineUser:hover {
+.selectableUser:hover {
     color: var(--hover-blue);
 }
 
