@@ -6,7 +6,6 @@ import (
 	"net/http"
 
 	"forum/application"
-	"forum/controllers/chat"
 	"forum/model"
 	"forum/session"
 	"forum/wsmodel"
@@ -51,7 +50,7 @@ func replyRegister(app *application.Application, w http.ResponseWriter, currConn
 	app.InfoLog.Printf("User '%s'--'%s' signed up and logged in", user.Name, user.Email)
 
 	currConnection.session = newSess
-	currConnection.Client = chat.NewClient(newSess.User, currConnection.Client.Conn, app.Hub)
+	currConnection.renewClientForUser(app, newSess)
 	return nil
 }
 

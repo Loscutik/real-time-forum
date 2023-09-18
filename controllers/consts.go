@@ -43,6 +43,11 @@ type usersConnection struct {
 	Client  *chat.Client
 }
 
+func (c *usersConnection) renewClientForUser(app *application.Application, session *session.Session){
+	c.Client.UnRegisterFromHub(app.Hub) 
+	c.Client = chat.NewClient(session.User, c.Client.Conn, app.Hub)
+}
+
 type (
 	replierAuthenticator func(*application.Application, http.ResponseWriter, *usersConnection, wsmodel.Message) error
 	replier              func(*application.Application, *usersConnection, wsmodel.Message) error
