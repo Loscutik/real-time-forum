@@ -89,7 +89,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		// the connection will be closed in WritePump or ReadPump functions
 		currentConnection.Client = chat.NewClient(currentConnection.session.User, conn, app.Hub)
 
-		go WritePump(app, currentConnection.Client)
+		go WritePump(app, currentConnection)
 		// go ReadPump(app, client)
 
 		err = sendSession(app, currentConnection)

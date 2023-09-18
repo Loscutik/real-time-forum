@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"forum/application"
-	"forum/controllers/chat"
 	"forum/wsmodel"
 
 	"github.com/gorilla/websocket"
@@ -84,27 +83,27 @@ func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConn
 // A goroutine running writePump is started for each connection. The
 // application ensures that there is at most one writer to a connection by
 // executing all writes from this goroutine.
-func WritePump(app *application.Application, c *chat.Client) {
+func WritePump(app *application.Application, uc *usersConnection) {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
-		c.Conn.Close()
-		app.InfoLog.Printf("connection '%p' is closed", c.Conn)
+		uc.Client.Conn.Close()
+		app.InfoLog.Printf("connection '%p' is closed", uc.Client.Conn)
 	}()
 	for {
 		select {
-		case message, ok := <-c.ReceivedMessages:
+		case message, ok := <-uc.Client.ReceivedMessages:
 			if !ok {
 				// The hub closed the channel.
-				c.Conn.WriteMessage(websocket.CloseMessage, []byte{})
-				app.InfoLog.Printf("websocket '%s' is closed", c.Conn.LocalAddr())
+				uc.Client.Conn.WriteMessage(websocket.CloseMessage, []byte{})
+				app.InfoLog.Printf("websocket '%s' is closed", uc.Client.Conn.LocalAddr())
 				return
 			}
 
-			c.Conn.SetWriteDeadline(time.Now().Add(writeWait))
-			w, err := c.Conn.NextWriter(websocket.TextMessage)
+			uc.Client.Conn.SetWriteDeadline(time.Now().Add(writeWait))
+			w, err := uc.Client.Conn.NextWriter(websocket.TextMessage)
 			if err != nil {
-				app.ErrLog.Printf("cannot create the NextWriter on the connenction %s : %v", c.Conn.LocalAddr(), err)
+				app.ErrLog.Printf("cannot create the NextWriter on the connenction %s : %v", uc.Client.Conn.LocalAddr(), err)
 				return
 			}
 			//		fmt.Printf("writing message: '%s'\n\n", message)
@@ -112,21 +111,21 @@ func WritePump(app *application.Application, c *chat.Client) {
 			app.InfoLog.Printf("Websocket: send message: %s", message)
 
 			// Add queued chat messages to the current websocket message.
-			n := len(c.ReceivedMessages)
+			n := len(uc.Client.ReceivedMessages)
 			for i := 0; i < n; i++ {
-				message = <-c.ReceivedMessages
+				message = <-uc.Client.ReceivedMessages
 				w.Write(message)
 				app.InfoLog.Printf("Websocket: send message: %s", message)
 			}
 
 			if err := w.Close(); err != nil {
-				app.ErrLog.Printf("cannot close the writer on the connenction %s : %v", c.Conn.LocalAddr(), err)
+				app.ErrLog.Printf("cannot close the writer on the connenction %s : %v", uc.Client.Conn.LocalAddr(), err)
 				return
 			}
 		case <-ticker.C:
-			c.Conn.SetWriteDeadline(time.Now().Add(writeWait))
-			if err := c.Conn.WriteMessage(websocket.PingMessage, nil); err != nil {
-				app.ErrLog.Printf("ping the connenction %s failed: %v", c.Conn.LocalAddr(), err)
+			uc.Client.Conn.SetWriteDeadline(time.Now().Add(writeWait))
+			if err := uc.Client.Conn.WriteMessage(websocket.PingMessage, nil); err != nil {
+				app.ErrLog.Printf("ping the connenction %s failed: %v", uc.Client.Conn.LocalAddr(), err)
 				return
 			}
 		}
