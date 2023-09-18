@@ -55,8 +55,25 @@ func sendReply(app *application.Application, currConnection *usersConnection, re
 	if err != nil {
 		return errMarshalJSON(app, currConnection, err)
 	}
-	currConnection.Client.WriteMessage(wsMessage)
 
+	currConnection.Client.WriteMessage(wsMessage)
+	app.InfoLog.Printf("Websocket: send message: %s",wsMessage)
+	return nil
+}
+
+func sendSuccessMessage(app *application.Application, currConnection *usersConnection, messageType string,  data any) error {
+	message, err := wsmodel.CreateMessage(messageType, "success", data)
+	if err != nil {
+		return errCreateMessage(app, currConnection, err)
+	}
+
+	wsMessage, err := json.Marshal(message)
+	if err != nil {
+		return errMarshalJSON(app, currConnection, err)
+	}
+
+	currConnection.Client.WriteMessage(wsMessage)
+	app.InfoLog.Printf("Websocket: send message: %s",wsMessage)
 	return nil
 }
 

@@ -7,7 +7,6 @@
 package controllers
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -200,17 +199,5 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 }
 
 func sendSession(app *application.Application, currConn *usersConnection) error {
-	message, err := wsmodel.CreateMessage(wsmodel.CurrentSession, "success", currConn.session)
-	if err != nil {
-		return errCreateMessage(app, currConn, err)
-	}
-
-	wsMessage, err := json.Marshal(message)
-	if err != nil {
-		return errMarshalJSON(app, currConn, err)
-	}
-	currConn.Client.WriteMessage(wsMessage)
-
-	app.InfoLog.Printf("Websocket: send a session message. Status: %s, user: %s", currConn.session.GetStatus(), currConn.session.User)
-	return nil
+	return sendSuccessMessage(app, currConn, wsmodel.CurrentSession, currConn.session)
 }
