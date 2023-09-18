@@ -21,6 +21,7 @@ export default class DashboardView {
         this.viewStack = [];
         this.currentChildView = null;
         this.currentSessionUsername = "";
+        this.currentChatRecipient = "";
     }
 
     show() {
@@ -62,9 +63,11 @@ export default class DashboardView {
         this.currentChildView.show();
     }
 
-    closeChatIfNavigatingAway = () => {
+    handleClosingChatIfNavigatingAway = () => {
         if (this.viewStack[this.viewStack.length - 1] === "chat") {
             this.webSocketManager.sendCloseChatRequest();
+            this.makePreviousChatUsernameClickable();
+            this.currentChatRecipient = "";
         }
     }
 
@@ -73,7 +76,7 @@ export default class DashboardView {
             return
         }
 
-        this.closeChatIfNavigatingAway();
+        this.handleClosingChatIfNavigatingAway();
 
         this.viewStack.pop();
 
@@ -87,7 +90,7 @@ export default class DashboardView {
     }
 
     updateAndNavitagateToPostsList = () => {
-        this.closeChatIfNavigatingAway();
+        this.handleClosingChatIfNavigatingAway();
         this.viewStack = [];
         this.childViews["postsList"].emptyPostsListAndGetTenNewestPosts();
         this.switchChildView("postsList");
@@ -122,7 +125,7 @@ export default class DashboardView {
 
     generateOnlineUserHTML = (username) => {
         return `
-        <div class="onlineUser ps-2 pb-1 d-inline-flex align-items-center" data-id=${username}>
+        <div class="onlineUser selectableUser ps-2 pb-1 d-inline-flex align-items-center" data-id=${username}>
             <div class="greenCircle"></div>
             <span>${username}</span>
         </div>`
@@ -142,12 +145,27 @@ export default class DashboardView {
         const target = event.target.closest('.onlineUser');
         if (target) {
             const recipientUsername = target.dataset.id;
-            this.webSocketManager.sendOpenChatRequest(recipientUsername);
 
-            //TODO: Next two lines should execute after receiving openChatReply
-            this.childViews.chat.setChatUsername(recipientUsername);
-            this.switchChildView("chat");
+            //Send open chat request if user doesn't have this chat already opened
+            if (recipientUsername !== this.currentChatRecipient) {
+                this.webSocketManager.sendOpenChatRequest(recipientUsername);
+                
+                //TODO: Next lines should execute after receiving openChatReply
+                this.makePreviousChatUsernameClickable();
+                target.classList.remove("selectableUser");
+                this.currentChatRecipient = recipientUsername;
+                this.childViews.chat.setChatUsername(recipientUsername);
+                this.switchChildView("chat");
+            }
         }
+    }
+
+    makePreviousChatUsernameClickable = () => {
+        if (this.currentChatRecipient === "") {
+            return
+        }
+        const usernameEl = document.querySelector(`.onlineUser[data-id="${this.currentChatRecipient}"]`);
+        usernameEl.classList.add("selectableUser");
     }
 
     handleSubmittingNewPost = (event) => {
