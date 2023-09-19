@@ -345,7 +345,7 @@
     background-color: #e0e0e0;
 }
 
-#chatInputWrapper {
+#chatMessageForm {
     display: flex;
     align-items: center;
     position: relative;
@@ -357,6 +357,9 @@
     top: 50%;
     transform: translateY(-50%);
     color: var(--hover-gray);
+    background: none;
+    border: none;
+    cursor: default;
 }
 
 #sendMessageBtn.sendMessageBtnActive {
