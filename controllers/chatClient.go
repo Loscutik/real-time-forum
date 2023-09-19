@@ -39,7 +39,7 @@ func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConn
 		uc.Client.UnRegisterFromHub(app.Hub)
 		err := uc.Client.Conn.Close()
 		if err != nil {
-			app.ErrLog.Println("error closing connection")
+			app.ErrLog.Printf("ReadPump: error closing connection: %v", err)
 		}
 		app.InfoLog.Printf("connection '%p' is closed", uc.Client.Conn)
 	}()
@@ -95,7 +95,7 @@ func WritePump(app *application.Application, uc *usersConnection) {
 		ticker.Stop()
 		err := uc.Client.Conn.Close()
 		if err != nil {
-			app.ErrLog.Println("error closing connection")
+			app.ErrLog.Printf("WritePump: error closing connection: %v", err)
 		}
 		app.InfoLog.Printf("connection '%p' is closed", uc.Client.Conn)
 	}()

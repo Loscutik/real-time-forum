@@ -95,18 +95,20 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 
 		err = sendSession(app, currentConnection)
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			app.ErrLog.Printf("error sending session: %v", err)
 			conn.Close()
 			if err != nil {
-				app.ErrLog.Println("error closing connection")
+				app.ErrLog.Printf("error closing connection: %v",err)
 			}
 			return
 		}
 
 		err = sendOnlineUsersToAllClients(app, currentConnection)
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			app.ErrLog.Printf("error sending online users: %v", err)
 			conn.Close()
 			if err != nil {
-				app.ErrLog.Println("error closing connection")
+				app.ErrLog.Printf("error closing connection: %v",err)
 			}
 			return
 		}
