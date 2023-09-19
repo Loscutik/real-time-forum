@@ -3,6 +3,7 @@ package controllers
 
 import (
 	"errors"
+	"io"
 	"net/http"
 	"time"
 
@@ -25,6 +26,8 @@ const (
 	// Maximum message size allowed from peer.
 	maxMessageSize = 512
 )
+
+var NewLine = []byte("\n")
 
 // readPump pumps messages from the websocket connection to the hub.
 //
@@ -107,15 +110,13 @@ func WritePump(app *application.Application, uc *usersConnection) {
 				return
 			}
 			//		fmt.Printf("writing message: '%s'\n\n", message)
-			w.Write(message)
-			app.InfoLog.Printf("Websocket: send message: %s", message)
+			writeMessage(app, w, message)
 
 			// Add queued chat messages to the current websocket message.
 			n := len(uc.Client.ReceivedMessages)
 			for i := 0; i < n; i++ {
 				message = <-uc.Client.ReceivedMessages
-				w.Write(message)
-				app.InfoLog.Printf("Websocket: send message: %s", message)
+				writeMessage(app, w, message)
 			}
 
 			if err := w.Close(); err != nil {
@@ -130,4 +131,17 @@ func WritePump(app *application.Application, uc *usersConnection) {
 			}
 		}
 	}
+}
+
+func writeMessage(app *application.Application, w io.WriteCloser, message []byte) error {
+	_, err := w.Write(message)
+	if err != nil {
+		return err
+	}
+	app.InfoLog.Printf("Websocket: send message: %s", message)
+	_, err = w.Write(NewLine)
+	if err != nil {
+		return err
+	}
+	return nil
 }
