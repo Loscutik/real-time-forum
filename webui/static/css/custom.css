@@ -305,10 +305,29 @@
 }
 
 #chatMessages {
+    position: relative;
     flex-grow: 1;
     overflow-y: auto;
     padding: 10px;
-    padding-left: 0px;
+}
+
+#chatUserOfflineOverlay {
+    display: none;
+    position: fixed;
+    background-color: rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+    border-radius: 8px;
+}
+
+#chatUserOfflineText {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 20px;
+    text-align: center;
+    pointer-events: auto;
 }
 
 .message {

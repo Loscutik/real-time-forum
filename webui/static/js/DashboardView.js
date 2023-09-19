@@ -106,21 +106,42 @@ export default class DashboardView {
             return
         }
 
+        this.clearOnlineUsersList();
+
+        const hasOnlineUsers = this.updateOnlineUsersList(payload.data);
+
+        if (!hasOnlineUsers) {
+            this.showNoOnlineUsersText();
+        }
+
+        if (this.currentChatRecipient !== "") {
+            this.handleUpdatedUsersAndChatState(payload.data);
+        }
+    }
+
+    handleUpdatedUsersAndChatState = (usersData) => {
+        if (usersData.some((usersData) => usersData.name === this.currentChatRecipient)) {
+            this.makeCurrentChatUsernameUnclickable();
+            this.childViews["chat"].handleChatRecipientOnline();
+        } else {
+            this.childViews["chat"].handleChatRecipientGoneOffline();
+        }
+    }
+
+    clearOnlineUsersList = () => {
         this.DOMElements.onlineUsersList.innerHTML = "";
+    }
 
+    updateOnlineUsersList = (usersData) => {
         let hasOnlineUsers = false;
-
-        payload.data.forEach((userData) => {
+        usersData.forEach((userData) => {
             if (userData.name === this.currentSessionUsername) {
                 return
             }
             this.addOnlineUserToDOM(userData);
             hasOnlineUsers = true;
         });
-
-        if (!hasOnlineUsers) {
-            this.showNoOnlineUsersText();
-        }
+        return hasOnlineUsers;
     }
 
     generateOnlineUserHTML = (userData) => {
@@ -152,11 +173,6 @@ export default class DashboardView {
                 return
             }
 
-            //Send close chat message if user already has some chat open
-            if (this.currentChatRecipient !== "") {
-                this.webSocketManager.sendCloseChatRequest();
-            }
-
             //TODO: Next line should wait executing if there was closeChat request being sent
             //Send open chat request if user doesn't have this chat already opened
             this.webSocketManager.sendOpenChatRequest(Number(recipientUserID));
@@ -170,12 +186,26 @@ export default class DashboardView {
         }
     }
 
+    makeCurrentChatUsernameUnclickable = () => {
+        if (this.currentChatRecipient === "" || this.viewStack[this.viewStack.length -1] !== "chat") {
+            return
+        }
+        const usernameEl = document.querySelector(`.onlineUser[data-username="${this.currentChatRecipient}"]`);
+
+        if (usernameEl !== null) {
+            usernameEl.classList.remove("selectableUser");
+        }
+    }
+
     makePreviousChatUsernameClickable = () => {
         if (this.currentChatRecipient === "") {
             return
         }
         const usernameEl = document.querySelector(`.onlineUser[data-username="${this.currentChatRecipient}"]`);
-        usernameEl.classList.add("selectableUser");
+
+        if (usernameEl !== null) {
+            usernameEl.classList.add("selectableUser");
+        }
     }
 
     handleSubmittingNewPost = (event) => {

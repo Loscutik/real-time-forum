@@ -9,14 +9,14 @@ export default class FullPostView {
     show() {
         this.DOMElements.fullPostContainer.style.display = 'block';
         this.DOMElements.newCommentInput.addEventListener("click", this.expandCommentForm);
-        this.DOMElements.cancelNewComment.addEventListener("click", this.collapseCommentForm);
+        this.DOMElements.cancelNewComment.addEventListener("click", this.resetCommentForm);
         this.DOMElements.newCommentForm.addEventListener("submit", this.handleSubmittingNewComment);
     }
 
     hide() {
         this.DOMElements.fullPostContainer.style.display = 'none';
         this.DOMElements.newCommentInput.removeEventListener("click", this.expandCommentForm);
-        this.DOMElements.cancelNewComment.removeEventListener("click", this.collapseCommentForm);
+        this.DOMElements.cancelNewComment.removeEventListener("click", this.resetCommentForm);
         this.DOMElements.newCommentForm.removeEventListener("submit", this.handleSubmittingNewComment);
         this.resetCommentForm();
     }
