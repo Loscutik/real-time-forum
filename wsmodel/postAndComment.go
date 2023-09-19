@@ -7,10 +7,10 @@ type Post struct {
 }
 
 func (p *Post) Validate() string {
-	if validateField(p.Theme) {
+	if isEmpty(p.Theme) {
 		return "Post's theme missing"
 	}
-	if validateField(p.Text) {
+	if isEmpty(p.Text) {
 		return "Post's text missing"
 	}
 
@@ -32,7 +32,7 @@ type Comment struct {
 }
 
 func (c *Comment) Validate() string {
-	if validateField(c.Text) {
+	if isEmpty(c.Text) {
 		return "Comment's text missing"
 	}
 	if c.PostID <= 0 {

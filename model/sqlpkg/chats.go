@@ -152,7 +152,7 @@ Used in the GetChatMessagesByChatId and GetChatMessagesByUsersId function.
 */
 func createQuerySelectMessages(condition string) (query string) {
 	query = `
-		SELECT  c.id, c.name, c.type, ms.content, ms.images, ms.dateCreate, mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName
+		SELECT  c.id, c.name, c.type, ms.id, ms.content, ms.images, ms.dateCreate, mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName
 	    FROM chats c
 		LEFT JOIN chat_members mb ON mb.chatID=c.id
 	    LEFT JOIN chat_messages ms ON ms.chat_membersID=mb.id 
@@ -178,6 +178,9 @@ func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, mess
 	authors := make(map[int]*model.User) // to create the user's struct for the author of a messages just once and use in each message the same pointer to the same authors
 	messageCounter := 0                  // the number of the last added message
 
+	if !rows.NextResultSet(){
+		return nil,rows.Err()
+	}
 	for rows.Next() {
 		err := scanRowToChat(rows, chat)
 		if err != nil {
@@ -195,10 +198,7 @@ func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, mess
 		determinMessageAuthor(chat, messageCounter, authors)
 	}
 
-	if err := rows.Err(); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, model.ErrNoRecord
-		}
+	if  err = rows.Err(); err != nil {
 		return nil, err
 	}
 
@@ -226,8 +226,8 @@ func scanRowToChat(rows *sql.Rows, chat *model.Chat) error {
 	var images sql.NullString
 
 	// parse the row with fields:
-	// SELECT  c.id, c.name, c.type, ms.content, ms.images, ms.dateCreate, mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName
-	err := rows.Scan(&chat.ID, &chat.Name, &chat.Type, &message.Content, &images, &message.DateCreate,
+	// SELECT  c.id, c.name, c.type, ms.id, ms.content, ms.images, ms.dateCreate, mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName
+	err := rows.Scan(&chat.ID, &chat.Name, &chat.Type, &message.ID, &message.Content, &images, &message.DateCreate,
 		&author.ID, &author.Name, &author.DateCreate, &author.Gender, &author.FirstName, &author.LastName)
 	message.Images = getImagesArray(images)
 	message.Author = &author

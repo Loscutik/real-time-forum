@@ -82,6 +82,7 @@ type Chat struct {
 }
 
 type ChatMessage struct {
+	ID         int       `json:"id"`
 	Author     *User     `json:"author,omitempty"`
 	Content    string    `json:"content"`
 	DateCreate time.Time `json:"dateCreate,omitempty"`

@@ -8,24 +8,31 @@ import (
 )
 
 const (
-	CurrentSession             = "currentSession"
-	ERROR                      = "ERROR"
-	RegisterRequest            = "registerRequest"
-	RegisterReply              = "registerReply"
-	LoginRequest               = "loginRequest"
-	LoginReply                 = "loginReply"
-	LogoutRequest              = "logoutRequest"
-	LogoutReply                = "logoutReply"
-	PostsPortionRequest        = "PostsPortionRequest"
-	PostsPortionReply          = "PostsPortionReply"
-	FullPostAndCommentsRequest = "fullPostAndCommentsRequest"
-	FullPostAndCommentsReply   = "fullPostAndCommentsReply"
-	NewPostRequest             = "newPostRequest"
-	NewPostReply               = "newPostReply"
-	NewCommentRequest          = "newCommentRequest"
-	NewCommentReply            = "newCommentReply"
-	OnlineUsersRequest         = "onlineUsersRequest"
-	OnlineUsersReply           = "onlineUsersReply"
+	CurrentSession                = "currentSession"
+	ERROR                         = "ERROR"
+	RegisterRequest               = "registerRequest"
+	RegisterReply                 = "registerReply"
+	LoginRequest                  = "loginRequest"
+	LoginReply                    = "loginReply"
+	LogoutRequest                 = "logoutRequest"
+	LogoutReply                   = "logoutReply"
+	PostsPortionRequest           = "PostsPortionRequest"
+	PostsPortionReply             = "PostsPortionReply"
+	FullPostAndCommentsRequest    = "fullPostAndCommentsRequest"
+	FullPostAndCommentsReply      = "fullPostAndCommentsReply"
+	NewPostRequest                = "newPostRequest"
+	NewPostReply                  = "newPostReply"
+	NewCommentRequest             = "newCommentRequest"
+	NewCommentReply               = "newCommentReply"
+	OnlineUsersRequest            = "onlineUsersRequest"
+	OnlineUsersReply              = "onlineUsersReply"
+	OpenChatRequest               = "openChatRequest"
+	OpenChatReply                 = "openChatReply"
+	SendMessageToOpendChatRequest = "sendMessageToOpendChatRequest"
+	SendMessageToOpendChatReply   = "sendMessageToOpendChatReply"
+	InputChatMessage              = "inputChatMessage"
+	CloseChatRequest              = "closeChatRequest"
+	CloseChatReply                = "closeChatReply"
 
 	/*
 		10) chatHistoryRequest (Client to server, to see past sent messages)
@@ -53,7 +60,7 @@ func (m *Message) IsAuthentification() bool {
 	return strings.HasPrefix(m.Type, "login") || strings.HasPrefix(m.Type, "logout") || strings.HasPrefix(m.Type, "register")
 }
 
-func (m *Message) CreateMessageReply(result string, data any) (Message, error) { //TODO rename it to CreateReplyToRequestMessage
+func (m *Message) CreateMessageReply(result string, data any) (Message, error) { // TODO rename it to CreateReplyToRequestMessage
 	messageType, ok := strings.CutSuffix(m.Type, "Request")
 	if !ok {
 		return Message{}, fmt.Errorf("bad request message type: %s", m.Type)
@@ -80,6 +87,6 @@ type Payload struct {
 	Data   any    `json:"data,omitempty"` // TODO ? would be better to get 'null' in JS
 }
 
-func validateField(field string) bool {
+func isEmpty(field string) bool {
 	return strings.TrimSpace(field) == "" || field == "undefined"
 }
