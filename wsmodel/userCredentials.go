@@ -45,10 +45,10 @@ func (u *UserCredentials) CreateUser() (*model.User, error) {
 }
 
 func (u *UserCredentials) Validate() string {
-	if validateField(u.Username) {
+	if isEmpty(u.Username) {
 		return "username missing"
 	}
-	if validateField(u.Email) {
+	if isEmpty(u.Email) {
 		return "email missing"
 	}
 
@@ -64,19 +64,19 @@ func (u *UserCredentials) Validate() string {
 	// 	return "wrong email"
 	// }
 
-	if validateField(u.Password) {
+	if isEmpty(u.Password) {
 		return "password missing"
 	}
-	if validateField(u.DateBirth) { // TODO find out which field of the date was empty (year, month, day)
+	if isEmpty(u.DateBirth) { // TODO find out which field of the date was empty (year, month, day)
 		return "dateBirth missing"
 	}
-	if validateField(u.Gender) {
+	if isEmpty(u.Gender) {
 		return "gender missing"
 	}
-	if validateField(u.FirstName) {
+	if isEmpty(u.FirstName) {
 		return "First name missing"
 	}
-	if validateField(u.LastName) {
+	if isEmpty(u.LastName) {
 		return "Last name missing"
 	}
 

@@ -65,6 +65,11 @@ func (h *Hub) GetUsersClient(userID int) (*Client, bool) {
 	return nil, false
 }
 
+func (h *Hub) IsThereClient(client *Client) bool {
+	_, ok := h.Clients[client]
+	return ok
+}
+
 func (h *Hub) SendMessageToAllClients(message []byte) {
 	h.messageForAll <- message
 }

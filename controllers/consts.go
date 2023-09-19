@@ -60,11 +60,14 @@ var (
 		wsmodel.LogoutRequest:   replyLogout,
 	}
 	repliers = map[string]replier{
-		wsmodel.PostsPortionRequest:        replyPosts,
-		wsmodel.FullPostAndCommentsRequest: replyFullPostAndComments,
-		wsmodel.NewPostRequest:             replyNewPost,
-		wsmodel.NewCommentRequest:          replyNewComment,
-		wsmodel.OnlineUsersRequest:         replyOnlineUsers,
+		wsmodel.PostsPortionRequest:           replyPosts,
+		wsmodel.FullPostAndCommentsRequest:    replyFullPostAndComments,
+		wsmodel.NewPostRequest:                replyNewPost,
+		wsmodel.NewCommentRequest:             replyNewComment,
+		wsmodel.OnlineUsersRequest:            replyOnlineUsers,
+		wsmodel.OpenChatRequest:               replyOpenChat,
+		wsmodel.SendMessageToOpendChatRequest: replySendMessageToOpendChat,
+		wsmodel.CloseChatRequest:              replyCloseChat,
 	}
 )
 

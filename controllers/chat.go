@@ -5,13 +5,9 @@ import (
 	"fmt"
 
 	"forum/application"
-	"forum/controllers/chat"
 	"forum/model"
-	"forum/session"
 	"forum/wsmodel"
 	"forum/wsmodel/parse"
-
-	"github.com/gorilla/websocket"
 )
 
 /* URL /chat/#### */
@@ -39,12 +35,12 @@ func replyOpenChat(app *application.Application, currConnection *usersConnection
 		return errHelper(app, currConnection, fmt.Sprintf("Can't open a chat: invalid userID '%s'", message.Payload), err)
 	}
 
-	OpenedChatWith, ok := app.Hub.GetUsersClient(userID)
+	userClient, ok := app.Hub.GetUsersClient(userID)
 	if !ok {
 		return badRequestHelper(app, currConnection, message, fmt.Sprintf("user with id %d is offline", userID))
 	}
 
-	chat, err := getChatHistory(app, currConnection, OpenedChatWith, message)
+	chat, err := getChatHistory(app, currConnection, userClient.User.ID, message)
 	if err != nil {
 		return err
 	}
@@ -54,38 +50,122 @@ func replyOpenChat(app *application.Application, currConnection *usersConnection
 		return err
 	}
 
-	currConnection.Client.OpenedChatWith = OpenedChatWith
+	currConnection.Client.OpenedChatWith.ChatID = chat.ID
+	currConnection.Client.OpenedChatWith.UserClient = userClient
 
-	app.InfoLog.Printf("Chat is open. id: '%d'", chat.ID)
+	app.InfoLog.Printf("Chat with '%s' is opened.", currConnection.Client.OpenedChatWith.UserClient.User.Name)
 	return nil
 }
 
-func getChatHistory(app *application.Application, currConnection *usersConnection, OpenedChatWith *chat.Client, message wsmodel.Message) (*model.Chat, error) {
-	chat, err := app.ForumData.GetChatMessagesByUsersIds(currConnection.Client.User.ID, OpenedChatWith.User.ID, 0, CHAT_MESSAGES_PORTION)
+func replyCloseChat(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currConnection, message)
+	if err != nil {
+		return err
+	}
+
+
+	err = sendReply(app, currConnection, message, nil)
+	if err != nil {
+		return err
+	}
+	
+	app.InfoLog.Printf("Chat with '%s' is closed.", currConnection.Client.OpenedChatWith.UserClient.User.Name)
+	currConnection.Client.OpenedChatWith.ChatID = 0
+	currConnection.Client.OpenedChatWith.UserClient = nil
+
+	return nil
+}
+
+
+
+func replySendMessageToOpendChat(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currConnection, message)
+	if err != nil {
+		return err
+	}
+
+	chatMessage, err := parse.PayloadToChatMessage(message.Payload)
+	if err != nil {
+		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for a chat message: '%s'", message.Payload), err)
+	}
+
+	errmessage := chatMessage.Validate()
+	if errmessage != "" {
+		return badRequestHelper(app, currConnection, message, errmessage)
+	}
+
+	id, err := app.ForumData.InsertChatMessage(currConnection.Client.OpenedChatWith.ChatID, currConnection.session.User.ID, chatMessage.MessageText, nil, chatMessage.Date)
+	if err != nil {
+		return errHelper(app, currConnection, fmt.Sprintf("save chat message in DB failed: '%s'", chatMessage.MessageText), err)
+	}
+
+	if !app.Hub.IsThereClient(currConnection.Client.OpenedChatWith.UserClient) {
+		var ok bool
+		currConnection.Client.OpenedChatWith.UserClient, ok = app.Hub.GetUsersClient(currConnection.Client.OpenedChatWith.UserClient.User.ID)
+		if !ok {
+			errDel := app.ForumData.DeleteChatMessage(id)
+			if errDel != nil {
+				app.ErrLog.Printf("DeleteChatMessage failed: %v\n", err)
+			}
+			return badRequestHelper(app, currConnection, message, fmt.Sprintf("user with id %d is offline", currConnection.Client.OpenedChatWith.UserClient.User.ID))
+		}
+	}
+
+	err = sendMessageToRecipient(app, currConnection, chatMessage)
+	if err != nil {
+		errDel := app.ForumData.DeleteChatMessage(id)
+		if errDel != nil {
+			app.ErrLog.Printf("DeleteChatMessage failed: %v\n", err)
+		}
+		return err
+	}
+
+	err = sendReply(app, currConnection, message, "delivered")
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+/*
+search for chat between 2 users in DB. If the chat is not found, creates and saves to DB a new chat.
+Returns the chat with maximum CHAT_MESSAGES_PORTION (10) last messages from DB.
+Used in replyOpenChat function
+*/
+func getChatHistory(app *application.Application, currConnection *usersConnection, userIDChatWith int, message wsmodel.Message) (*model.Chat, error) {
+	chat, err := app.ForumData.GetChatMessagesByUsersIds(currConnection.Client.User.ID, userIDChatWith, 0, CHAT_MESSAGES_PORTION)
 	if errors.Is(err, model.ErrNoRecord) {
-		return createChat(app, currConnection, OpenedChatWith)
+		return createChat(app, currConnection, userIDChatWith)
 	}
 	if err != nil {
 		return nil, errHelper(app, currConnection, "get the chat from DB failed", err)
 	}
 	if chat == nil {
-		return createChat(app, currConnection, OpenedChatWith)
+		return createChat(app, currConnection, userIDChatWith)
 	}
 
 	return chat, nil
 }
 
-func createChat(app *application.Application, currConnection *usersConnection, OpenedChatWith *chat.Client) (*model.Chat, error) {
-	chat, err := app.ForumData.CreatePrivatChat(currConnection.session.User.ID, OpenedChatWith.User.ID)
+/*
+creates and saves to DB a new chat.
+Used in getChatHistory function
+*/
+func createChat(app *application.Application, currConnection *usersConnection, userIDChatWith int) (*model.Chat, error) {
+	chat, err := app.ForumData.CreatePrivatChat(currConnection.Client.User.ID, userIDChatWith)
 	if err != nil {
 		return nil, errHelper(app, currConnection, "creating a chat failed", err)
 	}
+	app.InfoLog.Printf("chat created with id %d", chat.ID)
 	return chat, nil
 }
 
-// HandleChatWs handles websocket requests from the peer.
-func replySendPrivateMessage(app *application.Application, conn *websocket.Conn, sess *session.Session, currentChat *chat.Client, message wsmodel.Message) error {
-	// Allow collection of memory referenced by the caller by doing all work in
-	// new goroutines.
-	return nil
+/*
+sends a chat message to the user stored in OpenedChatWith
+used in replySendMessageToOpendChat
+*/
+func sendMessageToRecipient(app *application.Application, currConnection *usersConnection, chatMessage wsmodel.ChatMessage) error {
+	recipientConnection := &usersConnection{Client: currConnection.Client.OpenedChatWith.UserClient}
+	chatMessage.Author = currConnection.session.User
+	return sendSuccessMessage(app, recipientConnection, wsmodel.InputChatMessage, chatMessage)
 }

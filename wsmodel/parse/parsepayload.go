@@ -51,3 +51,9 @@ func PayloadToPostPortions(payload json.RawMessage) (wsmodel.PostPortions, error
 	err := json.Unmarshal(payload, &portion)
 	return portion, err
 }
+
+func PayloadToChatMessage(payload json.RawMessage) (wsmodel.ChatMessage, error) {
+	var message wsmodel.ChatMessage
+	err := json.Unmarshal(payload, &message)
+	return message, err
+}

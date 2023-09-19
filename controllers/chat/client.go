@@ -15,7 +15,10 @@ type Client struct {
 	// Buffered channel of received messages.
 	ReceivedMessages chan []byte
 
-	OpenedChatWith *Client
+	OpenedChatWith struct {
+		ChatID     int
+		UserClient *Client
+	}
 }
 
 func NewClient(user *model.User, conn *websocket.Conn, hub *Hub) *Client {
