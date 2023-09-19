@@ -60,7 +60,8 @@ func replyLogin(app *application.Application, w http.ResponseWriter, currConnect
 	if err != nil {
 		return err
 	}
-	sendSuccessMessage(app,currConnection, wsmodel.OnlineUsersReply,users)
+
+	sendSuccessMessage(app, currConnection, wsmodel.OnlineUsersReply, users)
 
 	return nil
 }

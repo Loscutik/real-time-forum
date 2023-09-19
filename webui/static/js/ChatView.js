@@ -7,13 +7,16 @@ export default class ChatView {
 
     show() {
         this.DOMElements.chatContainer.style.display = "flex";
-        this.DOMElements.chatInput.addEventListener("input", this.checkIfValidMessage);
+        this.DOMElements.chatInput.addEventListener("input", this.activateSendBtnIfValidMsg);
+        this.DOMElements.chatMessageForm.addEventListener("submit", this.handleNewMessageSubmit);
+
         this.scrollToChatBottom();
     }
 
     hide() {
         this.DOMElements.chatContainer.style.display = "none";
-        this.DOMElements.chatInput.removeEventListener("input", this.checkIfValidMessage);
+        this.DOMElements.chatInput.removeEventListener("input", this.activateSendBtnIfValidMsg);
+        this.DOMElements.chatMessageForm.removeEventListener("submit", this.handleNewMessageSubmit);
     }
 
     scrollToChatBottom = () => {
@@ -24,12 +27,26 @@ export default class ChatView {
         this.DOMElements.chatTitle.textContent = "Chat with " + username;
     }
 
-    checkIfValidMessage = (event) => {
-        console.log(event.target.value);
-        if (event.target.value.trim() !== "") {
+    activateSendBtnIfValidMsg = (event) => {
+        if (this.validChatMessageWritten()) {
             this.DOMElements.sendMessageButton.classList.add("sendMessageBtnActive");
         } else {
             this.DOMElements.sendMessageButton.classList.remove("sendMessageBtnActive");
+        }
+    }
+
+    validChatMessageWritten = () => {
+        if (this.DOMElements.chatInput.value.trim() !== "") {
+            return true
+        } 
+        return false
+    }
+
+    handleNewMessageSubmit = (event) => {
+        event.preventDefault();
+
+        if (this.validChatMessageWritten()) {
+            console.log("Submit message!")
         }
     }
 }
