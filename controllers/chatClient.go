@@ -37,7 +37,10 @@ var NewLine = []byte("\n")
 func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConnection) {
 	defer func() {
 		uc.Client.UnRegisterFromHub(app.Hub)
-		uc.Client.Conn.Close()
+		err := uc.Client.Conn.Close()
+		if err != nil {
+			app.ErrLog.Println("error closing connection")
+		}
 		app.InfoLog.Printf("connection '%p' is closed", uc.Client.Conn)
 	}()
 
@@ -90,7 +93,10 @@ func WritePump(app *application.Application, uc *usersConnection) {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
-		uc.Client.Conn.Close()
+		err := uc.Client.Conn.Close()
+		if err != nil {
+			app.ErrLog.Println("error closing connection")
+		}
 		app.InfoLog.Printf("connection '%p' is closed", uc.Client.Conn)
 	}()
 	for {

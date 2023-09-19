@@ -126,3 +126,10 @@ func sendOnlineUsersToAllClients(app *application.Application, currConnection *u
 
 	return nil
 }
+
+func sendOnlineUsers(app *application.Application, currConnection *usersConnection) error{
+
+	users := getOnlineUsers(app)
+	
+	return sendSuccessMessage(app,currConnection, wsmodel.OnlineUsersReply,users)
+}

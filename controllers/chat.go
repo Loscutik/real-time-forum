@@ -76,8 +76,6 @@ func replyCloseChat(app *application.Application, currConnection *usersConnectio
 	return nil
 }
 
-
-
 func replySendMessageToOpendChat(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
 	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
