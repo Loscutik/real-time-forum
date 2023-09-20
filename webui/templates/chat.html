@@ -3,6 +3,9 @@
         <div class="backBtn"></div>
         <h3 id="chatTitle" class="fw-bold fs-4">Chat with test1</h3>
         <div id="chatMessages">
+                <div id="chatUserOfflineOverlay">
+                    <span id="chatUserOfflineText">User has gone offline<br> You can continue messaging when they are back</span>
+                </div>
                 <div class="message currentUser">
                     <div class="message-info">test2 - 23.08.23</div>
                     <div class="message-bubble">
@@ -53,8 +56,7 @@
                 </div>
         </div>
         <form id="chatMessageForm">
-            <textarea id="chatMessageInput" class="form-control form-control-lg fs-6" rows="1" style="resize: none;" 
-            oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'" placeholder="Type message"></textarea>
+            <input type="text" id="chatMessageInput" class="form-control form-control-lg fs-6" placeholder="Type message"></input>
             <button type="submit" id="sendMessageBtn"><i class="fas fa-paper-plane"></i></button>
         </form>
     </div>

@@ -34,6 +34,7 @@ export function showLoginView() {
 
 function handleLogOut(payload) {
   if (payload.result === "success") {
+    dashboardView.currentChatRecipient = "";
     document.cookie = "forum_session_id=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
     loginView.showLoggedOutView();
     switchView("login");
@@ -72,7 +73,7 @@ function handleRegisterReply(payload) {
 
 function handleSuccessfulLogin(payload) {
     storeSessionAsCookie(payload.data);
-    dashboardView.showUsernameInNavbar(payload.data.User.name);
+    dashboardView.storeCurrentSessionUserData(payload.data.User);
     switchView("dashboard");
 }
 

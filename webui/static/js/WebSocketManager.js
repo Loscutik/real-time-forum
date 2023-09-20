@@ -23,13 +23,24 @@ export default class WebSocketManager {
     initialize() {
         this.socket.onopen = () => console.log("Websocket connection established");
         this.socket.onclose = () => console.log("Websocket connection closed");
-        this.socket.onmessage = this.handleMessage;
+        this.socket.onmessage = this.handleMessages;
     }
 
-    //If receiving message, parse it and send to execute with binded functions
-    handleMessage = (event) => {
-        const message = JSON.parse(event.data);
-        this.emit(message.type, message.payload);
+    //If receiving message(s), parse them and send to execute with binded functions
+    handleMessages = (event) => {
+
+        //Split by delimiter and remove any empty string in array with filter
+        const rawMessages = event.data.split("\n").filter(Boolean);
+
+        // Parse each message
+        rawMessages.forEach(rawMessage => {
+            try {
+                const message = JSON.parse(rawMessage);
+                this.emit(message.type, message.payload);
+            } catch (error) {
+                console.error("Unable to parse JSON string:", error);
+            }
+        });
     }
 
     sendLoginRequest(username, password) {
@@ -70,19 +81,21 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'newCommentRequest', Payload: { "post_id": postID, "text": text } }));
     }
 
-    sendOnlineUsersRequest() {
-        this.socket.send(JSON.stringify({ Type: 'onlineUsersRequest' }));
-    }
-
     sendOpenChatRequest(recipientUserID) {
         this.socket.send(JSON.stringify({ Type: 'openChatRequest', Payload: recipientUserID }));
     }
 
     sendCloseChatRequest() {
+        console.log("Sending close chat message");
         this.socket.send(JSON.stringify({ Type: 'closeChatRequest' }));
     }
 
     sendChatMessage(date, messageText) {
-        this.socket.send(JSON.stringify({ Type: 'sendMessageToOpendChat', Payload: { "date": date, "messageText": messageText } }));
+        this.socket.send(JSON.stringify({ Type: 'sendMessageToOpendChatRequest', Payload: { "date": date, "messageText": messageText } }));
     }
+
+    //TODO: Delete? Redundant as server now sends automatically onlineUsersReplies
+    // sendOnlineUsersRequest() {
+    //     this.socket.send(JSON.stringify({ Type: 'onlineUsersRequest' }));
+    // }
 }
