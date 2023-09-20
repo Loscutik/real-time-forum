@@ -1,23 +1,21 @@
 package controllers
 
 import (
+	"fmt"
+
 	"forum/application"
 	"forum/model"
 	"forum/wsmodel"
 )
 
 func replyOnlineUsers(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+	fmt.Println("in replyOnlineUsers")
 	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err
 	}
 
-	users, err := getOnlineUsers(app, currConnection)
-	if err != nil {
-		return err
-	}
-
-	return sendReply(app, currConnection, message, users)
+	return sendOnlineUsersToAllClients(app, currConnection)
 }
 
 func getOnlineUsers(app *application.Application, currConnection *usersConnection) ([]*model.User, error) {

@@ -3,6 +3,7 @@ package controllers
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"time"
@@ -62,7 +63,7 @@ func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConn
 			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 				break
 			}
-
+			fmt.Println("readPump is going to send online users")
 			err = sendOnlineUsersToAllClients(app, uc)
 			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 				break
@@ -115,13 +116,14 @@ func WritePump(app *application.Application, uc *usersConnection) {
 				app.ErrLog.Printf("cannot create the NextWriter on the connenction %s : %v", uc.Client.Conn.LocalAddr(), err)
 				return
 			}
-			//		fmt.Printf("writing message: '%s'\n\n", message)
+					fmt.Printf("writePump is going to send '%s' to client '%p' of user '%s'\n\n", message,uc.Client,uc.Client.User)
 			writeMessage(app, w, message)
 
 			// Add queued chat messages to the current websocket message.
 			n := len(uc.Client.ReceivedMessages)
 			for i := 0; i < n; i++ {
 				message = <-uc.Client.ReceivedMessages
+				fmt.Printf("writePump is going to send '%s' to client '%p' of user '%s'\n\n", message,uc.Client,uc.Client.User)
 				writeMessage(app, w, message)
 			}
 

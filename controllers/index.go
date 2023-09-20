@@ -91,7 +91,6 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		currentConnection.Client = chat.NewClient(currentConnection.session.User, conn, app.Hub)
 
 		go WritePump(app, currentConnection)
-		// go ReadPump(app, client)
 
 		err = sendSession(app, currentConnection)
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
@@ -102,16 +101,17 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			}
 			return
 		}
+		fmt.Println("indexWs is going to send online users")
 
-		err = sendOnlineUsersToAllClients(app, currentConnection)
-		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			app.ErrLog.Printf("error sending online users: %v", err)
-			conn.Close()
-			if err != nil {
-				app.ErrLog.Printf("error closing connection: %v",err)
-			}
-			return
-		}
+		// err = sendOnlineUsersToAllClients(app, currentConnection)
+		// if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+		// 	app.ErrLog.Printf("error sending online users: %v", err)
+		// 	conn.Close()
+		// 	if err != nil {
+		// 		app.ErrLog.Printf("error closing connection: %v",err)
+		// 	}
+		// 	return
+		// }
 
 		go ReadPump(app, w, currentConnection)
 	}

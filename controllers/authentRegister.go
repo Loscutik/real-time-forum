@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"errors"
 	"fmt"
 	"net/http"
 
@@ -19,7 +18,7 @@ func replyRegister(app *application.Application, w http.ResponseWriter, currConn
 		return errHelper(app, currConnection, "invalid session status", err)
 	}
 	if sessionStatus == session.Loggedin {
-		return errHelper(app, currConnection, "register is forbidden", errors.New("a user has already logged in"))
+		return badRequestHelper(app, currConnection, message, "register is forbidden: a user has already logged in")
 	}
 
 	userCredentials, err := parse.PayloadToUserCredential(message.Payload)

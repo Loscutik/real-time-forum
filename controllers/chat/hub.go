@@ -1,5 +1,7 @@
 package chat
 
+import "fmt"
+
 // Hub maintains the set of active clients and broadcasts messages to the clients.
 type Hub struct {
 	// Registered Clients.
@@ -36,6 +38,7 @@ func (h *Hub) Run() {
 			}
 		case message := <-h.messageForAll:
 			for client := range h.Clients {
+				fmt.Printf("hub is going to send '%s' to client '%p' of user '%s'\n", message, client,client.User)
 				select {
 				case client.ReceivedMessages <- message:
 				default:
