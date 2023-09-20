@@ -100,14 +100,14 @@ export default class DashboardView {
         this.switchChildView("fullPost");
     }
 
-    handleOnlineUsersReceived = (payload) => {
+    handleOnlineUsersReceived = async (payload) => {
         if (payload.result !== "success") {
             return
         }
 
         this.clearOnlineUsersList();
 
-        const hasOnlineUsers = this.updateOnlineUsersList(payload.data);
+        const hasOnlineUsers = await this.updateOnlineUsersList(payload.data);
 
         if (!hasOnlineUsers) {
             this.showNoOnlineUsersText();
@@ -131,7 +131,13 @@ export default class DashboardView {
         this.DOMElements.onlineUsersList.innerHTML = "";
     }
 
-    updateOnlineUsersList = (usersData) => {
+    updateOnlineUsersList = async (usersData) => {
+        
+        //Show online users list only when current username has been set to avoid showing them in the list
+        if (!(await this.confirmCurrentUsernameSet())) {
+            return false
+        };
+
         let hasOnlineUsers = false;
         usersData.forEach((userData) => {
             if (userData.name === this.currentSessionUsername) {
@@ -141,6 +147,25 @@ export default class DashboardView {
             hasOnlineUsers = true;
         });
         return hasOnlineUsers;
+    }
+
+    //Function to wait after login that current username gets set
+    confirmCurrentUsernameSet = async () => {
+        const MAX_ATTEMPTS = 10;
+        const DELAY = 100;
+        let attempts = 0;
+
+        while (!this.currentSessionUsername && attempts < MAX_ATTEMPTS) {
+            await new Promise(res => setTimeout(res, DELAY));
+            attempts++;
+        }
+
+        if (!this.currentSessionUsername) {
+            console.error("Current session username not set after maximum attempts.");
+            return false
+        }
+
+        return true
     }
 
     generateOnlineUserHTML = (userData) => {
@@ -171,7 +196,6 @@ export default class DashboardView {
             if (recipientUsername === this.currentChatRecipient) {
                 return
             }
-
 
             //TODO: Next line should wait executing if there was closeChat request being sent
             //Send open chat request if user doesn't have this chat already opened
