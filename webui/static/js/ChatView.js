@@ -66,7 +66,8 @@ export default class ChatView {
         this.chatRecipientOnline = true;
     }
 
-    handleChatRecipientGoneOffline = () => {
+    handleChatRecipientGoneOffline = (chatRecipientUsername) => {
+        this.DOMElements.userOfflineMessage.innerHTML = `${chatRecipientUsername} has gone offline<br>You can continue messaging when they are back`
         this.DOMElements.userOfflineOverlay.style.display = "block";
         this.updateUserOfflineOverlayPosition();
         window.addEventListener('resize', this.updateUserOfflineOverlayPosition);

@@ -123,7 +123,7 @@ export default class DashboardView {
             this.makeCurrentChatUsernameUnclickable();
             this.childViews["chat"].handleChatRecipientOnline();
         } else {
-            this.childViews["chat"].handleChatRecipientGoneOffline();
+            this.childViews["chat"].handleChatRecipientGoneOffline(this.currentChatRecipient);
         }
     }
 
