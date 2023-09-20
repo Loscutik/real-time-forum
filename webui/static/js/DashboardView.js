@@ -35,8 +35,6 @@ export default class DashboardView {
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPreviousView));
         this.switchChildView("postsList");
         this.adjustSidebarPosition();
-        //TODO: Delete
-        // this.webSocketManager.sendOnlineUsersRequest();
         this.childViews["postsList"].emptyPostsListAndGetTenNewestPosts();
     }
 
@@ -173,6 +171,7 @@ export default class DashboardView {
             if (recipientUsername === this.currentChatRecipient) {
                 return
             }
+
 
             //TODO: Next line should wait executing if there was closeChat request being sent
             //Send open chat request if user doesn't have this chat already opened
