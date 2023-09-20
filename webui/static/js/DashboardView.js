@@ -10,7 +10,9 @@ export default class DashboardView {
 
         this.webSocketManager.on("fullPostAndCommentsReply", this.handleFullPostReceived);
         this.webSocketManager.on("newPostReply", this.handleNewPostReply);
-        this.webSocketManager.on("onlineUsersReply", this.handleOnlineUsersReceived)
+        this.webSocketManager.on("onlineUsersReply", this.handleOnlineUsersReceived);
+        this.webSocketManager.on("openChatReply", this.handleOpenChatReply);
+        this.webSocketManager.on("inputChatMessage", this.handleIncomingChatMessage);
 
         this.childViews = {
             "postsList": new PostsListView(this.DOMElements, this.switchChildView, this.webSocketManager),
@@ -20,8 +22,8 @@ export default class DashboardView {
 
         this.viewStack = [];
         this.currentChildView = null;
-        this.currentSessionUsername = "";
-        this.currentChatRecipient = "";
+        this.currentSessionUserData = {};
+        this.currentChatRecipientData = {};
     }
 
     show() {
@@ -66,7 +68,7 @@ export default class DashboardView {
         if (this.viewStack[this.viewStack.length - 1] === "chat") {
             this.webSocketManager.sendCloseChatRequest();
             this.makePreviousChatUsernameClickable();
-            this.currentChatRecipient = "";
+            this.currentChatRecipientData = {};
         }
     }
 
@@ -113,17 +115,17 @@ export default class DashboardView {
             this.showNoOnlineUsersText();
         }
 
-        if (this.currentChatRecipient !== "") {
+        if (this.currentChatRecipientData.Username) {    
             this.handleUpdatedUsersAndChatState(payload.data);
         }
     }
 
     handleUpdatedUsersAndChatState = (usersData) => {
-        if (usersData.some((usersData) => usersData.name === this.currentChatRecipient)) {
+        if (usersData.some((usersData) => usersData.name === this.currentChatRecipientData.Username)) {
             this.makeCurrentChatUsernameUnclickable();
             this.childViews["chat"].handleChatRecipientOnline();
         } else {
-            this.childViews["chat"].handleChatRecipientGoneOffline(this.currentChatRecipient);
+            this.childViews["chat"].handleChatRecipientGoneOffline(this.currentChatRecipientData.Username);
         }
     }
 
@@ -140,7 +142,7 @@ export default class DashboardView {
 
         let hasOnlineUsers = false;
         usersData.forEach((userData) => {
-            if (userData.name === this.currentSessionUsername) {
+            if (userData.name === this.currentSessionUserData.Username) {
                 return
             }
             this.addOnlineUserToDOM(userData);
@@ -155,12 +157,12 @@ export default class DashboardView {
         const DELAY = 100;
         let attempts = 0;
 
-        while (!this.currentSessionUsername && attempts < MAX_ATTEMPTS) {
+        while (!this.currentSessionUserData.Username && attempts < MAX_ATTEMPTS) {
             await new Promise(res => setTimeout(res, DELAY));
             attempts++;
         }
 
-        if (!this.currentSessionUsername) {
+        if (!this.currentSessionUserData.Username) {
             console.error("Current session username not set after maximum attempts.");
             return false
         }
@@ -193,7 +195,7 @@ export default class DashboardView {
             const recipientUsername = target.dataset.username;
 
             //Do nothing if chat with this user is already open
-            if (recipientUsername === this.currentChatRecipient) {
+            if (recipientUsername === this.currentChatRecipientData.Username) {
                 return
             }
 
@@ -204,17 +206,18 @@ export default class DashboardView {
             //TODO: Next lines should execute after receiving openChatReply
             this.makePreviousChatUsernameClickable();
             target.classList.remove("selectableUser");
-            this.currentChatRecipient = recipientUsername;
+            this.storeChatRecipientUserData(recipientUserID, recipientUsername);
             this.childViews.chat.setChatUsername(recipientUsername);
             this.switchChildView("chat");
         }
     }
 
     makeCurrentChatUsernameUnclickable = () => {
-        if (this.currentChatRecipient === "" || this.viewStack[this.viewStack.length -1] !== "chat") {
+        if (!this.currentChatRecipientData.Username) {
             return
         }
-        const usernameEl = document.querySelector(`.onlineUser[data-username="${this.currentChatRecipient}"]`);
+
+        const usernameEl = document.querySelector(`.onlineUser[data-username="${this.currentChatRecipientData.Username}"]`);
 
         if (usernameEl !== null) {
             usernameEl.classList.remove("selectableUser");
@@ -225,7 +228,8 @@ export default class DashboardView {
         if (this.currentChatRecipient === "") {
             return
         }
-        const usernameEl = document.querySelector(`.onlineUser[data-username="${this.currentChatRecipient}"]`);
+
+        const usernameEl = document.querySelector(`.onlineUser[data-username="${this.currentChatRecipientData.Username}"]`);
 
         if (usernameEl !== null) {
             usernameEl.classList.add("selectableUser");
@@ -304,8 +308,32 @@ export default class DashboardView {
         onlineUsersWrapper.style.top = navbarHeight + 40 + 'px';
     }
 
-    showUsernameInNavbar = (username) => {
-        this.currentSessionUsername = username;
-        document.getElementById("navbarUsername").textContent = "Welcome, " + username + "!";
+    storeCurrentSessionUserData = (userData) => {
+        console.log(userData);
+        this.currentSessionUserData = {
+            UserID: String(userData.id),
+            Username: userData.name
+        }
+        console.log(this.currentSessionUserData);
+        this.showUsernameInNavbar();
+    }
+
+    storeChatRecipientUserData = (userID, username) => {
+        this.currentChatRecipientData = {
+            UserID: userID,
+            Username: username
+        }
+    }
+
+    showUsernameInNavbar = () => {
+        document.getElementById("navbarUsername").textContent = "Welcome, " + this.currentSessionUserData.Username + "!";
+    }
+
+    handleOpenChatReply = (payload) => {
+        console.log(payload);
+    }
+
+    handleIncomingChatMessage = (payload) => {
+        console.log(payload);
     }
 }

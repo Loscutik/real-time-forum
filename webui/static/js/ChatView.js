@@ -51,7 +51,9 @@ export default class ChatView {
         event.preventDefault();
 
         if (this.validChatMessageWritten() && this.chatRecipientOnline) {
-            console.log("Submit message!")
+            const date = new Date().toISOString();
+            const message = this.DOMElements.chatInput.value;
+            this.webSocketManager.sendChatMessage(date, message);
         }
     }
 

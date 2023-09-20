@@ -34,10 +34,8 @@ export default class WebSocketManager {
 
         // Parse each message
         rawMessages.forEach(rawMessage => {
-            console.log(rawMessage);
             try {
                 const message = JSON.parse(rawMessage);
-                console.log(message);
                 this.emit(message.type, message.payload);
             } catch (error) {
                 console.error("Unable to parse JSON string:", error);
@@ -93,7 +91,7 @@ export default class WebSocketManager {
     }
 
     sendChatMessage(date, messageText) {
-        this.socket.send(JSON.stringify({ Type: 'sendMessageToOpendChat', Payload: { "date": date, "messageText": messageText } }));
+        this.socket.send(JSON.stringify({ Type: 'sendMessageToOpendChatRequest', Payload: { "date": date, "messageText": messageText } }));
     }
 
     //TODO: Delete? Redundant as server now sends automatically onlineUsersReplies
