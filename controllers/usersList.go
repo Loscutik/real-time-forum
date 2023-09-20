@@ -1,8 +1,6 @@
 package controllers
 
 import (
-	"fmt"
-
 	"forum/application"
 	"forum/model"
 	"forum/wsmodel"
@@ -14,11 +12,10 @@ func replyOnlineUsers(app *application.Application, currConnection *usersConnect
 		return err
 	}
 
-	users, err := getOnlineUsers(app,currConnection)
+	users, err := getOnlineUsers(app, currConnection)
 	if err != nil {
 		return err
 	}
-
 
 	return sendReply(app, currConnection, message, users)
 }
