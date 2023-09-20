@@ -57,7 +57,6 @@ func sendReply(app *application.Application, currConnection *usersConnection, re
 	}
 
 	currConnection.Client.WriteMessage(wsMessage)
-	app.InfoLog.Printf("Websocket: send message: %s", wsMessage)
 	return nil
 }
 
@@ -73,7 +72,6 @@ func sendSuccessMessage(app *application.Application, currConnection *usersConne
 	}
 
 	currConnection.Client.WriteMessage(wsMessage)
-	app.InfoLog.Printf("Websocket: send message: %s", wsMessage)
 	return nil
 }
 
@@ -122,7 +120,13 @@ func sendOnlineUsersToAllClients(app *application.Application, currConnection *u
 	}
 
 	app.Hub.SendMessageToAllClients(wsMessage)
-	app.InfoLog.Printf("Websocket: send message: %s", wsMessage)
 
 	return nil
+}
+
+func sendOnlineUsers(app *application.Application, currConnection *usersConnection) error{
+
+	users := getOnlineUsers(app)
+	
+	return sendSuccessMessage(app,currConnection, wsmodel.OnlineUsersReply,users)
 }
