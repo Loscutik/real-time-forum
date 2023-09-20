@@ -96,7 +96,8 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'sendMessageToOpendChat', Payload: { "date": date, "messageText": messageText } }));
     }
 
-    sendOnlineUsersRequest() {
-        this.socket.send(JSON.stringify({ Type: 'onlineUsersRequest' }));
-    }
+    //TODO: Delete? Redundant now as server sends onlineUsers automatically
+    // sendOnlineUsersRequest() {
+    //     this.socket.send(JSON.stringify({ Type: 'onlineUsersRequest' }));
+    // }
 }

@@ -35,7 +35,8 @@ export default class DashboardView {
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPreviousView));
         this.switchChildView("postsList");
         this.adjustSidebarPosition();
-        this.webSocketManager.sendOnlineUsersRequest();
+        //TODO: Delete
+        // this.webSocketManager.sendOnlineUsersRequest();
         this.childViews["postsList"].emptyPostsListAndGetTenNewestPosts();
     }
 
