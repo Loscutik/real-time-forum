@@ -18,10 +18,45 @@ func (f *ForumModel) GetAllUsers() ([]*model.User, error) {
 }
 
 /*
-returns list of users in DB whose ID is a key of the given map 
+returns list of users who filtered by userIDs.CheckID(). 
 */
-func (f *ForumModel) GetOnlineUsers(userIDs model.IdChecker) ([]*model.User, error) {
+func (f *ForumModel) GetFilteredUsers(userIDs model.IdChecker) ([]*model.User, error) {
 	q := `SELECT ` + ConstFields + ` FROM users u `
+	rows, err := f.DB.Query(q)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var users []*model.User
+	for rows.Next() {
+		user := &model.User{}
+		err := rows.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName)
+		if err != nil {
+			return nil, err
+		}
+		if  userIDs.CheckID(user.ID) {
+			users = append(users, user)
+		}
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return users, nil
+}
+
+/*
+returns list of users who filtered by userIDs.CheckID(). 
+The list is ordered by date of chat message in descending order (first user is the one with the most recent message)
+*/
+func (f *ForumModel) GetFilteredUsersOrderedByMessageDate (userIDs model.IdChecker) ([]*model.User, error) {
+	q := `SELECT DISTINCT ` + ConstFields + ` FROM users u
+	LEFT JOIN chat_members mb ON u.id=mb.userID
+	LEFT JOIN chat_messages ms ON mb.id=ms.chat_membersID 
+	order by ms.dateCreate desc `
+	
 	rows, err := f.DB.Query(q)
 	if err != nil {
 		return nil, err

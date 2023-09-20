@@ -11,6 +11,11 @@ import (
 	"forum/wsmodel"
 )
 
+
+// All functions of this package send an error message to the websocket connection given in 'currConnection' parameter, 
+// so it is not necessary to send an error message using the function inside of another function in this package. 
+
+
 func errHelper(app *application.Application, currConnection *usersConnection, errMessage string, err error) error {
 	errorhandle.WebSocketError(app, currConnection.Client, errMessage, err)
 	return fmt.Errorf("%s: %w", errMessage, err)
@@ -107,7 +112,10 @@ func getPosts(app *application.Application, currConnection *usersConnection, aft
 }
 
 func sendOnlineUsersToAllClients(app *application.Application, currConnection *usersConnection) error {
-	users := getOnlineUsers(app)
+	users, err := getOnlineUsers(app, currConnection)
+	if err != nil {
+		return err
+	}
 
 	message, err := wsmodel.CreateMessage(wsmodel.OnlineUsersReply, "success", users)
 	if err != nil {
@@ -124,9 +132,11 @@ func sendOnlineUsersToAllClients(app *application.Application, currConnection *u
 	return nil
 }
 
-func sendOnlineUsers(app *application.Application, currConnection *usersConnection) error{
+func sendOnlineUsers(app *application.Application, currConnection *usersConnection) error {
+	users, err := getOnlineUsers(app, currConnection)
+	if err != nil {
+		return err
+	}
 
-	users := getOnlineUsers(app)
-	
-	return sendSuccessMessage(app,currConnection, wsmodel.OnlineUsersReply,users)
+	return sendSuccessMessage(app, currConnection, wsmodel.OnlineUsersReply, users)
 }

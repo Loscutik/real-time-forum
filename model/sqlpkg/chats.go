@@ -251,7 +251,7 @@ func determinMessageAuthor(chat *model.Chat, lastMessageIndex int, authors map[i
 	}
 }
 
-func (f *ForumModel) getChatMembers(chatID int) (map[int]*model.User, error) {
+func (f *ForumModel) GetChatMembers(chatID int) (map[int]*model.User, error) {
 	q := `SELECT mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName 
 	      FROM chat_members mb  LEFT JOIN users u ON mb.userID=u.id	 WHERE mb.chatID=?  `
 	rows, err := f.DB.Query(q, chatID)
