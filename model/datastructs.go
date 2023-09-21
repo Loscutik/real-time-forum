@@ -34,8 +34,8 @@ type User struct {
 	ID            int       `json:"id"`
 	Name          string    `json:"name"`
 	Password      []byte    `json:"-"`
-	Email         string    `json:"email"`
-	DateCreate    time.Time `json:"dateCreate"`
+	Email         string    `json:"email,omitempty"`
+	DateCreate    time.Time `json:"dateCreate,omitempty"`
 	DateBirth     time.Time `json:"dateBirth,omitempty"`
 	Gender        string    `json:"gender,omitempty"`
 	FirstName     string    `json:"firstName,omitempty"`
@@ -76,8 +76,8 @@ type Comment struct {
 type Chat struct {
 	ID      int           `json:"id"`
 	Name    string        `json:"name"`
-	Type    string        `json:"type"`
-	Members map[int]*User `json:"members"`
+	Type    int           `json:"type"`
+	//Members map[int]*User `json:"members"`
 	Message []ChatMessage `json:"message"`
 }
 
@@ -152,21 +152,20 @@ func (c *Chat) String() string {
 	if c == nil {
 		return "nil"
 	}
-	members := ""
-	for _, m := range c.Members {
-		members += fmt.Sprintf("- %s(id%d) -", m.Name, m.ID)
-	}
+	// members := ""
+	// for _, m := range c.Members {
+	// 	members += fmt.Sprintf("- %s(id%d) -", m.Name, m.ID)
+	// }
 	messages := ""
 	for _, m := range c.Message {
 		messages += fmt.Sprintf("%s\n--------\n", m)
 	}
-	return fmt.Sprintf("chat id: %d | name: %s | type: %s  \n   Members %s\n   Messages:\n%s\n\n", c.ID, c.Name, c.Type, members, messages)
+	return fmt.Sprintf("chat id: %d | name: %s | type: %d  \n   Messages:\n%s\n\n", c.ID, c.Name, c.Type, messages)
 }
 
 func (m ChatMessage) String() string {
-	
 	return fmt.Sprintf("    Author:    %s\n    Content: %s\n    DataCreate: %s \n",
-		m.Author.Name,  m.Content, m.DateCreate.String())
+		m.Author.Name, m.Content, m.DateCreate.String())
 }
 
 func (c *Comment) String() string {

@@ -2,6 +2,7 @@ package sqlpkg
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -126,6 +127,9 @@ func (f *ForumModel) GetPostByID(id int, userID int) (*model.Post, error) {
 		`
 	rows, err = f.DB.Query(query, userID, userID, id)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, model.ErrNoRecord
+		}
 		return nil, err
 	}
 	defer rows.Close()
@@ -280,27 +284,27 @@ returns posts that have the given category
 func (f *ForumModel) GetPostsByCategory(afterId int, postNumbers int, category int, userIDForReaction int) ([]*model.Post, error) {
 	condition := ` WHERE p.id IN (SELECT postID FROM post_categories pc  WHERE pc.categoryID = ?) `
 	arguments := []any{category}
-	
+
 	if afterId > 0 {
 		condition += ` AND p.id < ?`
 		arguments = append(arguments, afterId)
 	}
-	
+
 	return f.getPostsByCondition(postNumbers, condition, arguments, userIDForReaction)
 }
 
 /*
 returns posts that have got the given category
 */
-func (f *ForumModel) GetPostsLikedByUser(afterId int, postNumbers int, userID int)([]*model.Post, error) {
+func (f *ForumModel) GetPostsLikedByUser(afterId int, postNumbers int, userID int) ([]*model.Post, error) {
 	condition := ` WHERE p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true) `
-	arguments :=  []any{userID}
-	
+	arguments := []any{userID}
+
 	if afterId > 0 {
 		condition += ` AND p.id < ?`
 		arguments = append(arguments, afterId)
 	}
-	
+
 	return f.getPostsByCondition(postNumbers, condition, arguments, userID)
 }
 
@@ -366,6 +370,9 @@ func (f *ForumModel) getPostsByCondition(postNumbers int, condition string, argu
 	}
 
 	if err := rows.Err(); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, model.ErrNoRecord
+		}
 		return nil, err
 	}
 

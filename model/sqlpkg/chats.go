@@ -12,7 +12,12 @@ import (
 
 func (f *ForumModel) CreatePrivatChat(userID1, userID2 int) (*model.Chat, error) {
 	q := `INSERT INTO chats (name, type) VALUES (?,?);`
-	name := fmt.Sprintf("%d-%d", userID1, userID2)
+	name := ""
+	if userID1 < userID2 {
+		name = fmt.Sprintf("%d-%d", userID1, userID2)
+	} else {
+		name = fmt.Sprintf("%d-%d", userID2, userID1)
+	}
 	res, err := f.DB.Exec(q, name, 0)
 	if err != nil {
 		return nil, err
@@ -33,7 +38,7 @@ func (f *ForumModel) CreatePrivatChat(userID1, userID2 int) (*model.Chat, error)
 		return nil, err
 	}
 
-	return &model.Chat{ID: chatID, Name: name, Type: "0", Message: []model.ChatMessage{}}, nil
+	return &model.Chat{ID: chatID, Name: name, Type: 0, Message: []model.ChatMessage{}}, nil
 }
 
 func (f *ForumModel) AddUserToChat(chatID, userID int) error {
@@ -76,20 +81,58 @@ func (f *ForumModel) InsertChatMessage(chatID int, authorID int, content string,
 	return int(id), nil
 }
 
-func (f *ForumModel) getChatMembersID(chatID int, authorID int) (int, error) {
-	var id int
-	q := `SELECT id FROM chat_members WHERE chatID=? AND userID=? `
-	row := f.DB.QueryRow(q, chatID, authorID)
-
-	err := row.Scan(&id)
+func (f *ForumModel) DeleteChatMessage(id int) error {
+	q := `DELETE FROM chat_messages WHERE id=?`
+	_, err := f.DB.Exec(q, id)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return 0, model.ErrNoRecord
+		return err
+	}
+	return nil
+}
+
+func (f *ForumModel) GetPrivateChat(usrID1, usrID2 int) (int, string, error) {
+	var chatID int
+	var chatName string
+
+	q := `SELECT ch.id, ch.name 
+			FROM chats ch
+			LEFT JOIN  chat_members mb ON ch.id=mb.chatID 
+			
+			WHERE ch.id IN (SELECT chatID FROM chat_members cmb WHERE cmb.userID=?) 
+			  AND ch.id IN (SELECT chatID FROM chat_members cmb WHERE cmb.userID=?) 
+			  AND ch.type=0 ` // for privat chats type=0
+
+	rows, err := f.DB.Query(q, usrID1, usrID2)
+	if err != nil {
+		return 0, "", err
+	}
+	defer rows.Close()
+
+	counter := 0
+	for rows.Next() {
+		if counter == 2 {
+			return 0, "", errors.New("too many chat members, expected 2")
 		}
-		return 0, err
+		// SELECT  ch.id
+		err := rows.Scan(&chatID, &chatName)
+		if err != nil {
+			return 0, "", err
+		}
+
+		counter++
 	}
 
-	return id, nil
+	if err := rows.Err(); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return 0, "", model.ErrNoRecord
+		}
+		return 0, "", err
+	}
+
+	if chatID == 0 {
+		return 0, "", model.ErrNoRecord
+	}
+	return chatID, chatName, nil
 }
 
 /*
@@ -97,50 +140,30 @@ returns 'messageNumbers' messages with ids less than 'afterId' for the chat with
 The messages are sorted by date of creation.
 If afterId and/or messageNumbers is less or equal to 0 it will ignore the conditions.
 */
-func (f *ForumModel) GetChatMessagesByChatId(id int, afterId int, messageNumbers int) (*model.Chat, error) {
+func (f *ForumModel) GetPrivateChatMessagesByChatId(id int, afterId int, messageNumbers int) (*model.Chat, error) {
 	condition, arguments := createConditionSelectMessagesByChatId(id, afterId)
-	query := createQuerySelectMessages(condition)
-	return f.execQuerySelectMessages(query, arguments, messageNumbers)
-}
-
-/*
-returns 'messageNumbers' messages with ids less than 'afterId' for the chat of the users with the given id (usrID1, usrID2).
-The messages are sorted by date of creation.
-If afterId and/or messageNumbers is less or equal to 0 it will ignore the conditions.
-*/
-func (f *ForumModel) GetChatMessagesByUsersIds(usrID1, usrID2 int, afterId int, messageNumbers int) (*model.Chat, error) {
-	condition, arguments := createConditionSelectMessagesByUsersId(usrID1, usrID2, afterId)
-	query := createQuerySelectMessages(condition)
-	return f.execQuerySelectMessages(query, arguments, messageNumbers)
+	query := createQuerySelectMessages(
+		" chat_messages.id, chat_messages.content, chat_messages.images, chat_messages.dateCreate, chat_members.userID, users.name ",
+		condition,
+	)
+	chat, err := f.execQuerySelectMessages(query, arguments, messageNumbers, scanRowToChatMessageAndUser)
+	if err != nil {
+		return nil, err
+	}
+	chat.ID = id
+	return chat, nil
 }
 
 /*
 creates a condition for the query to select chat messages.
 Used in the GetChatMessagesByChatId function.
 */
-func createConditionSelectMessagesByChatId(id int, afterId int) (string, []any) {
-	condition := ` WHERE c.id = ? `
-	arguments := []any{id}
+func createConditionSelectMessagesByChatId(chatID int, afterId int) (string, []any) {
+	condition := ` WHERE chats.id = ? `
+	arguments := []any{chatID}
 
 	if afterId > 0 {
-		condition = ` AND ms.id < ? `
-		arguments = append(arguments, afterId)
-	}
-	return condition, arguments
-}
-
-/*
-creates a condition for the query to select chat messages.
-Used in the GetChatMessagesByUsersId function.
-*/
-func createConditionSelectMessagesByUsersId(usrID1, usrID2 int, afterId int) (string, []any) {
-	condition := ` WHERE c.id IN (SELECT chatID FROM chat_members mb WHERE mb.userID=?) 
-	                 AND c.id IN (SELECT chatID FROM chat_members mb WHERE mb.userID=?) 
-					 AND c.type=0 ` // for privat chats type=0
-	arguments := []any{usrID1, usrID2}
-
-	if afterId > 0 {
-		condition = ` AND ms.id < ? `
+		condition = ` AND chat_messages.id < ? `
 		arguments = append(arguments, afterId)
 	}
 	return condition, arguments
@@ -150,15 +173,15 @@ func createConditionSelectMessagesByUsersId(usrID1, usrID2 int, afterId int) (st
 creates the query to select chat messages.
 Used in the GetChatMessagesByChatId and GetChatMessagesByUsersId function.
 */
-func createQuerySelectMessages(condition string) (query string) {
+func createQuerySelectMessages(fields, condition string) (query string) {
 	query = `
-		SELECT  c.id, c.name, c.type, ms.id, ms.content, ms.images, ms.dateCreate, mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName
-	    FROM chats c
-		LEFT JOIN chat_members mb ON mb.chatID=c.id
-	    LEFT JOIN chat_messages ms ON ms.chat_membersID=mb.id 
-		LEFT JOIN users u ON u.id=mb.userID	
+		SELECT  ` + fields + ` 
+	    FROM chat_messages
+	    LEFT JOIN chat_members ON chat_messages.chat_membersID=chat_members.id  
+		LEFT JOIN chats ON chat_members.chatID=chats.id 
+		LEFT JOIN users ON chat_members.userID=users.id 
 		` + condition + ` 
-		ORDER BY ms.dateCreate DESC;
+		ORDER BY chat_messages.dateCreate DESC;
 		`
 	return
 }
@@ -167,20 +190,18 @@ func createQuerySelectMessages(condition string) (query string) {
 executes a query to select chat messages.
 Used in the GetChatMessage function.
 */
-func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, messageNumbers int) (*model.Chat, error) {
+func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, messageNumbers int, scanRowToChat func(*sql.Rows, *model.Chat) error) (*model.Chat, error) {
 	rows, err := f.DB.Query(query, arguments...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	var chat *model.Chat
+	chat := &model.Chat{}
 	authors := make(map[int]*model.User) // to create the user's struct for the author of a messages just once and use in each message the same pointer to the same authors
 	messageCounter := 0                  // the number of the last added message
 
-	// if there is at least one row allocate memmory for chat variable - this will allow us to return nil if there are no rows
-	if rows.Next() {
-		chat = &model.Chat{}
+	for rows.Next() {
 		err := scanRowToChat(rows, chat)
 		if err != nil {
 			return nil, err
@@ -189,34 +210,16 @@ func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, mess
 		determinMessageAuthor(chat, messageCounter, authors)
 
 		messageCounter++
-	}
-	for rows.Next() && messageCounter < messageNumbers {
-		err := scanRowToChat(rows, chat)
-		if err != nil {
-			return nil, err
+		if messageCounter == messageNumbers {
+			break
 		}
-
-		determinMessageAuthor(chat, messageCounter, authors)
-
-		messageCounter++
-		// if messageCounter == messageNumbers {
-		// 	break
-		// }
 	}
 
 	if err = rows.Err(); err != nil {
-		return nil, err
-	}
-	
-	if chat != nil {
-		members, err := f.GetChatMembers(chat.ID)
 		if errors.Is(err, sql.ErrNoRows) {
-			chat.Members = map[int]*model.User{}
+			return nil, model.ErrNoRecord
 		}
-		if err != nil {
-			return nil, err
-		}
-		chat.Members = members
+		return nil, err
 	}
 
 	return chat, nil
@@ -226,15 +229,14 @@ func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, mess
 scans a row from a query to the the item of model.Chat.
 Used in the execQuerySelectMessages function.
 */
-func scanRowToChat(rows *sql.Rows, chat *model.Chat) error {
+func scanRowToChatMessageAndUser(rows *sql.Rows, chat *model.Chat) error {
 	author := model.User{}
 	message := model.ChatMessage{}
 	var images sql.NullString
 
 	// parse the row with fields:
-	// SELECT  c.id, c.name, c.type, ms.id, ms.content, ms.images, ms.dateCreate, mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName
-	err := rows.Scan(&chat.ID, &chat.Name, &chat.Type, &message.ID, &message.Content, &images, &message.DateCreate,
-		&author.ID, &author.Name, &author.DateCreate, &author.Gender, &author.FirstName, &author.LastName)
+	// SELECT  chat_messages.id, chat_messages.content, chat_messages.images, chat_messages.dateCreate, chat_members.userID, users.name
+	err := rows.Scan(&message.ID, &message.Content, &images, &message.DateCreate, &author.ID, &author.Name)
 	message.Images = getImagesArray(images)
 	message.Author = &author
 	chat.Message = append(chat.Message, message)
@@ -257,40 +259,22 @@ func determinMessageAuthor(chat *model.Chat, lastMessageIndex int, authors map[i
 	}
 }
 
-func (f *ForumModel) GetChatMembers(chatID int) (map[int]*model.User, error) {
-	q := `SELECT mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName 
-	      FROM chat_members mb  LEFT JOIN users u ON mb.userID=u.id	 WHERE mb.chatID=?  `
-	rows, err := f.DB.Query(q, chatID)
+/*
+returns id of the row in chat_members table for a given chat and user
+used in InsertChatMessage
+*/
+func (f *ForumModel) getChatMembersID(chatID int, authorID int) (int, error) {
+	var id int
+	q := `SELECT id FROM chat_members WHERE chatID=? AND userID=? `
+	row := f.DB.QueryRow(q, chatID, authorID)
+
+	err := row.Scan(&id)
 	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	members := map[int]*model.User{}
-
-	for rows.Next() {
-		user := model.User{}
-		// SELECT  mb.userID, u.name, u.dateCreate, u.gender, u.firstName, u.lastName
-		err := rows.Scan(&user.ID, &user.Name, &user.DateCreate, &user.Gender, &user.FirstName, &user.LastName)
-		if err != nil {
-			return nil, err
+		if errors.Is(err, sql.ErrNoRows) {
+			return 0, model.ErrNoRecord
 		}
-
-		members[user.ID] = &user
+		return 0, err
 	}
 
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return members, nil
-}
-
-func (f *ForumModel) DeleteChatMessage(id int) error {
-	q := `DELETE FROM chat_messages WHERE id=?`
-	_, err := f.DB.Exec(q, id)
-	if err != nil {
-		return err
-	}
-	return nil
+	return id, nil
 }

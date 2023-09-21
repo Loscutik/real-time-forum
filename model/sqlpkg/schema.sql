@@ -77,7 +77,8 @@
 		CREATE TABLE IF NOT EXISTS 'chats' (
 			id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
 			name TEXT NOT NULL,
-			type INTEGER NOT NULL
+			type INTEGER NOT NULL,
+			UNIQUE (name, type)
 		);
 
 		CREATE TABLE IF NOT EXISTS 'chat_members' (

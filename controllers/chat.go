@@ -63,12 +63,11 @@ func replyCloseChat(app *application.Application, currConnection *usersConnectio
 		return err
 	}
 
-
 	err = sendReply(app, currConnection, message, nil)
 	if err != nil {
 		return err
 	}
-	
+
 	app.InfoLog.Printf("Chat with '%s' is closed.", currConnection.Client.OpenedChatWith.UserClient.User.Name)
 	currConnection.Client.OpenedChatWith.ChatID = 0
 	currConnection.Client.OpenedChatWith.UserClient = nil
@@ -131,16 +130,24 @@ Returns the chat with maximum CHAT_MESSAGES_PORTION (10) last messages from DB.
 Used in replyOpenChat function
 */
 func getChatHistory(app *application.Application, currConnection *usersConnection, userIDChatWith int, message wsmodel.Message) (*model.Chat, error) {
-	chat, err := app.ForumData.GetChatMessagesByUsersIds(currConnection.Client.User.ID, userIDChatWith, 0, CHAT_MESSAGES_PORTION)
+	chatID, chatName, err := app.ForumData.GetPrivateChat(currConnection.Client.User.ID, userIDChatWith)
 	if errors.Is(err, model.ErrNoRecord) {
 		return createChat(app, currConnection, userIDChatWith)
 	}
 	if err != nil {
-		return nil, errHelper(app, currConnection, "get the chat from DB failed", err)
+		return nil, errHelper(app, currConnection, "get the chat id from DB failed", err)
 	}
-	if chat == nil {
+	if chatID == 0 {
 		return createChat(app, currConnection, userIDChatWith)
 	}
+
+	chat, err := app.ForumData.GetPrivateChatMessagesByChatId(chatID, 0, CHAT_MESSAGES_PORTION)
+	if err != nil {
+		return nil, errHelper(app, currConnection, "get the chat messages from DB failed", err)
+	}
+
+	chat.ID = chatID
+	chat.Name = chatName
 
 	return chat, nil
 }
