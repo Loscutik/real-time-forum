@@ -3,12 +3,18 @@ export default class ChatView {
         this.DOMElements = DOMElements;
         this.switchChildView = switchChildView;
         this.webSocketManager = webSocketManager;
+        
+
+        this.webSocketManager.on("sendMessageToOpendChatReply", this.handleNewMessageServerResponse);
 
         this.chatRecipientOnline = true;
+        this.pendingSentMessageData = {};
+        this.currentSessionUserData = {};
     }
 
     show() {
         this.DOMElements.chatContainer.style.display = "flex";
+        this.DOMElements.chatInput.placeholder = "Type message";
         this.DOMElements.chatInput.addEventListener("input", this.activateSendBtnIfValidMsg);
         this.DOMElements.chatMessageForm.addEventListener("submit", this.handleNewMessageSubmit);
         this.updateUserOfflineOverlayPosition();
@@ -51,14 +57,57 @@ export default class ChatView {
         event.preventDefault();
 
         if (this.validChatMessageWritten() && this.chatRecipientOnline) {
-            const date = new Date().toISOString();
+            const dateObj = new Date();
+            const isoDate = dateObj.toISOString();
             const message = this.DOMElements.chatInput.value;
-            this.webSocketManager.sendChatMessage(date, message);
+            this.pendingSentMessageData = { date: dateObj, messageContent: message };
+            this.webSocketManager.sendChatMessage(isoDate, message);
         }
     }
 
+    handleNewMessageServerResponse = (payload) => {
+        if (payload.result !== "success") {
+            return
+        }
+
+        this.DOMElements.chatInput.value = "";
+        this.DOMElements.chatInput.placeholder = "";
+        this.DOMElements.sendMessageButton.classList.remove("sendMessageBtnActive");
+
+        const userClass = "currentUser";
+        const username = "You";
+        const messageDate = this.formatDateToLocalString(this.pendingSentMessageData.date);
+        const messageContent = this.pendingSentMessageData.messageContent;
+        this.addMessageToDOM(userClass, username, messageDate, messageContent);
+        this.scrollToChatBottom();
+    }
+
+    formatDateToLocalString = (dateData) => {
+        const dateOptions = { day: '2-digit', month: '2-digit', year: '2-digit' };
+        const formattedDate = dateData.toLocaleDateString("en-GB", dateOptions);
+
+        const timeOptions = { hour: '2-digit', minute: '2-digit' };
+        const formattedTime = dateData.toLocaleTimeString("en-GB", timeOptions);
+
+        return `${formattedDate} ${formattedTime}`;
+    }
+
+    generateMessageHTML = (userClass, username, messageDate, messageContent) => {
+        return `<div class="message ${userClass}">
+                    <div class="message-info">${username} - ${messageDate}</div>
+                    <div class="message-bubble">
+                        <span class="message-content">${messageContent}</span>
+                    </div>
+                </div>`
+    }
+
+    addMessageToDOM = (userClass, username, messageDate, messageContent) => {
+        const messageHTML = this.generateMessageHTML(userClass, username, messageDate, messageContent);
+        this.DOMElements.chatMessagesWrapper.innerHTML += messageHTML;
+    }
+
     handleChatRecipientOnline = () => {
-        //If chat recipient has been online since last update do nothing
+        //Do nothing if chat recipient has been online since last online users update
         if (this.chatRecipientOnline) {
             return
         }
@@ -83,5 +132,9 @@ export default class ChatView {
         this.DOMElements.userOfflineOverlay.style.left = chatMessagesPosition.left + "px";
         this.DOMElements.userOfflineOverlay.style.width = chatMessagesPosition.width + "px";
         this.DOMElements.userOfflineOverlay.style.height = chatMessagesPosition.height + "px";
+    }
+
+    updateCurrentUserData = (userData) => {
+        this.currentSessionUserData = userData;
     }
 }
