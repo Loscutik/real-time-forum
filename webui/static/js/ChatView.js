@@ -5,7 +5,7 @@ export default class ChatView {
         this.webSocketManager = webSocketManager;
         
 
-        this.webSocketManager.on("sendMessageToOpendChatReply", this.handleNewMessageServerResponse);
+        this.webSocketManager.on("sendMessageToOpendChatReply", this.handleSentMessageServerResponse);
 
         this.chatRecipientOnline = true;
         this.pendingSentMessageData = {};
@@ -65,7 +65,7 @@ export default class ChatView {
         }
     }
 
-    handleNewMessageServerResponse = (payload) => {
+    handleSentMessageServerResponse = (payload) => {
         if (payload.result !== "success") {
             return
         }
@@ -136,5 +136,14 @@ export default class ChatView {
 
     updateCurrentUserData = (userData) => {
         this.currentSessionUserData = userData;
+    }
+
+    handleReceivingNewMessage = (payload) => {
+        const userClass = "otherUser";
+        const username = payload.data.author.name;
+        const messageDate = this.formatDateToLocalString(new Date(payload.data.date));
+        const messageContent = payload.data.messageText;
+        this.addMessageToDOM(userClass, username, messageDate, messageContent);
+        this.scrollToChatBottom();
     }
 }

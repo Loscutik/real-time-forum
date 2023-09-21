@@ -21,7 +21,7 @@ export default class DashboardView {
         }
 
         this.viewStack = [];
-        this.currentChildView = null;
+        this.currentChildView = "";
         this.currentSessionUserData = {};
         this.currentChatRecipientData = {};
     }
@@ -53,19 +53,19 @@ export default class DashboardView {
 
     switchChildView = (viewName) => {
         if (this.currentChildView) {
-            this.currentChildView.hide();
+            this.childViews[this.currentChildView].hide();
         }
 
         if (this.viewStack[this.viewStack.length - 1] !== viewName) {
             this.viewStack.push(viewName);
         }
         
-        this.currentChildView = this.childViews[viewName];
-        this.currentChildView.show();
+        this.currentChildView = viewName;
+        this.childViews[this.currentChildView].show();
     }
 
     handleClosingChatIfNavigatingAway = () => {
-        if (this.viewStack[this.viewStack.length - 1] === "chat") {
+        if (this.currentChildView === "chat") {
             this.webSocketManager.sendCloseChatRequest();
             this.makePreviousChatUsernameClickable();
             this.currentChatRecipientData = {};
@@ -175,6 +175,7 @@ export default class DashboardView {
         <div class="onlineUser selectableUser ps-2 pb-1 d-inline-flex align-items-center" data-id=${userData.id} data-username=${userData.name}>
             <div class="greenCircle"></div>
             <span>${userData.name}</span>
+            <div class="newMsgNotificationBubble">0</div>
         </div>`
     }
 
@@ -204,6 +205,7 @@ export default class DashboardView {
             this.webSocketManager.sendOpenChatRequest(Number(recipientUserID));
             
             //TODO: Next lines should execute after receiving openChatReply
+            this.resetNotificationsBubble(recipientUsername);
             this.makePreviousChatUsernameClickable();
             target.classList.remove("selectableUser");
             this.storeChatRecipientUserData(recipientUserID, recipientUsername);
@@ -333,6 +335,28 @@ export default class DashboardView {
     }
 
     handleIncomingChatMessage = (payload) => {
-        console.log(payload);
+        const senderUsername = payload.data.author.name;
+    
+        if (this.currentChatRecipientData.username !== senderUsername) {
+            const senderUsername = payload.data.author.name;
+            this.showAndIncreaseNotificationsBubble(senderUsername);
+        } else {
+            this.childViews["chat"].handleReceivingNewMessage(payload);
+        }
+    }
+
+    showAndIncreaseNotificationsBubble = (username) => {
+        const usernameEl = document.querySelector(`.onlineUser[data-username="${username}"]`);
+        const notificationBubbleEl = usernameEl.querySelector(".newMsgNotificationBubble");
+        const currentNotificationsAmount = Number(notificationBubbleEl.textContent);
+        notificationBubbleEl.textContent = currentNotificationsAmount + 1;
+        notificationBubbleEl.style.display = "flex";
+    }
+
+    resetNotificationsBubble = (username) => {
+        const usernameEl = document.querySelector(`.onlineUser[data-username="${username}"]`);
+        const notificationBubbleEl = usernameEl.querySelector(".newMsgNotificationBubble");
+        notificationBubbleEl.textContent = "0";
+        notificationBubbleEl.style.display = "none";
     }
 }
