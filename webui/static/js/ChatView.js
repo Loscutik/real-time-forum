@@ -4,7 +4,6 @@ export default class ChatView {
         this.switchChildView = switchChildView;
         this.webSocketManager = webSocketManager;
         
-
         this.webSocketManager.on("sendMessageToOpendChatReply", this.handleSentMessageServerResponse);
 
         this.chatRecipientOnline = true;
@@ -103,10 +102,11 @@ export default class ChatView {
 
     addMessageToDOM = (userClass, username, messageDate, messageContent) => {
         const messageHTML = this.generateMessageHTML(userClass, username, messageDate, messageContent);
-        this.DOMElements.chatMessagesWrapper.innerHTML += messageHTML;
+        this.DOMElements.chatMessagesWrapper.insertAdjacentHTML('beforeend', messageHTML);
     }
 
     handleChatRecipientOnline = () => {
+        console.log("Hiir 3")
         //Do nothing if chat recipient has been online since last online users update
         if (this.chatRecipientOnline) {
             return
@@ -118,8 +118,10 @@ export default class ChatView {
     }
 
     handleChatRecipientGoneOffline = (chatRecipientUsername) => {
+        console.log("Hiir");
         this.DOMElements.userOfflineMessage.innerHTML = `${chatRecipientUsername} has gone offline<br>You can continue messaging when they are back`
         this.DOMElements.userOfflineOverlay.style.display = "block";
+        console.log("Hiir2");
         this.updateUserOfflineOverlayPosition();
         window.addEventListener('resize', this.updateUserOfflineOverlayPosition);
         this.chatRecipientOnline = false;
