@@ -64,10 +64,11 @@ func main() {
 
 	// Starting the web server
 	server := &http.Server{
-		Addr:     ":" + port,
+		Addr:     fmt.Sprintf("localhost:%s", port),
 		ErrorLog: app.ErrLog,
 		Handler:  route.Load(app),
 	}
+	app.Server= server
 	fmt.Printf("Starting server at http://www.localhost:%s\n\n", port)
 	app.InfoLog.Printf("Starting server at port %s\n", port)
 	if err := server.ListenAndServe(); err != nil {

@@ -3,6 +3,7 @@ package application
 import (
 	"fmt"
 	"log"
+	"net/http"
 	"time"
 
 	"forum/controllers/chat"
@@ -36,6 +37,7 @@ type Application struct {
 	Hub       *chat.Hub
 	ForumData *sqlpkg.ForumModel
 	Upgrader  websocket.Upgrader
+	Server    *http.Server
 }
 
 func New() (*Application, error) {

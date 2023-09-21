@@ -83,7 +83,8 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		//TODO Erik: Delete later? Added it here to user Browsersync for easier frontend development
 		app.Upgrader.CheckOrigin = func(r *http.Request) bool {
 			origin := r.Header.Get("Origin")
-			return (origin == "http://localhost:3000" || origin == "http://localhost:8080")
+			fmt.Println(app.Server.Addr)
+			return origin == "http://www."+app.Server.Addr || origin == "http://"+app.Server.Addr
 		}
 
 		conn, err := app.Upgrader.Upgrade(w, r, nil)
