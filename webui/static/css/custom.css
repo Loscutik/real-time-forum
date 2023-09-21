@@ -252,12 +252,12 @@
 }
 
 .newMsgNotificationBubble {
+    display: none;
     margin-left: 4px;
     width: 24px;
     height: 24px;
     background-color: rgb(255, 16, 0);
     border-radius: 50%;
-    display: flex;
     justify-content: center;
     align-items: center;
     color: white;
