@@ -68,6 +68,7 @@ var (
 		wsmodel.OpenChatRequest:               replyOpenChat,
 		wsmodel.SendMessageToOpendChatRequest: replySendMessageToOpendChat,
 		wsmodel.CloseChatRequest:              replyCloseChat,
+		wsmodel.ChatPortionRequest:            replyChatPortion,
 	}
 )
 

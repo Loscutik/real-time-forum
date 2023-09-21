@@ -3,26 +3,13 @@ package controllers
 import (
 	"errors"
 	"fmt"
+	"strconv"
 
 	"forum/application"
 	"forum/model"
 	"forum/wsmodel"
 	"forum/wsmodel/parse"
 )
-
-/* URL /chat/#### */
-// func OpenChat(app *application.Application) http.HandlerFunc {
-// 	return func(w http.ResponseWriter, r *http.Request) {
-//
-
-// 		if hub, ok = app.Hub[chatID]; !ok {
-// 			hub = chat.NewHub()
-// 			app.Hub[chatID] = hub
-// 		}
-
-// 		json.NewEncoder(w).Encode(map[string]string{"status": "success"})
-// 	}
-// }
 
 func replyOpenChat(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
 	err := checkLoggedStatus(app, currConnection, message)
@@ -124,6 +111,38 @@ func replySendMessageToOpendChat(app *application.Application, currConnection *u
 	return nil
 }
 
+func replyChatPortion(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+	err := checkLoggedStatus(app, currConnection, message)
+	if err != nil {
+		return err
+	}
+
+	portion, err := parse.PayloadToPostPortions(message.Payload)
+	if err != nil {
+		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+	}
+
+	chatNumbers, err := strconv.Atoi(portion.PostsNumbers)
+	if err != nil {
+		chatNumbers = CHAT_MESSAGES_PORTION
+	}
+
+	chat, err := app.ForumData.GetPrivateChatMessagesByChatId(currConnection.Client.OpenedChatWith.ChatID, portion.AfterID, chatNumbers)
+	if err != nil {
+		return errHelper(app, currConnection, "get the next portion of chat messages from DB failed", err)
+	}
+
+	chat.ID = currConnection.Client.OpenedChatWith.ChatID
+
+	err = sendReply(app, currConnection, message, chat)
+	if err != nil {
+		return err
+	}
+
+	app.InfoLog.Printf("Send the next portion of messages to chat '%s-%s'.", currConnection.Client.OpenedChatWith.UserClient.User.Name, currConnection.Client.User.Name)
+	return nil
+}
+
 /*
 search for chat between 2 users in DB. If the chat is not found, creates and saves to DB a new chat.
 Returns the chat with maximum CHAT_MESSAGES_PORTION (10) last messages from DB.
@@ -153,7 +172,7 @@ func getChatHistory(app *application.Application, currConnection *usersConnectio
 }
 
 /*
-creates and saves to DB a new chat.
+creates and saves in DB a new chat.
 Used in getChatHistory function
 */
 func createChat(app *application.Application, currConnection *usersConnection, userIDChatWith int) (*model.Chat, error) {

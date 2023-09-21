@@ -33,6 +33,8 @@ const (
 	InputChatMessage              = "inputChatMessage"
 	CloseChatRequest              = "closeChatRequest"
 	CloseChatReply                = "closeChatReply"
+	ChatPortionRequest            = "chatPortionRequest"
+	ChatPortionReply              = "chatPortionReply"
 
 	/*
 		10) chatHistoryRequest (Client to server, to see past sent messages)

@@ -17,7 +17,7 @@ func replyPosts(app *application.Application, currConnection *usersConnection, m
 
 	portion, err := parse.PayloadToPostPortions(message.Payload)
 	if err != nil {
-		return errHelper(app, currConnection, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
+		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
 	postNumbers, err := strconv.Atoi(portion.PostsNumbers)
