@@ -1,6 +1,8 @@
 export default class WebSocketManager {
     constructor() {
-        this.socket = new WebSocket("ws://" + document.location.host + "/ws");
+        this.socket = new WebSocket("ws://localhost:8080/ws");
+        //TODO: Change back to document.location.host? Was changed for Browsersync
+        // this.socket = new WebSocket("ws://" + document.location.host + "/ws");
         this.initialize();
         this.eventListeners = {};
     }
@@ -23,6 +25,7 @@ export default class WebSocketManager {
     initialize() {
         this.socket.onopen = () => console.log("Websocket connection established");
         this.socket.onclose = () => console.log("Websocket connection closed");
+        this.socket.onerror = (error) => console.log("WebSocket Error", error);
         this.socket.onmessage = this.handleMessages;
     }
 
@@ -36,6 +39,7 @@ export default class WebSocketManager {
         rawMessages.forEach(rawMessage => {
             try {
                 const message = JSON.parse(rawMessage);
+                console.log(message);
                 this.emit(message.type, message.payload);
             } catch (error) {
                 console.error("Unable to parse JSON string:", error);

@@ -115,17 +115,17 @@ export default class DashboardView {
             this.showNoOnlineUsersText();
         }
 
-        if (this.currentChatRecipientData.Username) {    
+        if (this.currentChatRecipientData.username) {    
             this.handleUpdatedUsersAndChatState(payload.data);
         }
     }
 
     handleUpdatedUsersAndChatState = (usersData) => {
-        if (usersData.some((usersData) => usersData.name === this.currentChatRecipientData.Username)) {
+        if (usersData.some((usersData) => usersData.name === this.currentChatRecipientData.username)) {
             this.makeCurrentChatUsernameUnclickable();
             this.childViews["chat"].handleChatRecipientOnline();
         } else {
-            this.childViews["chat"].handleChatRecipientGoneOffline(this.currentChatRecipientData.Username);
+            this.childViews["chat"].handleChatRecipientGoneOffline(this.currentChatRecipientData.username);
         }
     }
 
@@ -142,7 +142,7 @@ export default class DashboardView {
 
         let hasOnlineUsers = false;
         usersData.forEach((userData) => {
-            if (userData.name === this.currentSessionUserData.Username) {
+            if (userData.name === this.currentSessionUserData.username) {
                 return
             }
             this.addOnlineUserToDOM(userData);
@@ -157,12 +157,12 @@ export default class DashboardView {
         const DELAY = 100;
         let attempts = 0;
 
-        while (!this.currentSessionUserData.Username && attempts < MAX_ATTEMPTS) {
+        while (!this.currentSessionUserData.username && attempts < MAX_ATTEMPTS) {
             await new Promise(res => setTimeout(res, DELAY));
             attempts++;
         }
 
-        if (!this.currentSessionUserData.Username) {
+        if (!this.currentSessionUserData.username) {
             console.error("Current session username not set after maximum attempts.");
             return false
         }
@@ -195,7 +195,7 @@ export default class DashboardView {
             const recipientUsername = target.dataset.username;
 
             //Do nothing if chat with this user is already open
-            if (recipientUsername === this.currentChatRecipientData.Username) {
+            if (recipientUsername === this.currentChatRecipientData.username) {
                 return
             }
 
@@ -213,11 +213,11 @@ export default class DashboardView {
     }
 
     makeCurrentChatUsernameUnclickable = () => {
-        if (!this.currentChatRecipientData.Username) {
+        if (!this.currentChatRecipientData.username) {
             return
         }
 
-        const usernameEl = document.querySelector(`.onlineUser[data-username="${this.currentChatRecipientData.Username}"]`);
+        const usernameEl = document.querySelector(`.onlineUser[data-username="${this.currentChatRecipientData.username}"]`);
 
         if (usernameEl !== null) {
             usernameEl.classList.remove("selectableUser");
@@ -225,11 +225,11 @@ export default class DashboardView {
     }
 
     makePreviousChatUsernameClickable = () => {
-        if (this.currentChatRecipient === "") {
+        if (this.currentChatRecipientData.username === "") {
             return
         }
 
-        const usernameEl = document.querySelector(`.onlineUser[data-username="${this.currentChatRecipientData.Username}"]`);
+        const usernameEl = document.querySelector(`.onlineUser[data-username="${this.currentChatRecipientData.username}"]`);
 
         if (usernameEl !== null) {
             usernameEl.classList.add("selectableUser");
@@ -309,24 +309,23 @@ export default class DashboardView {
     }
 
     storeCurrentSessionUserData = (userData) => {
-        console.log(userData);
         this.currentSessionUserData = {
-            UserID: String(userData.id),
-            Username: userData.name
+            userID: String(userData.id),
+            username: userData.name
         }
-        console.log(this.currentSessionUserData);
+        this.childViews["chat"].updateCurrentUserData(this.currentSessionUserData);
         this.showUsernameInNavbar();
     }
 
     storeChatRecipientUserData = (userID, username) => {
         this.currentChatRecipientData = {
-            UserID: userID,
-            Username: username
+            userID: userID,
+            username: username
         }
     }
 
     showUsernameInNavbar = () => {
-        document.getElementById("navbarUsername").textContent = "Welcome, " + this.currentSessionUserData.Username + "!";
+        document.getElementById("navbarUsername").textContent = "Welcome, " + this.currentSessionUserData.username + "!";
     }
 
     handleOpenChatReply = (payload) => {

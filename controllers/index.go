@@ -80,6 +80,12 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
+		//TODO Erik: Delete later? Added it here to user Browsersync for easier frontend development
+		app.Upgrader.CheckOrigin = func(r *http.Request) bool {
+			origin := r.Header.Get("Origin")
+			return (origin == "http://localhost:3000" || origin == "http://localhost:8080")
+		}
+
 		conn, err := app.Upgrader.Upgrade(w, r, nil)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
@@ -97,7 +103,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			app.ErrLog.Printf("error sending session: %v", err)
 			conn.Close()
 			if err != nil {
-				app.ErrLog.Printf("error closing connection: %v",err)
+				app.ErrLog.Printf("error closing connection: %v", err)
 			}
 			return
 		}
@@ -108,7 +114,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			app.ErrLog.Printf("error sending online users: %v", err)
 			conn.Close()
 			if err != nil {
-				app.ErrLog.Printf("error closing connection: %v",err)
+				app.ErrLog.Printf("error closing connection: %v", err)
 			}
 			return
 		}
