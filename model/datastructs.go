@@ -152,15 +152,21 @@ func (c *Chat) String() string {
 	if c == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("chat id: %d | name: %s | type: %s  \n", c.ID, c.Name, c.Type)
+	members := ""
+	for _, m := range c.Members {
+		members += fmt.Sprintf("- %s(id%d) -", m.Name, m.ID)
+	}
+	messages := ""
+	for _, m := range c.Message {
+		messages += fmt.Sprintf("%s\n--------\n", m)
+	}
+	return fmt.Sprintf("chat id: %d | name: %s | type: %s  \n   Members %s\n   Messages:\n%s\n\n", c.ID, c.Name, c.Type, members, messages)
 }
 
-func (m *ChatMessage) String() string {
-	if m == nil {
-		return "nil"
-	}
-	return fmt.Sprintf("   Author: (%p)\n   %v\n   Content: %s\n   DataCreate: %s \n",
-		m.Author, m.Author, m.Content, m.DateCreate.String())
+func (m ChatMessage) String() string {
+	
+	return fmt.Sprintf("    Author:    %s\n    Content: %s\n    DataCreate: %s \n",
+		m.Author.Name,  m.Content, m.DateCreate.String())
 }
 
 func (c *Comment) String() string {

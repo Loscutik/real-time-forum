@@ -158,7 +158,7 @@ func createQuerySelectMessages(condition string) (query string) {
 	    LEFT JOIN chat_messages ms ON ms.chat_membersID=mb.id 
 		LEFT JOIN users u ON u.id=mb.userID	
 		` + condition + ` 
-		GROUP BY ms.dateCreate;
+		ORDER BY ms.dateCreate DESC;
 		`
 	return
 }
@@ -174,14 +174,13 @@ func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, mess
 	}
 	defer rows.Close()
 
-	chat := &model.Chat{}
+	var chat *model.Chat
 	authors := make(map[int]*model.User) // to create the user's struct for the author of a messages just once and use in each message the same pointer to the same authors
 	messageCounter := 0                  // the number of the last added message
 
-	if !rows.NextResultSet(){
-		return nil,rows.Err()
-	}
-	for rows.Next() {
+	// if there is at least one row allocate memmory for chat variable - this will allow us to return nil if there are no rows
+	if rows.Next() {
+		chat = &model.Chat{}
 		err := scanRowToChat(rows, chat)
 		if err != nil {
 			return nil, err
@@ -190,28 +189,35 @@ func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, mess
 		determinMessageAuthor(chat, messageCounter, authors)
 
 		messageCounter++
-		if messageCounter == messageNumbers {
-			break
-		}
 	}
-	for rows.Next() { // shearch for  all members of the chat
+	for rows.Next() && messageCounter < messageNumbers {
+		err := scanRowToChat(rows, chat)
+		if err != nil {
+			return nil, err
+		}
+
 		determinMessageAuthor(chat, messageCounter, authors)
+
+		messageCounter++
+		// if messageCounter == messageNumbers {
+		// 	break
+		// }
 	}
 
-	if  err = rows.Err(); err != nil {
+	if err = rows.Err(); err != nil {
 		return nil, err
 	}
-
-	chat.Members = authors
-	// or
-	// members, err := f.getChatMembers(chat.ID)
-	// if errors.Is(err, sql.ErrNoRows) {
-	// 	chat.Members = map[int]*model.User{}
-	// }
-	// if err != nil {
-	// 	return nil, err
-	// }
-	// chat.Members = members
+	
+	if chat != nil {
+		members, err := f.GetChatMembers(chat.ID)
+		if errors.Is(err, sql.ErrNoRows) {
+			chat.Members = map[int]*model.User{}
+		}
+		if err != nil {
+			return nil, err
+		}
+		chat.Members = members
+	}
 
 	return chat, nil
 }
