@@ -69,15 +69,15 @@ func WebSocketError(app *application.Application, client *chat.Client, errmessag
 	wsMessage, err := json.Marshal(message)
 	if err != nil {
 		errText := fmt.Sprintf("websocket:: can't serialize the message to JSON: %#v : %v", message, err)
-		client.WriteMessage( []byte(errText))
+		client.WriteMessage([]byte(errText))
 		app.ErrLog.Output(2, fmt.Sprintf("%s\nDebug Stack:  %s", errText, debug.Stack()))
 		return
 	}
-	client.WriteMessage( wsMessage)
+	client.WriteMessage(wsMessage)
 }
 
 // WebSocketBadRequest sends to the front-end side websocket connection `conn` a message of `messageType` with the result = "error" and Data= `messageText`. It also logs the messageText to the app.InfoLog logger.
-func WebSocketBadRequest(app *application.Application, client *chat.Client, messageRequest wsmodel.Message, messageText string) { // TODO Naming: WebSocketClientDataError  , WebSocketWarning
+func WebSocketBadRequest(app *application.Application, client *chat.Client, messageRequest wsmodel.WSMessage, messageText string) { // TODO Naming: WebSocketClientDataError  , WebSocketWarning
 	app.InfoLog.Printf("websocket:: send reply '%s' to: '%s'\n", messageText, messageRequest.Type)
 
 	message, err := messageRequest.CreateMessageReply("error", messageText)
@@ -89,9 +89,9 @@ func WebSocketBadRequest(app *application.Application, client *chat.Client, mess
 	wsMessage, err := json.Marshal(message)
 	if err != nil {
 		errText := fmt.Sprintf("websocket:: can't serialize the message to JSON: %#v : %v", message, err)
-		client.WriteMessage( []byte(errText))
+		client.WriteMessage([]byte(errText))
 		app.ErrLog.Output(2, fmt.Sprintf("%s\nDebug Stack:  %s", errText, debug.Stack()))
 		return
 	}
-	client.WriteMessage( wsMessage)
+	client.WriteMessage(wsMessage)
 }

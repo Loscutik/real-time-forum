@@ -46,8 +46,8 @@ func PayloadToComment(payload json.RawMessage) (wsmodel.Comment, error) {
 	return comment, err
 }
 
-func PayloadToPostPortions(payload json.RawMessage) (wsmodel.PostPortions, error) {
-	var portion wsmodel.PostPortions
+func PayloadToPostPortions(payload json.RawMessage) (wsmodel.MessagePortions, error) {
+	var portion wsmodel.MessagePortions
 	err := json.Unmarshal(payload, &portion)
 	return portion, err
 }

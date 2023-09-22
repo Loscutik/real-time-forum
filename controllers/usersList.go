@@ -8,7 +8,7 @@ import (
 	"forum/wsmodel"
 )
 
-func replyOnlineUsers(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+func replyOnlineUsers(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	fmt.Println("in replyOnlineUsers")
 	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {

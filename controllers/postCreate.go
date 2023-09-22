@@ -12,7 +12,7 @@ import (
 )
 
 // Proccess the post creation
-func replyNewPost(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+func replyNewPost(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err

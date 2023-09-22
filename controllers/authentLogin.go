@@ -16,7 +16,7 @@ import (
 
 // Process the login form
 
-func replyLogin(app *application.Application, w http.ResponseWriter, currConnection *usersConnection, message wsmodel.Message) error {
+func replyLogin(app *application.Application, w http.ResponseWriter, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	sessionStatus, err := currConnection.session.Tidy(app)
 	if err != nil {
 		return errHelper(app, currConnection, "invalid session status", err)
@@ -58,7 +58,7 @@ func replyLogin(app *application.Application, w http.ResponseWriter, currConnect
 	return nil
 }
 
-func validateCredentials(app *application.Application, currConnection *usersConnection, userCredentials wsmodel.UserCredentials, message wsmodel.Message) error {
+func validateCredentials(app *application.Application, currConnection *usersConnection, userCredentials wsmodel.UserCredentials, message wsmodel.WSMessage) error {
 	if userCredentials.Username == "" || userCredentials.Username == "undefined" {
 		return badRequestHelper(app, currConnection, message, "Username missing")
 	}
@@ -68,7 +68,7 @@ func validateCredentials(app *application.Application, currConnection *usersConn
 	return nil
 }
 
-func getUserFromDB(app *application.Application, currConnection *usersConnection, userCredentials wsmodel.UserCredentials, message wsmodel.Message) (*model.User, error) {
+func getUserFromDB(app *application.Application, currConnection *usersConnection, userCredentials wsmodel.UserCredentials, message wsmodel.WSMessage) (*model.User, error) {
 	var user *model.User
 
 	address, err := mail.ParseAddress(userCredentials.Username)
@@ -94,7 +94,7 @@ func getUserFromDB(app *application.Application, currConnection *usersConnection
 	return user, nil
 }
 
-func replyLogout(app *application.Application, w http.ResponseWriter, currConnection *usersConnection, message wsmodel.Message) error {
+func replyLogout(app *application.Application, w http.ResponseWriter, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	sessionStatus, err := currConnection.session.Tidy(app)
 	if err != nil {
 		return errHelper(app, currConnection, "invalid session status", err)

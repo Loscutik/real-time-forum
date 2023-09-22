@@ -23,7 +23,7 @@ func createPostsPreview(posts []*model.Post) {
 	}
 }
 
-func replyFullPostAndComments(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+func replyFullPostAndComments(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err

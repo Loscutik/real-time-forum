@@ -11,10 +11,8 @@ import (
 	"forum/wsmodel"
 )
 
-
-// All functions of this package send an error message to the websocket connection given in 'currConnection' parameter, 
-// so it is not necessary to send an error message using the function inside of another function in this package. 
-
+// All functions of this package send an error message to the websocket connection given in 'currConnection' parameter,
+// so it is not necessary to send an error message using the function inside of another function in this package.
 
 func errHelper(app *application.Application, currConnection *usersConnection, errMessage string, err error) error {
 	errorhandle.WebSocketError(app, currConnection.Client, errMessage, err)
@@ -29,7 +27,7 @@ func errMarshalJSON(app *application.Application, currConnection *usersConnectio
 	return errHelper(app, currConnection, "Marshaling to JSON failed", err)
 }
 
-func badRequestHelper(app *application.Application, currConnection *usersConnection, requestMessage wsmodel.Message, errMessage string) error {
+func badRequestHelper(app *application.Application, currConnection *usersConnection, requestMessage wsmodel.WSMessage, errMessage string) error {
 	errorhandle.WebSocketBadRequest(app, currConnection.Client, requestMessage, errMessage)
 	return errors.Join(wsmodel.ErrWarning, errors.New(errMessage))
 }
@@ -38,7 +36,7 @@ func badRequestHelper(app *application.Application, currConnection *usersConnect
 checks the session status, changes it if necessary. Returns nil only if the session has Loggedin status,
 otherwise sends an error message to the websocket connection ('conn') and returns an error
 */
-func checkLoggedStatus(app *application.Application, currConnection *usersConnection, requestMessage wsmodel.Message) error {
+func checkLoggedStatus(app *application.Application, currConnection *usersConnection, requestMessage wsmodel.WSMessage) error {
 	_, err := currConnection.session.Tidy(app)
 	if err != nil {
 		return errHelper(app, currConnection, "invalid session status", err)
@@ -50,7 +48,7 @@ func checkLoggedStatus(app *application.Application, currConnection *usersConnec
 	return nil
 }
 
-func sendReply(app *application.Application, currConnection *usersConnection, requestMessage wsmodel.Message, data any) error {
+func sendReply(app *application.Application, currConnection *usersConnection, requestMessage wsmodel.WSMessage, data any) error {
 	message, err := requestMessage.CreateMessageReply("success", data)
 	if err != nil {
 		return errCreateMessage(app, currConnection, err)
@@ -83,7 +81,7 @@ func sendSuccessMessage(app *application.Application, currConnection *usersConne
 /*
 gets a post from DB by its ID
 */
-func getPost(app *application.Application, currConnection *usersConnection, postId int, message wsmodel.Message) (*model.Post, error) {
+func getPost(app *application.Application, currConnection *usersConnection, postId int, message wsmodel.WSMessage) (*model.Post, error) {
 	post, err := app.ForumData.GetPostByID(postId, currConnection.session.User.ID)
 	if errors.Is(err, model.ErrNoRecord) {
 		return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("cannot find a post with id '%d'", postId))

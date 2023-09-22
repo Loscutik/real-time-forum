@@ -49,7 +49,7 @@ func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConn
 	uc.Client.Conn.SetReadDeadline(time.Now().Add(pongWait))
 	uc.Client.Conn.SetPongHandler(func(string) error { uc.Client.Conn.SetReadDeadline(time.Now().Add(pongWait)); return nil }) // TODO what if the ping has not sent in the pingPeriod cause of sending not control messages during that period?
 	for {
-		var message wsmodel.Message
+		var message wsmodel.WSMessage
 		err := uc.Client.Conn.ReadJSON(&message)
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
@@ -116,14 +116,14 @@ func WritePump(app *application.Application, uc *usersConnection) {
 				app.ErrLog.Printf("cannot create the NextWriter on the connenction %s : %v", uc.Client.Conn.LocalAddr(), err)
 				return
 			}
-					fmt.Printf("writePump is going to send '%s' to client '%p' of user '%s'\n\n", message,uc.Client,uc.Client.User)
+			fmt.Printf("writePump is going to send '%s' to client '%p' of user '%s'\n\n", message, uc.Client, uc.Client.User)
 			writeMessage(app, w, message)
 
 			// Add queued chat messages to the current websocket message.
 			n := len(uc.Client.ReceivedMessages)
 			for i := 0; i < n; i++ {
 				message = <-uc.Client.ReceivedMessages
-				fmt.Printf("writePump is going to send '%s' to client '%p' of user '%s'\n\n", message,uc.Client,uc.Client.User)
+				fmt.Printf("writePump is going to send '%s' to client '%p' of user '%s'\n\n", message, uc.Client, uc.Client.User)
 				writeMessage(app, w, message)
 			}
 

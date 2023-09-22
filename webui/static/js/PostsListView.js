@@ -9,7 +9,7 @@ export default class PostsListView {
         this.lastScrollPos = 0;
         this.allPostsLoaded = false;
         this.debouncedHandleScroll = debounce(this.handleScroll.bind(this), 300);
-        this.webSocketManager.on("PostsPortionReply", this.handleReceivedPostsPortion);
+        this.webSocketManager.on("postsPortionReply", this.handleReceivedPostsPortion);
     }
 
     show() {

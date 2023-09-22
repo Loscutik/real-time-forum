@@ -9,7 +9,7 @@ import (
 	"forum/wsmodel/parse"
 )
 
-func replyPosts(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+func replyPosts(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err

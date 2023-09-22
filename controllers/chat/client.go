@@ -24,6 +24,9 @@ type Client struct {
 func NewClient(user *model.User, conn *websocket.Conn, hub *Hub) *Client {
 	client := &Client{User: user, Conn: conn, ReceivedMessages: make(chan []byte, 256)}
 	client.RegisterToHub(hub)
+
+	// Wait for client registration to complete
+	hub.WaitForClientRegistration()
 	return client
 }
 

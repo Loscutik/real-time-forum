@@ -64,11 +64,11 @@ type Post struct {
 
 type Category struct {
 	ID   int    `json:"id"`
-	Name string `json:"name"`
+	Name string `json:"name,omitempty"`
 }
 
 type Comment struct {
-	ID      int     `json:"id"`
+	ID      int     `json:"id,omitempty"`
 	PostID  int     `json:"postID"`
 	Message message `json:"message"`
 }
@@ -106,6 +106,13 @@ func (f *Filter) IsCheckedCategory(id int) bool {
 }
 
 func (u *User) String() string {
+	if u == nil {
+		return "nil"
+	}
+	return fmt.Sprintf(`user: name: %s (id: %d)`, u.Name, u.ID)
+}
+
+func (u *User) StringFull() string {
 	if u == nil {
 		return "nil"
 	}

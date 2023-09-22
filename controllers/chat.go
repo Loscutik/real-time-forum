@@ -11,7 +11,7 @@ import (
 	"forum/wsmodel/parse"
 )
 
-func replyOpenChat(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+func replyOpenChat(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err
@@ -44,7 +44,7 @@ func replyOpenChat(app *application.Application, currConnection *usersConnection
 	return nil
 }
 
-func replyCloseChat(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+func replyCloseChat(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err
@@ -62,7 +62,7 @@ func replyCloseChat(app *application.Application, currConnection *usersConnectio
 	return nil
 }
 
-func replySendMessageToOpendChat(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+func replySendMessageToOpendChat(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err
@@ -78,9 +78,9 @@ func replySendMessageToOpendChat(app *application.Application, currConnection *u
 		return badRequestHelper(app, currConnection, message, errmessage)
 	}
 
-	id, err := app.ForumData.InsertChatMessage(currConnection.Client.OpenedChatWith.ChatID, currConnection.session.User.ID, chatMessage.MessageText, nil, chatMessage.Date)
+	id, err := app.ForumData.InsertChatMessage(currConnection.Client.OpenedChatWith.ChatID, currConnection.session.User.ID, chatMessage.Text, nil, chatMessage.Date)
 	if err != nil {
-		return errHelper(app, currConnection, fmt.Sprintf("save chat message in DB failed: '%s'", chatMessage.MessageText), err)
+		return errHelper(app, currConnection, fmt.Sprintf("save chat message in DB failed: '%s'", chatMessage.Text), err)
 	}
 
 	if !app.Hub.IsThereClient(currConnection.Client.OpenedChatWith.UserClient) {
@@ -111,7 +111,7 @@ func replySendMessageToOpendChat(app *application.Application, currConnection *u
 	return nil
 }
 
-func replyChatPortion(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+func replyChatPortion(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err
@@ -148,7 +148,7 @@ search for chat between 2 users in DB. If the chat is not found, creates and sav
 Returns the chat with maximum CHAT_MESSAGES_PORTION (10) last messages from DB.
 Used in replyOpenChat function
 */
-func getChatHistory(app *application.Application, currConnection *usersConnection, userIDChatWith int, message wsmodel.Message) (*model.Chat, error) {
+func getChatHistory(app *application.Application, currConnection *usersConnection, userIDChatWith int, message wsmodel.WSMessage) (*model.Chat, error) {
 	chatID, chatName, err := app.ForumData.GetPrivateChat(currConnection.Client.User.ID, userIDChatWith)
 	if errors.Is(err, model.ErrNoRecord) {
 		return createChat(app, currConnection, userIDChatWith)

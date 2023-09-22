@@ -12,7 +12,7 @@ import (
 )
 
 // Process the register form
-func replyRegister(app *application.Application, w http.ResponseWriter, currConnection *usersConnection, message wsmodel.Message) error {
+func replyRegister(app *application.Application, w http.ResponseWriter, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	sessionStatus, err := currConnection.session.Tidy(app)
 	if err != nil {
 		return errHelper(app, currConnection, "invalid session status", err)
@@ -54,7 +54,7 @@ func replyRegister(app *application.Application, w http.ResponseWriter, currConn
 	return nil
 }
 
-func saveUserToDB(app *application.Application, currConnection *usersConnection, userCredentials wsmodel.UserCredentials, message wsmodel.Message) (*model.User, error) {
+func saveUserToDB(app *application.Application, currConnection *usersConnection, userCredentials wsmodel.UserCredentials, message wsmodel.WSMessage) (*model.User, error) {
 	user, err := userCredentials.CreateUser()
 	if err != nil {
 		errmessage := fmt.Sprintf("failed to create a user: %v", err)

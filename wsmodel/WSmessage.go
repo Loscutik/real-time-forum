@@ -16,8 +16,8 @@ const (
 	LoginReply                    = "loginReply"
 	LogoutRequest                 = "logoutRequest"
 	LogoutReply                   = "logoutReply"
-	PostsPortionRequest           = "PostsPortionRequest"
-	PostsPortionReply             = "PostsPortionReply"
+	PostsPortionRequest           = "postsPortionRequest"
+	PostsPortionReply             = "postsPortionReply"
 	FullPostAndCommentsRequest    = "fullPostAndCommentsRequest"
 	FullPostAndCommentsReply      = "fullPostAndCommentsReply"
 	NewPostRequest                = "newPostRequest"
@@ -46,38 +46,38 @@ const (
 
 var ErrWarning = errors.New("Warning")
 
-type Message struct {
+type WSMessage struct {
 	Type    string          `json:"type"`
 	Payload json.RawMessage `json:"payload"`
 }
 
-func (m *Message) String() string {
+func (m *WSMessage) String() string {
 	if m == nil {
 		return "nil"
 	}
 	return fmt.Sprintf("Type: %s | Payload: %s\n", m.Type, m.Payload)
 }
 
-func (m *Message) IsAuthentification() bool {
+func (m *WSMessage) IsAuthentification() bool {
 	return strings.HasPrefix(m.Type, "login") || strings.HasPrefix(m.Type, "logout") || strings.HasPrefix(m.Type, "register")
 }
 
-func (m *Message) CreateMessageReply(result string, data any) (Message, error) { // TODO rename it to CreateReplyToRequestMessage
+func (m *WSMessage) CreateMessageReply(result string, data any) (WSMessage, error) { // TODO rename it to CreateReplyToRequestMessage
 	messageType, ok := strings.CutSuffix(m.Type, "Request")
 	if !ok {
-		return Message{}, fmt.Errorf("bad request message type: %s", m.Type)
+		return WSMessage{}, fmt.Errorf("bad request message type: %s", m.Type)
 	}
 	messageType += "Reply"
 
 	return CreateMessage(messageType, result, data)
 }
 
-func CreateMessage(messageType string, result string, data any) (Message, error) {
+func CreateMessage(messageType string, result string, data any) (WSMessage, error) {
 	payload, err := json.Marshal(Payload{Result: result, Data: data})
 	if err != nil {
-		return Message{}, err
+		return WSMessage{}, err
 	}
-	message := Message{
+	message := WSMessage{
 		Type:    messageType,
 		Payload: payload,
 	}

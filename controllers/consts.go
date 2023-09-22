@@ -28,7 +28,7 @@ const POST_PREVIEW_LENGTH = 450
 
 const (
 	POSTS_ON_POSTSVIEW    = 10
-	CHAT_MESSAGES_PORTION = 10
+	CHAT_MESSAGES_PORTION = 5
 )
 
 const USER_IMAGES_DIR = "./images"
@@ -49,8 +49,8 @@ func (c *usersConnection) renewClientForUser(app *application.Application, sessi
 }
 
 type (
-	replierAuthenticator func(*application.Application, http.ResponseWriter, *usersConnection, wsmodel.Message) error
-	replier              func(*application.Application, *usersConnection, wsmodel.Message) error
+	replierAuthenticator func(*application.Application, http.ResponseWriter, *usersConnection, wsmodel.WSMessage) error
+	replier              func(*application.Application, *usersConnection, wsmodel.WSMessage) error
 )
 
 var (

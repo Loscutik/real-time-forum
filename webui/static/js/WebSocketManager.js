@@ -78,7 +78,7 @@ export default class WebSocketManager {
     }
 
     sendGetPostsPortionRequest(afterID, amount) {
-        this.socket.send(JSON.stringify({ Type: 'PostsPortionRequest', Payload: { "afterID": afterID, "numbers": amount } }))
+        this.socket.send(JSON.stringify({ Type: 'postsPortionRequest', Payload: { "afterID": afterID, "numbers": amount } }))
     }
 
     sendNewCommentSubmit(postID, text) {

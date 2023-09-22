@@ -10,7 +10,7 @@ import (
 )
 
 // proccess the comment creation: adds the commnet to DB and replyes with the full post
-func replyNewComment(app *application.Application, currConnection *usersConnection, message wsmodel.Message) error {
+func replyNewComment(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
 	err := checkLoggedStatus(app, currConnection, message)
 	if err != nil {
 		return err
