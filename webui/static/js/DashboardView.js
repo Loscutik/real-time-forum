@@ -29,11 +29,7 @@ export default class DashboardView {
     show() {
         this.DOMElements.navBar.style.display = "block";
         this.DOMElements.dashboardContainer.style.display = "block";
-        this.DOMElements.forumTitle.addEventListener("click", this.updateAndNavitagateToPostsList);
-        this.DOMElements.logOutButton.addEventListener("click", this.handleLogOutClick);
-        this.DOMElements.createNewPostModal.addEventListener("hidden.bs.modal", this.clearNewPostForm);
-        this.DOMElements.createNewPostForm.addEventListener("submit", this.handleSubmittingNewPost);
-        Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPreviousView));
+        this.bindEventListeners();
         this.switchChildView("postsList");
         this.childViews.onlineUsers.initalize();
         this.childViews.postsList.emptyPostsListAndGetTenNewestPosts();
@@ -42,11 +38,25 @@ export default class DashboardView {
     hide() {
         this.DOMElements.navBar.style.display = "none";
         this.DOMElements.dashboardContainer.style.display = "none";
+        this.childViews.onlineUsers.uninitalize();
+        this.unbindEventListeners();
+    }
+
+    // ---------------------------- EVENT LISTENERS ---------------------------
+
+    bindEventListeners = () => {
+        this.DOMElements.forumTitle.addEventListener("click", this.updateAndNavitagateToPostsList);
+        this.DOMElements.logOutButton.addEventListener("click", this.handleLogOutClick);
+        this.DOMElements.createNewPostModal.addEventListener("hidden.bs.modal", this.clearNewPostForm);
+        this.DOMElements.createNewPostForm.addEventListener("submit", this.handleSubmittingNewPost);
+        Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.addEventListener("click", this.switchToPreviousView));
+    }
+
+    unbindEventListeners = () => {
         this.DOMElements.forumTitle.removeEventListener("click", this.updateAndNavitagateToPostsList);
         this.DOMElements.logOutButton.removeEventListener("click", this.handleLogOutClick);
         this.DOMElements.createNewPostModal.removeEventListener("hidden.bs.modal", this.clearNewPostForm);
         this.DOMElements.createNewPostForm.removeEventListener("submit", this.handleSubmittingNewPost);
-        this.childViews.onlineUsers.uninitalize();
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.removeEventListener("click", this.switchToPreviousView));
     }
 
@@ -226,6 +236,7 @@ export default class DashboardView {
         }
     }
 
+    //TODO: Move to ChatView.js
     showAndIncreaseNotificationsBubble = (username) => {
         const usernameEl = document.querySelector(`.onlineUser[data-username="${username}"]`);
         const notificationBubbleEl = usernameEl.querySelector(".newMsgNotificationBubble");
