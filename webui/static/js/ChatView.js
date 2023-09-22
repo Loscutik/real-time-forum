@@ -9,11 +9,12 @@ export default class ChatView {
         this.chatRecipientOnline = true;
         this.pendingSentMessageData = {};
         this.currentSessionUserData = {};
+        this.currentChatRecipientData = {};
     }
 
     show() {
         this.DOMElements.chatContainer.style.display = "flex";
-        this.DOMElements.chatInput.placeholder = "Type message";
+        this.resetChatInput();
         this.DOMElements.chatInput.addEventListener("input", this.activateSendBtnIfValidMsg);
         this.DOMElements.chatMessageForm.addEventListener("submit", this.handleNewMessageSubmit);
         this.updateUserOfflineOverlayPosition();
@@ -30,7 +31,9 @@ export default class ChatView {
     }
 
     scrollToChatBottom = () => {
+        console.log("Scrolling!")
         this.DOMElements.chatMessagesWrapper.scrollTop = this.DOMElements.chatMessagesWrapper.scrollHeight;
+        this.DOMElements.chatMessages.scrollTop = this.DOMElements.chatMessages.scrollHeight;
     }
 
     setChatUsername = (username) => {
@@ -77,7 +80,7 @@ export default class ChatView {
         const username = "You";
         const messageDate = this.formatDateToLocalString(this.pendingSentMessageData.date);
         const messageContent = this.pendingSentMessageData.messageContent;
-        this.addMessageToDOM(userClass, username, messageDate, messageContent);
+        this.addMessageToDOM(userClass, username, messageDate, messageContent, true);
         this.scrollToChatBottom();
     }
 
@@ -100,13 +103,18 @@ export default class ChatView {
                 </div>`
     }
 
-    addMessageToDOM = (userClass, username, messageDate, messageContent) => {
+    addMessageToDOM = (userClass, username, messageDate, messageContent, addToEnd = false) => {
         const messageHTML = this.generateMessageHTML(userClass, username, messageDate, messageContent);
-        this.DOMElements.chatMessagesWrapper.insertAdjacentHTML('beforeend', messageHTML);
+        let direction;
+        if (!addToEnd) {
+            direction = "afterbegin";
+        } else {
+            direction = "beforeend";
+        };
+        this.DOMElements.chatMessages.insertAdjacentHTML(direction, messageHTML);
     }
 
     handleChatRecipientOnline = () => {
-        console.log("Hiir 3")
         //Do nothing if chat recipient has been online since last online users update
         if (this.chatRecipientOnline) {
             return
@@ -118,10 +126,8 @@ export default class ChatView {
     }
 
     handleChatRecipientGoneOffline = (chatRecipientUsername) => {
-        console.log("Hiir");
         this.DOMElements.userOfflineMessage.innerHTML = `${chatRecipientUsername} has gone offline<br>You can continue messaging when they are back`
         this.DOMElements.userOfflineOverlay.style.display = "block";
-        console.log("Hiir2");
         this.updateUserOfflineOverlayPosition();
         window.addEventListener('resize', this.updateUserOfflineOverlayPosition);
         this.chatRecipientOnline = false;
@@ -136,8 +142,52 @@ export default class ChatView {
         this.DOMElements.userOfflineOverlay.style.height = chatMessagesPosition.height + "px";
     }
 
+    resetChatInput = () => {
+        this.DOMElements.chatInput.value = "";
+        this.DOMElements.chatInput.placeholder = "Type message";
+        this.DOMElements.sendMessageButton.classList.remove("sendMessageBtnActive");
+    }
+
     updateCurrentUserData = (userData) => {
         this.currentSessionUserData = userData;
+    }
+
+    initializeChat = (recipientUserID, recipientUsername, messages) => {
+        this.setChatUsername(recipientUsername);
+        this.storeCurrentChatRecipientData(recipientUserID, recipientUsername);
+        this.DOMElements.chatMessages.innerHTML = "";
+        if (!messages) {
+            //TODO: Show empty chat text
+            return
+        }
+        messages.forEach((message) => {
+            this.parseMessageData(message);
+        })
+        this.scrollToChatBottom();
+    }
+
+    parseMessageData = (message) => {
+        console.log(message);
+        let userClass;
+        if (String(message.author.id) === this.currentSessionUserData.userID) {
+            userClass = "currentUser";
+        } else if (String(message.author.id) === this.currentChatRecipientData.userID) {
+            userClass = "otherUser";
+        } else {
+            console.log("Invalid chat message received");
+            return
+        };
+        const username = message.author.name;
+        const messageDate = this.formatDateToLocalString(new Date(message.dateCreate));
+        const messageContent = message.content;
+        this.addMessageToDOM(userClass, username, messageDate, messageContent);
+    }
+
+    storeCurrentChatRecipientData = (recipientUserID, recipientUsername) => {
+        this.currentChatRecipientData = {
+            userID: recipientUserID,
+            recipientUsername: recipientUsername
+        };
     }
 
     handleReceivingNewMessage = (payload) => {
@@ -145,7 +195,7 @@ export default class ChatView {
         const username = payload.data.author.name;
         const messageDate = this.formatDateToLocalString(new Date(payload.data.date));
         const messageContent = payload.data.messageText;
-        this.addMessageToDOM(userClass, username, messageDate, messageContent);
+        this.addMessageToDOM(userClass, username, messageDate, messageContent, true);
         this.scrollToChatBottom();
     }
 }

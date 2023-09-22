@@ -11,7 +11,6 @@ export default class DashboardView {
 
         this.webSocketManager.on("fullPostAndCommentsReply", this.handleFullPostReceived);
         this.webSocketManager.on("newPostReply", this.handleNewPostReply);
-        this.webSocketManager.on("openChatReply", this.handleOpenChatReply);
         this.webSocketManager.on("inputChatMessage", this.handleIncomingChatMessage);
         this.webSocketManager.on("openChatReply", this.handleOpenChatReply);
 
@@ -108,12 +107,20 @@ export default class DashboardView {
             return
         }
 
-        const recipientUserID = payload.data.name.split("-")[1];
+        const recipientUserID = this.getChatRecipientID(payload.data.name);
         const recipientUsername = this.childViews.onlineUsers.getUsernameByID(recipientUserID);
         this.childViews.onlineUsers.handleOpeningChat(recipientUserID, recipientUsername);
         this.storeChatRecipientUserData(recipientUserID, recipientUsername);
-        this.childViews.chat.setChatUsername(recipientUsername);
+        this.childViews.chat.initializeChat(recipientUserID, recipientUsername, payload.data.message);
         this.switchChildView("chat");
+    }
+
+    getChatRecipientID = (chatMembers) => {
+        const membersArray = chatMembers.split("-");
+        if (membersArray[0] === this.currentSessionUserData.userID) {
+            return membersArray[1]
+        }
+        return membersArray[0]
     }
 
     handleSubmittingNewPost = (event) => {

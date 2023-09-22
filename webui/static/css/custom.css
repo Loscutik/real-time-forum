@@ -304,11 +304,15 @@
     height: 83vh;
 }
 
-#chatMessages {
+#chatMessagesContainer {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
     position: relative;
     flex-grow: 1;
     overflow-y: auto;
     padding: 10px;
+    padding-right: 0px;
 }
 
 #chatUserOfflineOverlay {
@@ -330,6 +334,10 @@
     line-height: 1.7;
     text-align: center;
     pointer-events: auto;
+}
+
+#chatMessages {
+    overflow-y: auto;
 }
 
 .message {

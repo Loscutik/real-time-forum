@@ -84,7 +84,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		app.Upgrader.CheckOrigin = func(r *http.Request) bool {
 			origin := r.Header.Get("Origin")
 			fmt.Println(app.Server.Addr)
-			return origin == "http://www."+app.Server.Addr || origin == "http://"+app.Server.Addr
+			return origin == "http://www."+app.Server.Addr || origin == "http://"+app.Server.Addr || origin == "http://localhost:3000"
 		}
 
 		conn, err := app.Upgrader.Upgrade(w, r, nil)

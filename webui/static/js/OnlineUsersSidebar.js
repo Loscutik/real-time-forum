@@ -86,8 +86,6 @@ export default class OnlineUsersSidebar {
             this.showNoOnlineUsersText();
         }
 
-        console.log("New user list dropped,")
-        console.log("Current recipient: ", this.currentChatRecipientData);
         if (this.currentChatRecipientData.username) {    
             this.handleUpdatedUsersAndChatState(payload.data);
         }
@@ -123,6 +121,10 @@ export default class OnlineUsersSidebar {
     }
 
     updateOnlineUsersList = async (usersData) => {
+        if (usersData === null) {
+            console.log("There was no online users data (null)")
+            return false
+        }
         
         //Show online users list only when current username has been set to avoid showing them in the list
         if (!(await this.confirmCurrentUsernameSet())) {

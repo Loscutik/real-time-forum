@@ -2,58 +2,11 @@
     <div id="chat-container" class="col-lg-9 pt-4 ps-0">
         <div class="backBtn"></div>
         <h3 id="chatTitle" class="fw-bold fs-4">Chat with test1</h3>
-        <div id="chatMessages">
-                <div id="chatUserOfflineOverlay">
-                    <span id="chatUserOfflineText">User has gone offline<br>You can continue messaging when they are back</span>
-                </div>
-                <div class="message currentUser">
-                    <div class="message-info">test2 - 23.08.23</div>
-                    <div class="message-bubble">
-                        <span class="message-content">Hey there! How's your day going?</span>
-                    </div>
-                </div>
-                <div class="message otherUser">
-                    <div class="message-info">test1 - 23.08.23</div>
-                    <div class="message-bubble">
-                        <span class="message-content">It's been a pretty good day so far. Working on a new project. You?</span>
-                    </div>
-                </div>
-                <div class="message currentUser">
-                    <div class="message-info">test2 - 23.08.23</div>
-                    <div class="message-bubble">
-                        <span class="message-content">Same here, just catching up on some reading. Have you seen the latest news about the space launch?</span>
-                    </div>
-                </div>
-                <div class="message otherUser">
-                    <div class="message-info">test1 - 23.08.23</div>
-                    <div class="message-bubble">
-                        <span class="message-content">Yeah, it's incredible how far technology has come. Speaking of technology, did you get the software update?</span>
-                    </div>
-                </div>
-                <div class="message currentUser">
-                    <div class="message-info">test2 - 23.08.23</div>
-                    <div class="message-bubble">
-                        <span class="message-content">Not yet, I've heard mixed reviews. I'm planning to do it over the weekend. By the way, are you joining the team meeting tomorrow?</span>
-                    </div>
-                </div>
-                <div class="message otherUser">
-                    <div class="message-info">test1 - 23.08.23</div>
-                    <div class="message-bubble">
-                        <span class="message-content">Absolutely, wouldn't miss it. Have you tried that new coffee place near the office?</span>
-                    </div>
-                </div>
-                <div class="message currentUser">
-                    <div class="message-info">test2 - 23.08.23</div>
-                    <div class="message-bubble">
-                        <span class="message-content">No, but I've heard great things about it. Maybe we can go there after the meeting?</span>
-                    </div>
-                </div>
-                <div class="message otherUser">
-                    <div class="message-info">test1 - 23.08.23</div>
-                    <div class="message-bubble">
-                        <span class="message-content">Sounds like a plan! Oh, and don't forget about the charity event on Saturday.</span>
-                    </div>
-                </div>
+        <div id="chatMessagesContainer">
+            <div id="chatUserOfflineOverlay">
+                <span id="chatUserOfflineText">User has gone offline<br>You can continue messaging when they are back</span>
+            </div>
+            <div id="chatMessages"></div>
         </div>
         <form id="chatMessageForm">
             <input type="text" id="chatMessageInput" class="form-control form-control-lg fs-6" placeholder="Type message"></input>
