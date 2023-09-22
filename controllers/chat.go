@@ -117,7 +117,7 @@ func replyChatPortion(app *application.Application, currConnection *usersConnect
 		return err
 	}
 
-	portion, err := parse.PayloadToPostPortions(message.Payload)
+	portion, err := parse.PayloadToMessagePortions(message.Payload)
 	if err != nil {
 		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}

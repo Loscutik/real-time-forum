@@ -35,13 +35,6 @@ const (
 	CloseChatReply                = "closeChatReply"
 	ChatPortionRequest            = "chatPortionRequest"
 	ChatPortionReply              = "chatPortionReply"
-
-	/*
-		10) chatHistoryRequest (Client to server, to see past sent messages)
-		11) chatHistoryReply (Server to client)
-		12) outgoingMessage (Client to server)
-		13) incomingMessage (Server to client)
-	*/
 )
 
 var ErrWarning = errors.New("Warning")

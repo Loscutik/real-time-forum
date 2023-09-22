@@ -1,4 +1,5 @@
 // TODO handle (add handling) error of writing to Conn
+// TODO rename this file
 package controllers
 
 import (
@@ -38,6 +39,7 @@ var NewLine = []byte("\n")
 func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConnection) {
 	defer func() {
 		uc.Client.UnRegisterFromHub(app.Hub)
+		fmt.Printf("readPump is going to close the connection %p\n\n",uc.Client.Conn)
 		err := uc.Client.Conn.Close()
 		if err != nil {
 			app.ErrLog.Printf("ReadPump: error closing connection: %v", err)
@@ -63,7 +65,6 @@ func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConn
 			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 				break
 			}
-			fmt.Println("readPump is going to send online users")
 			err = sendOnlineUsersToAllClients(app, uc)
 			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 				break
@@ -94,6 +95,7 @@ func WritePump(app *application.Application, uc *usersConnection) {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
+		fmt.Printf("WritePump is going to close the connection %p\n\n",uc.Client.Conn)
 		err := uc.Client.Conn.Close()
 		if err != nil {
 			app.ErrLog.Printf("WritePump: error closing connection: %v", err)
@@ -116,14 +118,12 @@ func WritePump(app *application.Application, uc *usersConnection) {
 				app.ErrLog.Printf("cannot create the NextWriter on the connenction %s : %v", uc.Client.Conn.LocalAddr(), err)
 				return
 			}
-			fmt.Printf("writePump is going to send '%s' to client '%p' of user '%s'\n\n", message, uc.Client, uc.Client.User)
 			writeMessage(app, w, message)
 
 			// Add queued chat messages to the current websocket message.
 			n := len(uc.Client.ReceivedMessages)
 			for i := 0; i < n; i++ {
 				message = <-uc.Client.ReceivedMessages
-				fmt.Printf("writePump is going to send '%s' to client '%p' of user '%s'\n\n", message, uc.Client, uc.Client.User)
 				writeMessage(app, w, message)
 			}
 

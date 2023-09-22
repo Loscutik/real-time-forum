@@ -108,7 +108,6 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			}
 			return
 		}
-		fmt.Println("indexWs is going to send online users")
 
 		err = sendOnlineUsersToAllClients(app, currentConnection)
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
