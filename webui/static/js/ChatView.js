@@ -31,7 +31,6 @@ export default class ChatView {
     }
 
     scrollToChatBottom = () => {
-        console.log("Scrolling!")
         this.DOMElements.chatMessagesWrapper.scrollTop = this.DOMElements.chatMessagesWrapper.scrollHeight;
         this.DOMElements.chatMessages.scrollTop = this.DOMElements.chatMessages.scrollHeight;
     }
@@ -75,6 +74,7 @@ export default class ChatView {
         this.DOMElements.chatInput.value = "";
         this.DOMElements.chatInput.placeholder = "";
         this.DOMElements.sendMessageButton.classList.remove("sendMessageBtnActive");
+        this.DOMElements.noPreviousMessagesText.style.display = "none";
 
         const userClass = "currentUser";
         const username = "You";
@@ -157,17 +157,17 @@ export default class ChatView {
         this.storeCurrentChatRecipientData(recipientUserID, recipientUsername);
         this.DOMElements.chatMessages.innerHTML = "";
         if (!messages) {
-            //TODO: Show empty chat text
+            this.DOMElements.noPreviousMessagesText.style.display = "block";
             return
         }
+        this.DOMElements.noPreviousMessagesText.style.display = "none";
         messages.forEach((message) => {
-            this.parseMessageData(message);
+            this.parsePreviousMessagesData(message);
         })
         this.scrollToChatBottom();
     }
 
-    parseMessageData = (message) => {
-        console.log(message);
+    parsePreviousMessagesData = (message) => {
         let userClass;
         if (String(message.author.id) === this.currentSessionUserData.userID) {
             userClass = "currentUser";
@@ -191,6 +191,7 @@ export default class ChatView {
     }
 
     handleReceivingNewMessage = (payload) => {
+        this.DOMElements.noPreviousMessagesText.style.display = "none";
         const userClass = "otherUser";
         const username = payload.data.author.name;
         const messageDate = this.formatDateToLocalString(new Date(payload.data.date));
