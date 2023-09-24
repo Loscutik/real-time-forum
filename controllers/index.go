@@ -97,7 +97,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 
 		currentConnection.Client = chat.NewClient(currentConnection.session.User, conn, app.Hub)
 
-		go WritePump(app, currentConnection)
+		go currentConnection.WritePump(app)
 
 		err = sendSession(app, currentConnection)
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
@@ -119,7 +119,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		go ReadPump(app, w, currentConnection)
+		go currentConnection.ReadPump(app, w)
 	}
 }
 

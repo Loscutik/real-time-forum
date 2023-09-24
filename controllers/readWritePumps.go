@@ -36,7 +36,7 @@ var NewLine = []byte("\n")
 // The application runs readPump in a per-connection goroutine. The application
 // ensures that there is at most one reader on a connection by executing all
 // reads from this goroutine.
-func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConnection) {
+func (uc *usersConnection)ReadPump(app *application.Application, w http.ResponseWriter) {
 	defer func() {
 		uc.Client.UnRegisterFromHub(app.Hub)
 		fmt.Printf("readPump is going to close the connection %p\n\n",uc.Client.Conn)
@@ -91,7 +91,7 @@ func ReadPump(app *application.Application, w http.ResponseWriter, uc *usersConn
 // A goroutine running writePump is started for each connection. The
 // application ensures that there is at most one writer to a connection by
 // executing all writes from this goroutine.
-func WritePump(app *application.Application, uc *usersConnection) {
+func (uc *usersConnection)WritePump(app *application.Application) {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()

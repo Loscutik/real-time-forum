@@ -44,8 +44,9 @@ type usersConnection struct {
 }
 
 func (c *usersConnection) renewClientForUser(app *application.Application, session *session.Session) {
-	c.Client.UnRegisterFromHub(app.Hub)
+	oldClient:=c.Client
 	c.Client = chat.NewClient(session.User, c.Client.Conn, app.Hub)
+	oldClient.UnRegisterFromHub(app.Hub)
 }
 
 type (
