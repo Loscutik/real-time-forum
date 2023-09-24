@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"net/mail"
@@ -22,7 +23,8 @@ func replyLogin(app *application.Application, w http.ResponseWriter, currConnect
 		return errHelper(app, currConnection, "invalid session status", err)
 	}
 	if sessionStatus == session.Loggedin {
-		return badRequestHelper(app, currConnection, message, "login is forbidden: a user has already logged in")
+		// return badRequestHelper(app, currConnection, message, "login is forbidden: a user has already logged in")
+		return errHelper(app, currConnection, "login is forbidden", errors.New("a user has already logged in"))
 	}
 
 	userCredentials, err := parse.PayloadToUserCredential(message.Payload)
@@ -100,7 +102,8 @@ func replyLogout(app *application.Application, w http.ResponseWriter, currConnec
 		return errHelper(app, currConnection, "invalid session status", err)
 	}
 	if sessionStatus == session.Notloggedin {
-		return badRequestHelper(app, currConnection, message, "logout is forbidden: no logged user")
+		// return badRequestHelper(app, currConnection, message, "logout is forbidden: no logged user")
+		return errHelper(app, currConnection, "logout is forbidden", errors.New("no logged user"))
 	}
 
 	err = app.ForumData.DeleteUsersSession(currConnection.session.User.Uuid)

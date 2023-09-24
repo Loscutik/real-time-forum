@@ -108,7 +108,7 @@ func WritePump(app *application.Application, uc *usersConnection) {
 			if !ok {
 				// The hub closed the channel.
 				uc.Client.Conn.WriteMessage(websocket.CloseMessage, []byte{})
-				app.InfoLog.Printf("websocket '%s' is closed", uc.Client.Conn.LocalAddr())
+				app.InfoLog.Printf("websocket '%s' ", uc.Client.Conn.LocalAddr())
 				return
 			}
 

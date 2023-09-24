@@ -52,10 +52,10 @@ returns list of users who filtered by userIDs.CheckID().
 The list is ordered by date of chat message in descending order (first user is the one with the most recent message)
 */
 func (f *ForumModel) GetFilteredUsersOrderedByMessageDate (userIDs model.IdChecker) ([]*model.User, error) {
-	q := `SELECT DISTINCT ` + ConstFields + ` FROM users u
+	q := `SELECT DISTINCT ` + ConstFields + ` , max(ms.dateCreate) FROM users u
 	LEFT JOIN chat_members mb ON u.id=mb.userID
 	LEFT JOIN chat_messages ms ON mb.id=ms.chat_membersID 
-	order by ms.dateCreate desc `
+	GROUP BY name  ORDER BY ms.dateCreate desc, lower(name)`
 	
 	rows, err := f.DB.Query(q)
 	if err != nil {
@@ -66,7 +66,8 @@ func (f *ForumModel) GetFilteredUsersOrderedByMessageDate (userIDs model.IdCheck
 	var users []*model.User
 	for rows.Next() {
 		user := &model.User{}
-		err := rows.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName)
+		var dataCreate sql.NullString
+		err := rows.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &dataCreate)
 		if err != nil {
 			return nil, err
 		}

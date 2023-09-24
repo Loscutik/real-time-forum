@@ -25,7 +25,7 @@ func getOnlineUsers(app *application.Application, currConnection *usersConnectio
 			userIDs[client.User.ID] = true
 		}
 	}
-	users, err := app.ForumData.GetFilteredUsersOrderedByMessageDate(&userIDs)
+	users, err := app.ForumData.GetFilteredUsersOrderedByMessageDate(userIDs)
 	if err != nil {
 		return nil, errHelper(app, currConnection, "get the users from DB failed", err)
 	}
@@ -35,7 +35,7 @@ func getOnlineUsers(app *application.Application, currConnection *usersConnectio
 
 type mapID map[int]bool
 
-func (m *mapID) CheckID(userID int) bool {
-	_, ok := (*m)[userID]
+func (m mapID) CheckID(userID int) bool {
+	_, ok := m[userID]
 	return ok
 }

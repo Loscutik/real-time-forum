@@ -143,3 +143,34 @@ func TestGetUserByEmail(t *testing.T) {
 	u, err = f.GetUserByEmail("test@ff.f4")
 	fmt.Printf("user= %v, \nerr= %v\n", u, err)
 }
+
+func TestGetFilteredUsersOrderedByMessageDate(t *testing.T) {
+	db, err := OpenDB(DBPath, "webuser", "webuser")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := ForumModel{db}
+
+	users:=mapID{1:true, 2:true, 3:true, 4:true, 5:true, 6:true, 7:true, 8:true, 9:true}
+
+	uss, err:=f.GetFilteredUsersOrderedByMessageDate(users)
+
+	if err != nil {
+		t.Fatalf("error: %v",err)
+	}
+	fmt.Println("---------------")
+	for _, user:=range uss{
+
+		fmt.Printf("user: = %v\n", user)
+	}
+
+	
+}
+
+type mapID map[int]bool
+
+func (m mapID) CheckID(userID int) bool {
+	_, ok := m[userID]
+	return ok
+}
