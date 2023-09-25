@@ -1,4 +1,6 @@
 export default class OnlineUsersSidebar {
+    static SUCCESS = "success";
+
     constructor(DOMElements, switchChildView, webSocketManager, chatView) {
         this.DOMElements = DOMElements;
         this.switchChildView = switchChildView;
@@ -20,13 +22,103 @@ export default class OnlineUsersSidebar {
         this.DOMElements.onlineUsersList.removeEventListener("click", this.handleOnlineUserClick);
     }
 
-    getUsernameByID = (userID) => {
-        const usernameEl = document.querySelector(`.onlineUser[data-id="${userID}"]`);
-        return usernameEl.getAttribute("data-username")
+    // ---------------------------- ON INITALIZATION --------------------------
+
+    //To keep the sidebar on position when scrolling
+    adjustSidebarPosition = () => {
+        const navbarHeight = this.DOMElements.navBar.offsetHeight;
+        const onlineUsersWrapper = document.getElementById('onlineUsersWrapper');
+        onlineUsersWrapper.style.top = navbarHeight + 40 + 'px';
     }
 
+    // ------------------------ UPDATE ONLINE USERS LIST ----------------------
+
+    //Handles online users message received from server
+    handleOnlineUsersReceived = async (payload) => {
+        if (payload.result !== OnlineUsersSidebar.SUCCESS) {
+            console.log("Error: Could not get online users");
+            return
+        }
+
+        this.clearOnlineUsersList();
+
+        //Await once current username is set to check if there was other online users than the current one
+        const hasOnlineUsers = await this.updateOnlineUsersList(payload.data);
+
+        if (!hasOnlineUsers) {
+            this.showNoOnlineUsersText();
+        }
+
+        //If there is a chat opened, check if the current chat recipient is still online
+        if (this.currentChatRecipientData.username) {    
+            this.handleUpdatedUsersAndChatState(payload.data);
+        }
+    }
+
+    updateOnlineUsersList = async (usersData) => {
+        if (usersData === null) {
+            return false
+        }
+        
+        //Show online users list only when current username has been set to avoid showing them in the list
+        if (!(await this.confirmCurrentUsernameSet())) {
+            return false
+        };
+
+        let hasOnlineUsers = false;
+
+        //Add online users, except the current user to users list. Set flag true if any online user exists
+        usersData.forEach((userData) => {
+            if (userData.name === this.currentSessionUserData.username) {
+                return
+            }
+            this.addOnlineUserToDOM(userData);
+            hasOnlineUsers = true;
+        });
+
+        return hasOnlineUsers;
+    }
+
+    //If current chat recipient is still online, make their name unclickable
+    //Notify chat view if they are online or offline 
+    handleUpdatedUsersAndChatState = (usersData) => {
+        if (usersData.some((usersData) => usersData.name === this.currentChatRecipientData.username)) {
+            this.makeCurrentChatUsernameUnclickable();
+            this.chatView.handleChatRecipientOnline();
+        } else {
+            this.chatView.handleChatRecipientGoneOffline(this.currentChatRecipientData.username);
+        }
+    }
+
+    generateOnlineUserHTML = (userData) => {
+        return `
+        <div class="onlineUser selectableUser ps-2 pb-1 d-inline-flex align-items-center" data-id=${userData.id} data-username=${userData.name}>
+            <div class="greenCircle"></div>
+            <span>${userData.name}</span>
+            <div class="newMsgNotificationBubble">0</div>
+        </div>`
+    }
+
+    addOnlineUserToDOM = (userData) => {
+        const userHTML = this.generateOnlineUserHTML(userData);
+        this.DOMElements.onlineUsersList.insertAdjacentHTML("beforeend", userHTML);
+    }
+
+    showNoOnlineUsersText = () => {
+        const noUsersHTML = `<div id="nooneOnlineText">No users online</div>`
+        this.DOMElements.onlineUsersList.insertAdjacentHTML("afterbegin", noUsersHTML);
+    }
+
+    clearOnlineUsersList = () => {
+        this.DOMElements.onlineUsersList.innerHTML = "";
+    }
+
+    // ----------------------- CLICKING ON USERS -----------------------
+
     handleOnlineUserClick = (event) => {
+        //Get the user element closest to click
         const target = event.target.closest('.onlineUser');
+
         if (target) {
             const recipientUserID = target.dataset.id;
             const recipientUsername = target.dataset.username;
@@ -41,20 +133,6 @@ export default class OnlineUsersSidebar {
         }
     }
 
-    handleOpeningChat = (recipientUserID, recipientUsername) => {
-        this.resetNotificationsBubble(recipientUsername);
-        this.makePreviousChatUsernameClickable();
-        this.storeCurrentChatRecipientData(recipientUserID, recipientUsername);
-        this.makeCurrentChatUsernameUnclickable();
-    }
-
-    resetNotificationsBubble = (username) => {
-        const usernameEl = document.querySelector(`.onlineUser[data-username="${username}"]`);
-        const notificationBubbleEl = usernameEl.querySelector(".newMsgNotificationBubble");
-        notificationBubbleEl.textContent = "0";
-        notificationBubbleEl.style.display = "none";
-    }
-
     makePreviousChatUsernameClickable = () => {
         if (this.currentChatRecipientData.username === "") {
             return
@@ -64,30 +142,6 @@ export default class OnlineUsersSidebar {
 
         if (usernameEl !== null) {
             usernameEl.classList.add("selectableUser");
-        }
-    }
-
-    adjustSidebarPosition = () => {
-        const navbarHeight = this.DOMElements.navBar.offsetHeight;
-        const onlineUsersWrapper = document.getElementById('onlineUsersWrapper');
-        onlineUsersWrapper.style.top = navbarHeight + 40 + 'px';
-    }
-
-    handleOnlineUsersReceived = async (payload) => {
-        if (payload.result !== "success") {
-            return
-        }
-
-        this.clearOnlineUsersList();
-
-        const hasOnlineUsers = await this.updateOnlineUsersList(payload.data);
-
-        if (!hasOnlineUsers) {
-            this.showNoOnlineUsersText();
-        }
-
-        if (this.currentChatRecipientData.username) {    
-            this.handleUpdatedUsersAndChatState(payload.data);
         }
     }
 
@@ -103,50 +157,57 @@ export default class OnlineUsersSidebar {
         }
     }
 
-    clearOnlineUsersList = () => {
-        this.DOMElements.onlineUsersList.innerHTML = "";
+    // -------------------------- HANDLE OPENING CHAT -------------------------
+
+    handleOpeningChat = (recipientUserID, recipientUsername) => {
+        this.resetNotificationsBubble(recipientUsername);
+        this.makePreviousChatUsernameClickable();
+        this.storeCurrentChatRecipientData(recipientUserID, recipientUsername);
+        this.makeCurrentChatUsernameUnclickable();
     }
 
-    handleUpdatedUsersAndChatState = (usersData) => {
-        console.log("Current recipient: ", this.currentChatRecipientData.username);
-        console.log("usersData: ", usersData);
-        if (usersData.some((usersData) => usersData.name === this.currentChatRecipientData.username)) {
-            console.log("Here 1");
-            this.makeCurrentChatUsernameUnclickable();
-            this.chatView.handleChatRecipientOnline();
-        } else {
-            console.log("Here 2");
-            this.chatView.handleChatRecipientGoneOffline(this.currentChatRecipientData.username);
+    // ------------------------- NOTIFICATION BUBBLES -------------------------
+
+    showAndIncreaseNotificationsBubble = (username) => {
+        const usernameEl = document.querySelector(`.onlineUser[data-username="${username}"]`);
+        const notificationBubbleEl = usernameEl.querySelector(".newMsgNotificationBubble");
+        const currentNotificationsAmount = Number(notificationBubbleEl.textContent);
+        notificationBubbleEl.textContent = currentNotificationsAmount + 1;
+        notificationBubbleEl.style.display = "flex";
+    }
+
+    resetNotificationsBubble = (username) => {
+        const usernameEl = document.querySelector(`.onlineUser[data-username="${username}"]`);
+        const notificationBubbleEl = usernameEl.querySelector(".newMsgNotificationBubble");
+        notificationBubbleEl.textContent = "0";
+        notificationBubbleEl.style.display = "none";
+    }
+
+    // -------------- STORING CURRENT USER AND CHAT RECIPIENT DATA ------------
+
+    updateCurrentUserData = (userData) => {
+        this.currentSessionUserData = userData;
+    }
+
+    storeCurrentChatRecipientData = (userID, username) => {
+        this.currentChatRecipientData = {
+            userID: userID,
+            username: username
         }
     }
 
-    updateOnlineUsersList = async (usersData) => {
-        if (usersData === null) {
-            console.log("There was no online users data (null)")
-            return false
-        }
-        
-        //Show online users list only when current username has been set to avoid showing them in the list
-        if (!(await this.confirmCurrentUsernameSet())) {
-            return false
-        };
-
-        let hasOnlineUsers = false;
-        usersData.forEach((userData) => {
-            if (userData.name === this.currentSessionUserData.username) {
-                return
-            }
-            this.addOnlineUserToDOM(userData);
-            hasOnlineUsers = true;
-        });
-        return hasOnlineUsers;
+    removeCurrentChatRecipientData = () => {
+        this.currentChatRecipientData = {};
     }
 
-    showNoOnlineUsersText = () => {
-        const noUsersHTML = `<div id="nooneOnlineText">No users online</div>`
-        this.DOMElements.onlineUsersList.innerHTML += noUsersHTML;
+    // ---------------------------- HELPER METHODS ----------------------------
+
+    getUsernameByID = (userID) => {
+        const usernameEl = document.querySelector(`.onlineUser[data-id="${userID}"]`);
+        return usernameEl.getAttribute("data-username")
     }
 
+    //After login, wait once the current session username is set, before updating the online users list (current user will be also included there)
     confirmCurrentUsernameSet = async () => {
         const MAX_ATTEMPTS = 10;
         const DELAY = 100;
@@ -163,34 +224,5 @@ export default class OnlineUsersSidebar {
         }
 
         return true
-    }
-
-    generateOnlineUserHTML = (userData) => {
-        return `
-        <div class="onlineUser selectableUser ps-2 pb-1 d-inline-flex align-items-center" data-id=${userData.id} data-username=${userData.name}>
-            <div class="greenCircle"></div>
-            <span>${userData.name}</span>
-            <div class="newMsgNotificationBubble">0</div>
-        </div>`
-    }
-
-    addOnlineUserToDOM = (userData) => {
-        const userHTML = this.generateOnlineUserHTML(userData);
-        this.DOMElements.onlineUsersList.innerHTML += userHTML;
-    }
-
-    updateCurrentUserData = (userData) => {
-        this.currentSessionUserData = userData;
-    }
-
-    storeCurrentChatRecipientData = (userID, username) => {
-        this.currentChatRecipientData = {
-            userID: userID,
-            username: username
-        }
-    }
-
-    removeCurrentChatRecipientData = () => {
-        this.currentChatRecipientData = {};
     }
 }
