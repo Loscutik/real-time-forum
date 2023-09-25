@@ -57,3 +57,9 @@ func PayloadToChatMessage(payload json.RawMessage) (wsmodel.ChatMessage, error) 
 	err := json.Unmarshal(payload, &message)
 	return message, err
 }
+
+func PayloadToReaction(payload json.RawMessage) (wsmodel.Reaction, error) {
+	var react wsmodel.Reaction
+	err := json.Unmarshal(payload, &react)
+	return react, err
+}

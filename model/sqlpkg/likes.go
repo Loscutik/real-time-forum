@@ -12,28 +12,42 @@ the group of function for getting likes
 ****/
 
 /* returns quantity of likes/dislikes from the given table (posts or comments) for the given id of a message*/
-func (f *ForumModel) GetLikes(tableName string, messageID int) ([]int, error) {
-	likes :=[]int{0,0}
-	q := `SELECT  count(CASE WHEN like THEN TRUE END), count(CASE WHEN NOT like THEN TRUE END) FROM ` + tableName + ` WHERE messageID=? `
-	row := f.DB.QueryRow(q, messageID)
+func (f *ForumModel) GetLikes(tableName string, messageID int, userIDForReaction int) ([]int, int8, error) {
+	likes := []int{0, 0}
+	q := `SELECT  count(CASE WHEN like THEN TRUE END) AS likes, count(CASE WHEN NOT like THEN TRUE END)  AS dislikes,   
+	(SELECT like FROM posts_likes WHERE userID = ? AND messageID = ?) AS user_like 
+	FROM ` + tableName + ` WHERE messageID=? `
+	row := f.DB.QueryRow(q, userIDForReaction, messageID, messageID)
 
-	err := row.Scan(&likes[model.LIKE],&likes[model.DISLIKE])
+	var userLike sql.NullBool
+	err := row.Scan(&likes[model.LIKE], &likes[model.DISLIKE], &userLike)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil,  model.ErrNoRecord
+			return nil, -1, model.ErrNoRecord
 		}
-		return nil, err
+		return nil, -1, err
 	}
 
-	return likes, nil
+	var usersReaction int8
+	if userLike.Valid {
+		if userLike.Bool {
+			usersReaction = int8(model.LIKE)
+		} else {
+			usersReaction = int8(model.DISLIKE)
+		}
+	} else {
+		usersReaction = -1
+	}
+
+	return likes, usersReaction, nil
 }
 
-func (f *ForumModel) GetPostLikes(messageID int) ([]int, error) {
-	return f.GetLikes(model.POSTS_LIKES, messageID)
+func (f *ForumModel) GetPostLikes(messageID int, userIDForReaction int) ([]int,int8, error) {
+	return f.GetLikes(model.POST+"s_likes", messageID,userIDForReaction)
 }
 
-func (f *ForumModel) GetCommentLikes(messageID int) ([]int, error) {
-	return f.GetLikes(model.COMMENTS_LIKES, messageID)
+func (f *ForumModel) GetCommentLikes(messageID int, userIDForReaction int) ([]int,int8, error) {
+	return f.GetLikes(model.COMMENT+"s_likes", messageID,userIDForReaction)
 }
 
 /* returns quantity of likes/dislikes from the given table (posts or comments) for the given user and message*/
@@ -55,17 +69,17 @@ func (f *ForumModel) getUsersLike(tableName string, userID, messageID int) (int,
 }
 
 func (f *ForumModel) GetUsersPostLike(userID, messageID int) (int, bool, error) {
-	return f.getUsersLike(model.POSTS_LIKES, userID, messageID)
+	return f.getUsersLike(model.POST+"s_likes", userID, messageID)
 }
 
 func (f *ForumModel) GetUsersCommentLike(userID, messageID int) (int, bool, error) {
-	return f.getUsersLike(model.COMMENTS_LIKES, userID, messageID)
+	return f.getUsersLike(model.COMMENT+"s_likes", userID, messageID)
 }
 
 /****
 the group of function for changing likes (inser, update, delete)
 ****/
-/*inserts a like/dislike to the given table.*/ 
+/*inserts a like/dislike to the given table.*/
 func (f *ForumModel) insertLike(tableName string, userID, messageID int, like bool) (int, error) {
 	q := `INSERT INTO ` + tableName + ` (userID, messageID, like) VALUES (?,?,?)`
 	res, err := f.DB.Exec(q, userID, messageID, like)
@@ -79,7 +93,8 @@ func (f *ForumModel) insertLike(tableName string, userID, messageID int, like bo
 	}
 	return int(id), nil
 }
-/*sets a new value of like/dislike in the given table.*/ 
+
+/*sets a new value of like/dislike in the given table.*/
 func (f *ForumModel) updateLike(tableName string, id int, like bool) error {
 	q := `UPDATE ` + tableName + ` SET like=? WHERE id=?`
 	res, err := f.DB.Exec(q, like, id)
@@ -89,7 +104,8 @@ func (f *ForumModel) updateLike(tableName string, id int, like bool) error {
 
 	return f.checkUnique(res)
 }
-/*deletes a row from the given table.*/ 
+
+/*deletes a row from the given table.*/
 func (f *ForumModel) deleteLike(tableName string, id int) error {
 	q := `DELETE FROM ` + tableName + ` WHERE id=?`
 	res, err := f.DB.Exec(q, id)
@@ -101,30 +117,30 @@ func (f *ForumModel) deleteLike(tableName string, id int) error {
 }
 
 func (f *ForumModel) InsertPostLike(userID, messageID int, like bool) (int, error) {
-	return f.insertLike(model.POSTS_LIKES, userID, messageID, like)
+	return f.insertLike(model.POST+"s_likes", userID, messageID, like)
 }
 
 func (f *ForumModel) UpdatePostLike(id int, like bool) error {
-	return f.updateLike(model.POSTS_LIKES, id, like)
+	return f.updateLike(model.POST+"s_likes", id, like)
 }
 
 func (f *ForumModel) DeletePostLike(id int) error {
-	return f.deleteLike(model.POSTS_LIKES, id)
+	return f.deleteLike(model.POST+"s_likes", id)
 }
 
 func (f *ForumModel) InsertCommentLike(userID, messageID int, like bool) (int, error) {
-	return f.insertLike(model.COMMENTS_LIKES, userID, messageID, like)
+	return f.insertLike(model.COMMENT+"s_likes", userID, messageID, like)
 }
 
 func (f *ForumModel) UpdateCommentLike(id int, like bool) error {
-	return f.updateLike(model.COMMENTS_LIKES, id, like)
+	return f.updateLike(model.COMMENT+"s_likes", id, like)
 }
 
 func (f *ForumModel) DeleteCommentLike(id int) error {
-	return f.deleteLike(model.COMMENTS_LIKES, id)
+	return f.deleteLike(model.COMMENT+"s_likes", id)
 }
 
-/*deletes a row from the given table by message ID.*/ 
+/*deletes a row from the given table by message ID.*/
 func (f *ForumModel) deleteLikeByMessageID(tableName string, id int) error {
 	q := `DELETE FROM ` + tableName + ` WHERE messageID=?`
 	_, err := f.DB.Exec(q, id)
@@ -136,9 +152,9 @@ func (f *ForumModel) deleteLikeByMessageID(tableName string, id int) error {
 }
 
 func (f *ForumModel) DeletePostLikeByMessageID(id int) error {
-	return f.deleteLikeByMessageID(model.POSTS_LIKES, id)
+	return f.deleteLikeByMessageID(model.POST+"s_likes"+"s_likes", id)
 }
 
 func (f *ForumModel) DeleteCommentLikeByMessageID(id int) error {
-	return f.deleteLikeByMessageID(model.COMMENTS_LIKES, id)
+	return f.deleteLikeByMessageID(model.COMMENT+"s_likes", id)
 }
