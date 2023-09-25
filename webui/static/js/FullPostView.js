@@ -1,3 +1,7 @@
+//TODO: Restructure and add comments
+
+import { getCurrentISODate } from "./helpers.js";
+
 export default class FullPostView {
     constructor(DOMElements, switchChildView, webSocketManager) {
         this.DOMElements = DOMElements;
@@ -98,7 +102,8 @@ export default class FullPostView {
             document.getElementById("newCommentTextLabel").innerHTML = "Add some text to your comment";
             return
         }
-        this.webSocketManager.sendNewCommentSubmit(postID, commentText);
+        const date = getCurrentISODate();
+        this.webSocketManager.sendNewCommentSubmit(date, postID, commentText);
     }
 
     resetCommentForm = () => {
@@ -107,6 +112,10 @@ export default class FullPostView {
     }
 
     handleNewCommentReply = (payload) => {
+        if (payload.result !== "success") {
+            console.log("Error: Creating new comment failed")
+            return
+        }
         this.setFullPostData(payload);
         this.resetCommentForm();
         const newCommentEl = this.DOMElements.fullPostCommentsContainer.firstElementChild;

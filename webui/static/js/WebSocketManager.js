@@ -69,8 +69,8 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'fullPostAndCommentsRequest', Payload: postId }));
     }
 
-    sendCreateNewPostRequest(postTheme, postContent, postCategories) {
-        this.socket.send(JSON.stringify({ Type: 'newPostRequest', Payload: { "theme": postTheme, "content": postContent, "categoriesID": postCategories } }));
+    sendCreateNewPostRequest(date, postTheme, postContent, postCategories) {
+        this.socket.send(JSON.stringify({ Type: 'newPostRequest', Payload: { "date": date, "theme": postTheme, "content": postContent, "categoriesID": postCategories } }));
     }
 
     sendLogOutRequest() {
@@ -81,8 +81,8 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'postsPortionRequest', Payload: { "afterID": afterID, "numbers": amount } }));
     }
 
-    sendNewCommentSubmit(postID, commentContent) {
-        this.socket.send(JSON.stringify({ Type: 'newCommentRequest', Payload: { "post_id": postID, "content": commentContent } }));
+    sendNewCommentSubmit(date, postID, commentContent) {
+        this.socket.send(JSON.stringify({ Type: 'newCommentRequest', Payload: { "date": date, "post_id": postID, "content": commentContent } }));
     }
 
     sendOpenChatRequest(recipientUserID) {

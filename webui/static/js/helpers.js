@@ -14,3 +14,7 @@ export const debounce = (func, delay) => {
         debounceTimer = setTimeout(() => func.apply(context, args), delay);
     };
 };
+
+export const getCurrentISODate = () => {
+    return new Date().toISOString();
+}

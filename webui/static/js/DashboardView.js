@@ -2,6 +2,7 @@ import PostsListView from "./PostsListView.js";
 import FullPostView from "./FullPostView.js";
 import ChatView from "./ChatView.js";
 import OnlineUsersSidebar from "./OnlineUsersSidebar.js";
+import { getCurrentISODate } from "./helpers.js";
 
 export default class DashboardView {
     static POSTS_LIST = "postsList";
@@ -180,7 +181,8 @@ export default class DashboardView {
         }
 
         //If new post form was valid, send new post request to server
-        this.webSocketManager.sendCreateNewPostRequest(postTheme, postText, postCategories);
+        const date = getCurrentISODate();
+        this.webSocketManager.sendCreateNewPostRequest(date, postTheme, postText, postCategories);
     }
 
     //Function to check if all new post form fields are correctly filled
