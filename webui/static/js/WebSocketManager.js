@@ -69,8 +69,8 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'fullPostAndCommentsRequest', Payload: postId }));
     }
 
-    sendCreateNewPostRequest(postTheme, postText, postCategories) {
-        this.socket.send(JSON.stringify({ Type: 'newPostRequest', Payload: { "theme": postTheme, "text": postText, "categoriesID": postCategories } }));
+    sendCreateNewPostRequest(postTheme, postContent, postCategories) {
+        this.socket.send(JSON.stringify({ Type: 'newPostRequest', Payload: { "theme": postTheme, "content": postContent, "categoriesID": postCategories } }));
     }
 
     sendLogOutRequest() {
@@ -81,8 +81,8 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'postsPortionRequest', Payload: { "afterID": afterID, "numbers": amount } }));
     }
 
-    sendNewCommentSubmit(postID, text) {
-        this.socket.send(JSON.stringify({ Type: 'newCommentRequest', Payload: { "post_id": postID, "text": text } }));
+    sendNewCommentSubmit(postID, commentContent) {
+        this.socket.send(JSON.stringify({ Type: 'newCommentRequest', Payload: { "post_id": postID, "content": commentContent } }));
     }
 
     sendOpenChatRequest(recipientUserID) {
@@ -94,8 +94,8 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'closeChatRequest' }));
     }
 
-    sendChatMessage(date, messageText) {
-        this.socket.send(JSON.stringify({ Type: 'sendMessageToOpendChatRequest', Payload: { "date": date, "messageText": messageText } }));
+    sendChatMessage(date, messageContent) {
+        this.socket.send(JSON.stringify({ Type: 'sendMessageToOpenedChatRequest', Payload: { "date": date, "messageContent": messageContent } }));
     }
 
     //TODO: Change afterID to beforeID

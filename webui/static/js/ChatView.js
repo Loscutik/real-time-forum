@@ -9,7 +9,7 @@ export default class ChatView {
         this.webSocketManager = webSocketManager;
         this.debouncedHandleScroll = debounce(this.handleScroll.bind(this), 300);
         
-        this.webSocketManager.on("sendMessageToOpendChatReply", this.handleSentMessageServerResponse);
+        this.webSocketManager.on("sendMessageToOpenedChatReply", this.handleSentMessageServerResponse);
         this.webSocketManager.on("chatPortionReply", this.handleChatPortionReply)
 
         this.topMessageID = 0;
@@ -218,7 +218,7 @@ export default class ChatView {
         const userClass = "otherUser";
         const username = payload.data.author.name;
         const messageDate = this.formatDateToLocalString(new Date(payload.data.date));
-        const messageContent = payload.data.messageText;
+        const messageContent = payload.data.messageContent;
         this.addMessageToDOM(userClass, username, messageDate, messageContent, true);
         this.scrollToChatBottom();
     }
