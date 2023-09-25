@@ -235,7 +235,7 @@ export default class ChatView {
         const offset = 200;
         if (this.DOMElements.chatMessages.scrollTop < offset) {
             console.log(typeof(this.topMessageID))
-            this.webSocketManager.sendChatPortionRequest(this.topMessageID, "10");
+            this.webSocketManager.sendChatPortionRequest(this.topMessageID);
         }
     }
 

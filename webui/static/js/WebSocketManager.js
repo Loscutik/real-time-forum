@@ -77,8 +77,8 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'logoutRequest' }));
     }
 
-    sendGetPostsPortionRequest(afterID, amount) {
-        this.socket.send(JSON.stringify({ Type: 'postsPortionRequest', Payload: { "afterID": afterID, "numbers": amount } }));
+    sendGetPostsPortionRequest(afterID) {
+        this.socket.send(JSON.stringify({ Type: 'postsPortionRequest', Payload: afterID }));
     }
 
     sendNewCommentSubmit(date, postID, commentContent) {
@@ -98,9 +98,8 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'sendMessageToOpenedChatRequest', Payload: { "date": date, "messageContent": messageContent } }));
     }
 
-    //TODO: Change afterID to beforeID
-    sendChatPortionRequest(afterID, amount) {
-        this.socket.send(JSON.stringify({ Type: 'chatPortionRequest', Payload: { "afterID": afterID, "numbers": amount } }));
+    sendChatPortionRequest(beforeID) {
+        this.socket.send(JSON.stringify({ Type: 'chatPortionRequest', Payload: beforeID }));
     }
 
     //TODO: Delete? Redundant as server now sends automatically onlineUsersReplies

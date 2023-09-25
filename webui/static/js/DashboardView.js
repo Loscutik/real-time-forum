@@ -238,9 +238,10 @@ export default class DashboardView {
             return
         }
 
+        //TODO: Check if it's working
         //Get chat recipient ID and username
-        const recipientUserID = this.extractChatRecipientID(payload.data.name);
-        const recipientUsername = this.childViews.onlineUsers.getUsernameByID(recipientUserID);
+        const recipientUserID = payload.recipientUser.id; //TODO: Maybe have to convert to string?
+        const recipientUsername = payload.recipientUser.name;
 
         //Set online users list accordingly (remove notification bubble if exists, make new recipient unclickable and previous one if exists clickable)
         this.childViews.onlineUsers.handleOpeningChat(recipientUserID, recipientUsername);
@@ -254,14 +255,15 @@ export default class DashboardView {
         this.switchChildView(DashboardView.CHAT);
     }
 
+    //TODO: This func should be redundant now, delete then
     //Get new chat recipient ID from payload (could be one or the other in format "Id1-Id2")
-    extractChatRecipientID = (chatMembers) => {
-        const membersArray = chatMembers.split("-");
-        if (membersArray[0] === this.currentSessionUserData.userID) {
-            return membersArray[1]
-        }
-        return membersArray[0]
-    }
+    // extractChatRecipientID = (chatMembers) => {
+    //     const membersArray = chatMembers.split("-");
+    //     if (membersArray[0] === this.currentSessionUserData.userID) {
+    //         return membersArray[1]
+    //     }
+    //     return membersArray[0]
+    // }
 
     storeChatRecipientUserData = (userID, username) => {
         this.currentChatRecipientData = {
