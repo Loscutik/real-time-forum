@@ -69,20 +69,20 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'fullPostAndCommentsRequest', Payload: postId }));
     }
 
-    sendCreateNewPostRequest(postTheme, postText, postCategories) {
-        this.socket.send(JSON.stringify({ Type: 'newPostRequest', Payload: { "theme": postTheme, "text": postText, "categoriesID": postCategories } }));
+    sendCreateNewPostRequest(date, postTheme, postContent, postCategories) {
+        this.socket.send(JSON.stringify({ Type: 'newPostRequest', Payload: { "date": date, "theme": postTheme, "content": postContent, "categoriesID": postCategories } }));
     }
 
     sendLogOutRequest() {
         this.socket.send(JSON.stringify({ Type: 'logoutRequest' }));
     }
 
-    sendGetPostsPortionRequest(afterID, amount) {
-        this.socket.send(JSON.stringify({ Type: 'postsPortionRequest', Payload: { "afterID": afterID, "numbers": amount } }))
+    sendGetPostsPortionRequest(afterID) {
+        this.socket.send(JSON.stringify({ Type: 'postsPortionRequest', Payload: afterID }));
     }
 
-    sendNewCommentSubmit(postID, text) {
-        this.socket.send(JSON.stringify({ Type: 'newCommentRequest', Payload: { "post_id": postID, "text": text } }));
+    sendNewCommentSubmit(date, postID, commentContent) {
+        this.socket.send(JSON.stringify({ Type: 'newCommentRequest', Payload: { "date": date, "post_id": postID, "content": commentContent } }));
     }
 
     sendOpenChatRequest(recipientUserID) {
@@ -94,8 +94,12 @@ export default class WebSocketManager {
         this.socket.send(JSON.stringify({ Type: 'closeChatRequest' }));
     }
 
-    sendChatMessage(date, messageText) {
-        this.socket.send(JSON.stringify({ Type: 'sendMessageToOpendChatRequest', Payload: { "date": date, "messageText": messageText } }));
+    sendChatMessage(date, messageContent) {
+        this.socket.send(JSON.stringify({ Type: 'sendMessageToOpenedChatRequest', Payload: { "date": date, "messageContent": messageContent } }));
+    }
+
+    sendChatPortionRequest(beforeID) {
+        this.socket.send(JSON.stringify({ Type: 'chatPortionRequest', Payload: beforeID }));
     }
 
     //TODO: Delete? Redundant as server now sends automatically onlineUsersReplies

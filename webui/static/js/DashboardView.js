@@ -2,24 +2,33 @@ import PostsListView from "./PostsListView.js";
 import FullPostView from "./FullPostView.js";
 import ChatView from "./ChatView.js";
 import OnlineUsersSidebar from "./OnlineUsersSidebar.js";
+import { getCurrentISODate } from "./helpers.js";
 
 export default class DashboardView {
+    static POSTS_LIST = "postsList";
+    static FULL_POST = "fullPost";
+    static CHAT = "chat";
+    static SUCCESS = "success";
+
     constructor(DOMElements, switchView, webSocketManager) {
         this.DOMElements = DOMElements;
         this.switchView = switchView;
         this.webSocketManager = webSocketManager;
 
-        this.webSocketManager.on("fullPostAndCommentsReply", this.handleFullPostReceived);
+        //Add listeners for incoming ws messages
+        this.webSocketManager.on("fullPostAndCommentsReply", this.handleFullPostReply);
         this.webSocketManager.on("newPostReply", this.handleNewPostReply);
         this.webSocketManager.on("inputChatMessage", this.handleIncomingChatMessage);
         this.webSocketManager.on("openChatReply", this.handleOpenChatReply);
 
+        //Initalize child views
         this.childViews = {};
         this.childViews.postsList = new PostsListView(this.DOMElements, this.switchChildView, this.webSocketManager);
         this.childViews.fullPost = new FullPostView(this.DOMElements, this.switchChildView, this.webSocketManager);
         this.childViews.chat = new ChatView(this.DOMElements, this.switchChildView, this.webSocketManager);
         this.childViews.onlineUsers = new OnlineUsersSidebar(this.DOMElements, this.switchChildView, this.webSocketManager, this.childViews.chat);
 
+        //State variables
         this.viewStack = [];
         this.currentChildView = "";
         this.currentSessionUserData = {};
@@ -30,9 +39,9 @@ export default class DashboardView {
         this.DOMElements.navBar.style.display = "block";
         this.DOMElements.dashboardContainer.style.display = "block";
         this.bindEventListeners();
-        this.switchChildView("postsList");
         this.childViews.onlineUsers.initalize();
         this.childViews.postsList.emptyPostsListAndGetTenNewestPosts();
+        this.switchChildView(DashboardView.POSTS_LIST);
     }
 
     hide() {
@@ -60,79 +69,93 @@ export default class DashboardView {
         Array.from(this.DOMElements.arrowBackButtons).forEach((arrow) => arrow.removeEventListener("click", this.switchToPreviousView));
     }
 
-    switchChildView = (viewName) => {
-        if (this.currentChildView) {
-            this.childViews[this.currentChildView].hide();
-        }
+    // ------------------------ INITALIZING USER SESSION ----------------------
 
-        if (this.viewStack[this.viewStack.length - 1] !== viewName) {
-            this.viewStack.push(viewName);
+    //Store users ID and username to this and other views
+    storeCurrentSessionUserData = (userData) => {
+        this.currentSessionUserData = {
+            userID: String(userData.id),
+            username: userData.name
         }
-        
-        this.currentChildView = viewName;
-        this.childViews[this.currentChildView].show();
+        this.childViews.chat.updateCurrentUserData(this.currentSessionUserData);
+        this.childViews.onlineUsers.updateCurrentUserData(this.currentSessionUserData);
     }
 
-    handleClosingChatIfNavigatingAway = () => {
-        if (this.currentChildView === "chat") {
-            this.webSocketManager.sendCloseChatRequest();
-            this.childViews.onlineUsers.makePreviousChatUsernameClickable();
-            this.currentChatRecipientData = {};
-            this.childViews.onlineUsers.removeCurrentChatRecipientData();
-        }
+    showUsernameInNavbar = () => {
+        document.getElementById("navbarUsername").textContent = "Welcome, " + this.currentSessionUserData.username + "!";
     }
 
-    switchToPreviousView = () => {
-        if (this.viewStack.length <= 1) {
-            return
-        }
-
-        this.handleClosingChatIfNavigatingAway();
-
-        this.viewStack.pop();
-
-        const previousViewName = this.viewStack[this.viewStack.length - 1]
-
-        this.switchChildView(previousViewName);
-    }
+    // ------------------------- HANDLING LOG OUT CLICK -----------------------
 
     handleLogOutClick = () => {
         this.webSocketManager.sendLogOutRequest();
     }
 
-    updateAndNavitagateToPostsList = () => {
-        this.handleClosingChatIfNavigatingAway();
-        this.viewStack = [];
-        this.childViews.postsList.emptyPostsListAndGetTenNewestPosts();
-        this.switchChildView("postsList");
+    // ----------------------------- VIEW CHANGING ----------------------------
+
+    //Main function to switch between posts feed, full post and chat view
+    switchChildView = (viewName) => {
+        //If some view is already shown, hide it
+        if (this.currentChildView) {
+            this.childViews[this.currentChildView].hide();
+        }
+
+        //If new view is different from previous, store it to view stack
+        if (this.viewStack[this.viewStack.length - 1] !== viewName) {
+            this.viewStack.push(viewName);
+        }
+        
+        //Update and show new view
+        this.currentChildView = viewName;
+        this.childViews[this.currentChildView].show();
     }
 
-    handleFullPostReceived = (payload) => {
-        this.childViews.fullPost.setFullPostData(payload);
-        this.switchChildView("fullPost");
-    }
-
-    handleOpenChatReply = (payload) => {
-        if (payload.result !== "success") {
+    //Used to switch to previous view in stack when user presses UI back arrow button
+    switchToPreviousView = () => {
+        //If view stack is empty, do nothing
+        if (this.viewStack.length <= 1) {
             return
         }
 
-        const recipientUserID = this.getChatRecipientID(payload.data.name);
-        const recipientUsername = this.childViews.onlineUsers.getUsernameByID(recipientUserID);
-        this.childViews.onlineUsers.handleOpeningChat(recipientUserID, recipientUsername);
-        this.storeChatRecipientUserData(recipientUserID, recipientUsername);
-        this.childViews.chat.initializeChat(recipientUserID, recipientUsername, payload.data.message);
-        this.switchChildView("chat");
-    }
-
-    getChatRecipientID = (chatMembers) => {
-        const membersArray = chatMembers.split("-");
-        if (membersArray[0] === this.currentSessionUserData.userID) {
-            return membersArray[1]
+        //If current view was chat then close the chat
+        if (this.currentChildView === DashboardView.CHAT) {
+            this.handleClosingChat();
         }
-        return membersArray[0]
+
+        //Remove last view from view stack
+        this.viewStack.pop();
+
+        //Switch to previous view in view stack
+        const previousViewName = this.viewStack[this.viewStack.length - 1]
+        this.switchChildView(previousViewName);
     }
 
+    //After Forum title click, go to fo posts feed view and show 10 latest posts
+    updateAndNavitagateToPostsList = () => {
+        //If current view was chat then close the chat
+        if (this.currentChildView === DashboardView.CHAT) {
+            this.handleClosingChat();
+        }
+
+        //Empty view stack
+        this.viewStack = [];
+
+        //Get 10 latest posts and navigate to posts feed
+        this.childViews.postsList.emptyPostsListAndGetTenNewestPosts();
+        this.switchChildView(DashboardView.POSTS_LIST);
+    }
+
+    //When navigating away from chat send close chat message to server and reset chat related elements and variables
+    handleClosingChat = () => {
+        this.webSocketManager.sendCloseChatRequest();
+        this.childViews.onlineUsers.makePreviousChatUsernameClickable();
+        this.currentChatRecipientData = {};
+        this.childViews.onlineUsers.removeCurrentChatRecipientData();
+    }
+
+    // --------------------------- NEW POST CREATION --------------------------
+
+    //Runs when users presses "Create post" button
     handleSubmittingNewPost = (event) => {
         event.preventDefault();
         this.cleanNewPostFormErrors();
@@ -148,41 +171,41 @@ export default class DashboardView {
             array[index] = Number(value);
         });
 
+        //Check for errors in new post form
         const error = this.validateNewPostFormData(postTheme, postText, postCategories);
 
+        //If any error exists, show message to user and stop this function
         if (error) {
           this.showNewPostCreationError(error.field, error.message);
           return;
         }
 
-        this.webSocketManager.sendCreateNewPostRequest(postTheme, postText, postCategories);
+        //If new post form was valid, send new post request to server
+        const date = getCurrentISODate();
+        this.webSocketManager.sendCreateNewPostRequest(date, postTheme, postText, postCategories);
     }
 
-    handleNewPostReply = (payload) => {
-        if (payload.result !== "success") {
-            return
-        }
-        const bsNewPostModal = bootstrap.Modal.getInstance(this.DOMElements.createNewPostModal);
-        bsNewPostModal.hide();
-
-        this.childViews.postsList.resetPostsList();
-        this.childViews.postsList.handleReceivedPostsPortion(payload);
-        this.switchChildView("postsList");
-    }
-
+    //Function to check if all new post form fields are correctly filled
     validateNewPostFormData = (postTheme, postText, postCategories) => {
         if (postCategories.length < 1) {
             return { field: "newPostCategoryWrapper", message: "Select at least 1 category for your post" };
         } else if (postTheme.trim() === "") {
             return { field: "newPostTitle", message: "Post title missing"};
-        } else if (postText.trim() === "") {
+        } else if (postText.trim() === "") { 
             return { field: "newPostText", message: "Post text missing"};
         }
     }
 
+    //Function to show error for corresponding input field during new post creation
     showNewPostCreationError = (fieldID, message) => {
         document.getElementById(fieldID).classList.add("is-invalid");
         document.getElementById(`${fieldID}Label`).innerHTML = message;
+    }
+
+    //Resets new post form and removes any error messages
+    clearNewPostForm = () => {
+        this.DOMElements.createNewPostForm.reset();
+        this.cleanNewPostFormErrors();
     }
 
     cleanNewPostFormErrors() {
@@ -194,20 +217,53 @@ export default class DashboardView {
         document.getElementById("newPostTextLabel").innerHTML = "Post text";
     }
 
-    clearNewPostForm = () => {
-        this.DOMElements.createNewPostForm.reset();
-        this.cleanNewPostFormErrors();
+    // ----------------------------- CHAT RELATED -----------------------------
+
+    handleIncomingChatMessage = (payload) => {
+        const senderUsername = payload.data.author.name;
+    
+        //If chat with the user who sent message is not yet opened, show notification bubble in online users list
+        if (this.currentChatRecipientData.username !== senderUsername) {
+            const senderUsername = payload.data.author.name;
+            this.childViews.onlineUsers.showAndIncreaseNotificationsBubble(senderUsername);
+        } else { //If chat is already opened, show new message in the chat view
+            this.childViews.chat.handleReceivingNewMessage(payload);
+        }
     }
 
-    storeCurrentSessionUserData = (userData) => {
-        this.currentSessionUserData = {
-            userID: String(userData.id),
-            username: userData.name
+    //Function to handle a reply for a request to open a chat
+    handleOpenChatReply = (payload) => {
+        if (payload.result !== DashboardView.SUCCESS) {
+            console.log("Error: could not open chat")
+            return
         }
-        this.childViews.chat.updateCurrentUserData(this.currentSessionUserData);
-        this.childViews.onlineUsers.updateCurrentUserData(this.currentSessionUserData);
-        this.showUsernameInNavbar();
+
+        //TODO: Check if it's working
+        //Get chat recipient ID and username
+        const recipientUserID = payload.recipientUser.id; //TODO: Maybe have to convert to string?
+        const recipientUsername = payload.recipientUser.name;
+
+        //Set online users list accordingly (remove notification bubble if exists, make new recipient unclickable and previous one if exists clickable)
+        this.childViews.onlineUsers.handleOpeningChat(recipientUserID, recipientUsername);
+
+        //Store new chat recipient ID and username
+        this.storeChatRecipientUserData(recipientUserID, recipientUsername);
+
+        //Parse previous 10 messages and store new hat recipient ID and username in chat view
+        this.childViews.chat.initializeChat(recipientUserID, recipientUsername, payload.data.message);
+
+        this.switchChildView(DashboardView.CHAT);
     }
+
+    //TODO: This func should be redundant now, delete then
+    //Get new chat recipient ID from payload (could be one or the other in format "Id1-Id2")
+    // extractChatRecipientID = (chatMembers) => {
+    //     const membersArray = chatMembers.split("-");
+    //     if (membersArray[0] === this.currentSessionUserData.userID) {
+    //         return membersArray[1]
+    //     }
+    //     return membersArray[0]
+    // }
 
     storeChatRecipientUserData = (userID, username) => {
         this.currentChatRecipientData = {
@@ -221,27 +277,24 @@ export default class DashboardView {
         this.childViews.onlineUsers.removeCurrentChatRecipientData();
     }
 
-    showUsernameInNavbar = () => {
-        document.getElementById("navbarUsername").textContent = "Welcome, " + this.currentSessionUserData.username + "!";
+    // ------------------- HANDLING POST RELATED REPLIES ----------------------
+
+    handleFullPostReply = (payload) => {
+        this.childViews.fullPost.setFullPostData(payload);
+        this.switchChildView(DashboardView.FULL_POST);
     }
 
-    handleIncomingChatMessage = (payload) => {
-        const senderUsername = payload.data.author.name;
-    
-        if (this.currentChatRecipientData.username !== senderUsername) {
-            const senderUsername = payload.data.author.name;
-            this.showAndIncreaseNotificationsBubble(senderUsername);
-        } else {
-            this.childViews.chat.handleReceivingNewMessage(payload);
+    handleNewPostReply = (payload) => {
+        if (payload.result !== DashboardView.SUCCESS) {
+            console.log("Error: could not create new post")
+            return
         }
-    }
+        //Hide new post creation modal
+        const bsNewPostModal = bootstrap.Modal.getInstance(this.DOMElements.createNewPostModal);
+        bsNewPostModal.hide();
 
-    //TODO: Move to ChatView.js
-    showAndIncreaseNotificationsBubble = (username) => {
-        const usernameEl = document.querySelector(`.onlineUser[data-username="${username}"]`);
-        const notificationBubbleEl = usernameEl.querySelector(".newMsgNotificationBubble");
-        const currentNotificationsAmount = Number(notificationBubbleEl.textContent);
-        notificationBubbleEl.textContent = currentNotificationsAmount + 1;
-        notificationBubbleEl.style.display = "flex";
+        this.childViews.postsList.resetPostsList();
+        this.childViews.postsList.handleReceivedPostsPortion(payload);
+        this.switchChildView(DashboardView.POSTS_LIST);
     }
 }

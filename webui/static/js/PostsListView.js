@@ -58,7 +58,7 @@ export default class PostsListView {
         //If all posts are not loaded, check if user is below enough to get more posts
         const offset = 600;
         if (window.innerHeight + window.scrollY >= document.body.offsetHeight - offset) {
-            this.webSocketManager.sendGetPostsPortionRequest(this.bottomPostID, "10");
+            this.webSocketManager.sendGetPostsPortionRequest(this.bottomPostID);
         }
     }
 
@@ -71,7 +71,7 @@ export default class PostsListView {
     }
 
     requestTenNewestPosts = () => {
-        this.webSocketManager.sendGetPostsPortionRequest(0, "10");
+        this.webSocketManager.sendGetPostsPortionRequest(0);
     }
 
     emptyPostsListAndGetTenNewestPosts() {

@@ -1,11 +1,18 @@
+import { debounce } from "./helpers.js";
+
+//TODO: Restructure, add comments
+
 export default class ChatView {
     constructor(DOMElements, switchChildView, webSocketManager) {
         this.DOMElements = DOMElements;
         this.switchChildView = switchChildView;
         this.webSocketManager = webSocketManager;
+        this.debouncedHandleScroll = debounce(this.handleScroll.bind(this), 300);
         
-        this.webSocketManager.on("sendMessageToOpendChatReply", this.handleSentMessageServerResponse);
+        this.webSocketManager.on("sendMessageToOpenedChatReply", this.handleSentMessageServerResponse);
+        this.webSocketManager.on("chatPortionReply", this.handleChatPortionReply)
 
+        this.topMessageID = 0;
         this.chatRecipientOnline = true;
         this.pendingSentMessageData = {};
         this.currentSessionUserData = {};
@@ -161,23 +168,39 @@ export default class ChatView {
             return
         }
         this.DOMElements.noPreviousMessagesText.style.display = "none";
-        messages.forEach((message) => {
-            this.parsePreviousMessagesData(message);
-        })
+
+        for (let i = 0; i < messages.length; i++) {
+            this.parsePreviousMessagesData(messages[i]);
+            if (messages.length >= 10 && i === messages.length - 1) {
+                this.topMessageID = messages[i].id;
+            }
+        }
+
         this.scrollToChatBottom();
+
+        if (messages.length >= 10) {
+            this.addScrollListening();
+        };
+    }
+
+    addScrollListening = () => {
+        this.showLoadingSpinner();
+        this.DOMElements.chatMessages.addEventListener("scroll", this.debouncedHandleScroll);
     }
 
     parsePreviousMessagesData = (message) => {
         let userClass;
+        let username;
         if (String(message.author.id) === this.currentSessionUserData.userID) {
             userClass = "currentUser";
+            username = "You";
         } else if (String(message.author.id) === this.currentChatRecipientData.userID) {
             userClass = "otherUser";
+            username = message.author.name;
         } else {
             console.log("Invalid chat message received");
             return
         };
-        const username = message.author.name;
         const messageDate = this.formatDateToLocalString(new Date(message.dateCreate));
         const messageContent = message.content;
         this.addMessageToDOM(userClass, username, messageDate, messageContent);
@@ -195,8 +218,28 @@ export default class ChatView {
         const userClass = "otherUser";
         const username = payload.data.author.name;
         const messageDate = this.formatDateToLocalString(new Date(payload.data.date));
-        const messageContent = payload.data.messageText;
+        const messageContent = payload.data.messageContent;
         this.addMessageToDOM(userClass, username, messageDate, messageContent, true);
         this.scrollToChatBottom();
+    }
+
+    showLoadingSpinner = () => {
+        const spinnerHTML = `
+        <div id="chatLoadingSpinner" class="d-flex justify-content-center mb-2">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>`
+        this.DOMElements.chatMessages.insertAdjacentHTML("afterbegin", spinnerHTML);
+    }
+
+    handleScroll = () => {
+        const offset = 200;
+        if (this.DOMElements.chatMessages.scrollTop < offset) {
+            console.log(typeof(this.topMessageID))
+            this.webSocketManager.sendChatPortionRequest(this.topMessageID);
+        }
+    }
+
+    handleChatPortionReply = (payload) => {
+        console.log(payload);
     }
 }

@@ -28,7 +28,7 @@ const POST_PREVIEW_LENGTH = 450
 
 const (
 	POSTS_ON_POSTSVIEW    = 10
-	CHAT_MESSAGES_PORTION = 5
+	CHAT_MESSAGES_PORTION = 10
 )
 
 const USER_IMAGES_DIR = "./images"
@@ -44,7 +44,7 @@ type usersConnection struct {
 }
 
 func (c *usersConnection) renewClientForUser(app *application.Application, session *session.Session) {
-	oldClient:=c.Client
+	oldClient := c.Client
 	c.Client = chat.NewClient(session.User, c.Client.Conn, app.Hub)
 	oldClient.UnRegisterFromHub(app.Hub)
 }

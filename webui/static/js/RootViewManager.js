@@ -74,6 +74,7 @@ function handleRegisterReply(payload) {
 function handleSuccessfulLogin(payload) {
     storeSessionAsCookie(payload.data);
     dashboardView.storeCurrentSessionUserData(payload.data.User);
+    dashboardView.showUsernameInNavbar();
     switchView("dashboard");
 }
 
