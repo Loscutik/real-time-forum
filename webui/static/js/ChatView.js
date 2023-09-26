@@ -10,7 +10,7 @@ export default class ChatView {
         this.webSocketManager = webSocketManager;
         this.debouncedHandleScroll = debounce(this.handleScroll.bind(this), 300);
         
-        this.webSocketManager.on("sendMessageToOpenedChatReply", this.handleSentMessageServerResponse);
+        this.webSocketManager.on("sendMessageToOpendChatReply", this.handleSentMessageServerResponse);
         this.webSocketManager.on("chatPortionReply", this.handleChatPortionReply)
 
         this.topMessageID = 0;
@@ -83,7 +83,7 @@ export default class ChatView {
         this.DOMElements.chatInput.value = "";
         this.DOMElements.chatInput.placeholder = "";
         this.DOMElements.sendMessageButton.classList.remove("sendMessageBtnActive");
-        this.DOMElements.noPreviousMessagesText.style.display = "none";
+        this.DOMElements.zeroMessagesText.style.display = "none";
 
         const userClass = "currentUser";
         const username = "You";
@@ -166,10 +166,10 @@ export default class ChatView {
         this.storeCurrentChatRecipientData(recipientUserID, recipientUsername);
         this.DOMElements.chatMessages.innerHTML = "";
         if (!messages) {
-            this.DOMElements.noPreviousMessagesText.style.display = "block";
+            this.DOMElements.zeroMessagesText.style.display = "block";
             return
         }
-        this.DOMElements.noPreviousMessagesText.style.display = "none";
+        this.DOMElements.zeroMessagesText.style.display = "none";
 
         for (let i = 0; i < messages.length; i++) {
             this.parsePreviousMessagesData(messages[i]);
@@ -188,6 +188,10 @@ export default class ChatView {
     addScrollListening = () => {
         this.showLoadingSpinner();
         this.DOMElements.chatMessages.addEventListener("scroll", this.debouncedHandleScroll);
+    }
+
+    removeScrollListening = () => {
+        this.DOMElements.chatMessages.removeEventListener("scroll", this.debouncedHandleScroll);
     }
 
     parsePreviousMessagesData = (message) => {
@@ -216,7 +220,7 @@ export default class ChatView {
     }
 
     handleReceivingNewMessage = (payload) => {
-        this.DOMElements.noPreviousMessagesText.style.display = "none";
+        this.DOMElements.zeroMessagesText.style.display = "none";
         const userClass = "otherUser";
         const username = payload.data.author.name;
         const messageDate = this.formatDateToLocalString(new Date(payload.data.date));
@@ -233,15 +237,31 @@ export default class ChatView {
         this.DOMElements.chatMessages.insertAdjacentHTML("afterbegin", spinnerHTML);
     }
 
+    removeLoadingSpinner = () => {
+        const loadingSpinner = document.getElementById("chatLoadingSpinner");
+        loadingSpinner.classList.remove("d-flex");
+        loadingSpinner.style.display = "none";
+    }
+
     handleScroll = () => {
         const offset = 200;
         if (this.DOMElements.chatMessages.scrollTop < offset) {
-            console.log(typeof(this.topMessageID))
             this.webSocketManager.sendChatPortionRequest(this.topMessageID);
         }
     }
 
     handleChatPortionReply = (payload) => {
-        console.log(payload);
+        const messages = payload.data.message;
+        for (let i = 0; i < messages.length; i++) {
+            this.parsePreviousMessagesData(messages[i]);
+            if (messages.length >= 10 && i === messages.length - 1) {
+                this.topMessageID = messages[i].id;
+            }
+        }
+
+        if (messages.length < 10) {
+            this.removeLoadingSpinner();
+            this.removeScrollListening();
+        };
     }
 }

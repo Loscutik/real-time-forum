@@ -202,12 +202,6 @@ export default class OnlineUsersSidebar {
 
     // ---------------------------- HELPER METHODS ----------------------------
 
-    //TODO: This func should be redundant soon, delete then
-    // getUsernameByID = (userID) => {
-    //     const usernameEl = document.querySelector(`.onlineUser[data-id="${userID}"]`);
-    //     return usernameEl.getAttribute("data-username")
-    // }
-
     //TODO: Should this func be moved away from HELPER METHODS?
     //After login, wait once the current session username is set, before updating the online users list (current user will be also included there)
     confirmCurrentUsernameSet = async () => {

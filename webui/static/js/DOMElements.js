@@ -55,7 +55,7 @@ export const DOMElements = {
     sendMessageButton: document.getElementById("sendMessageBtn"),
     userOfflineOverlay: document.getElementById("chatUserOfflineOverlay"),
     userOfflineMessage: document.getElementById("chatUserOfflineText"),
-    noPreviousMessagesText: document.getElementById("noMessagesText"),
+    zeroMessagesText: document.getElementById("noMessagesText"),
 
     // NEW POST CREATION MODAL ------------------------------------------------
     createNewPostModal: document.getElementById("createPostModal"),
