@@ -63,7 +63,7 @@ func (c *Category) String() string {
 	return fmt.Sprintf("categ id: %d | name: %s\n", c.ID, c.Name)
 }
 
-func (c *PrivateChat) String() string {
+func (c *Chat) String() string {
 	if c == nil {
 		return "nil"
 	}
@@ -72,7 +72,7 @@ func (c *PrivateChat) String() string {
 	// 	members += fmt.Sprintf("- %s(id%d) -", m.Name, m.ID)
 	// }
 	messages := ""
-	for _, m := range c.Message {
+	for _, m := range c.Messages {
 		messages += fmt.Sprintf("%s\n--------\n", m)
 	}
 	return fmt.Sprintf("chat id: %d | name: %s | type: %d  \n   Messages:\n%s\n\n", c.ID, c.Name, c.Type, messages)

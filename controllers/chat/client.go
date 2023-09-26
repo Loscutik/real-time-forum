@@ -17,6 +17,7 @@ type Client struct {
 
 	OpenedChatWith struct {
 		ChatID     int
+		ChatName string
 		UserClient *Client
 	}
 }

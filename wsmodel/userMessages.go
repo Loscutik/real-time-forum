@@ -1,6 +1,7 @@
 package wsmodel
-//TODO ?if it will not take too much work, add Data field to Post and Comment structs to get it from frontend
-//TODO ?if it will not take too much work, rename fields Text to Content or fields Content in model package to Text
+
+// TODO ?if it will not take too much work, add Data field to Post and Comment structs to get it from frontend
+// TODO ?if it will not take too much work, rename fields Text to Content or fields Content in model package to Text
 import (
 	"time"
 
@@ -28,6 +29,21 @@ func (p *Post) Validate() string {
 	return ""
 }
 
+type Comment struct {
+	PostID int    `json:"post_id"`
+	Text   string `json:"text"`
+}
+
+func (c *Comment) Validate() string {
+	if isEmpty(c.Text) {
+		return "Comment's text missing"
+	}
+	if c.PostID <= 0 {
+		return "invalide post's ID"
+	}
+	return ""
+}
+
 type ChatMessage struct {
 	Text   string      `json:"messageText"`
 	Author *model.User `json:"author,omitempty"`
@@ -45,17 +61,10 @@ func (m *ChatMessage) Validate() string {
 	return ""
 }
 
-type Comment struct {
-	PostID int    `json:"post_id"`
-	Text   string `json:"text"`
-}
-
-func (c *Comment) Validate() string {
-	if isEmpty(c.Text) {
-		return "Comment's text missing"
-	}
-	if c.PostID <= 0 {
-		return "invalide post's ID"
-	}
-	return ""
+type PrivatChat struct {
+	ID            int           `json:"id"`
+	Name          string        `json:"name"`
+	CurrentUser   *model.User   `json:"currentUser"`
+	RecipientUser *model.User   `json:"recipientUser"`
+	Messages       []model.ChatMessage `json:"message"`
 }

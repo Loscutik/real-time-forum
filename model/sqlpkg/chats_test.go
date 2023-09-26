@@ -14,7 +14,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	}
 	defer db.Close()
 
-	var chat *model.PrivateChat
+	var chat *model.Chat
 
 	f := ForumModel{db}
 	fmt.Println("--------------------------------")
