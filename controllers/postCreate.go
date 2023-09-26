@@ -56,7 +56,7 @@ func savePostToDB(app *application.Application, currConnection *usersConnection,
 		}
 	}
 
-	id, err := app.ForumData.InsertPost(postData.Theme, postData.Text, nil, currConnection.session.User.ID, dateCreate, postData.CategoriesID)
+	id, err := app.ForumData.InsertPost(postData.Theme, postData.Content, nil, currConnection.session.User.ID, dateCreate, postData.CategoriesID)
 	if err != nil {
 		return errHelper(app, currConnection, "insert a new post to DB failed", err)
 	}

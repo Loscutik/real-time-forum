@@ -42,7 +42,7 @@ func replyNewComment(app *application.Application, currConnection *usersConnecti
 func saveCommentToDB(app *application.Application, currConnection *usersConnection, comment wsmodel.Comment, authorID int) error {
 	dateCreate := time.Now()
 
-	id, err := app.ForumData.InsertComment(comment.PostID, comment.Text, nil, authorID, dateCreate)
+	id, err := app.ForumData.InsertComment(comment.PostID, comment.Content, nil, authorID, dateCreate)
 	if err != nil {
 		return errHelper(app, currConnection, "insert a new comment to DB failed", err)
 	}
