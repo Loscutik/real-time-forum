@@ -11,33 +11,29 @@ import (
 )
 
 // Proccess the post creation
-func replyNewPost(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
-	err := checkLoggedStatus(app, currConnection, message)
-	if err != nil {
-		return err
-	}
+func replyNewPost(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) (any ,error) {
 
 	postData, err := parse.PayloadToPost(message.Payload)
 	if err != nil {
-		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for a new post: %s", message.Payload), err)
+		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid payload for a new post: %s", message.Payload), err)
 	}
 
 	errmessage := postData.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, currConnection, message, errmessage)
+		return nil, badRequestHelper(app, currConnection, message, errmessage)
 	}
 
 	err = savePostToDB(app, currConnection, postData)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	posts, err := getPosts(app, currConnection, 0, POSTS_ON_POSTSVIEW)
 	if err != nil {
-		return err
+		return nil, err
 	}
-
-	return sendReply(app, currConnection, message, posts)
+	
+	return posts, nil
 }
 
 func savePostToDB(app *application.Application, currConnection *usersConnection, postData wsmodel.Post) error {

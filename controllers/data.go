@@ -61,15 +61,15 @@ var (
 		wsmodel.LogoutRequest:   replyLogout,
 	}
 	repliers = map[string]replier{
-		wsmodel.PostsPortionRequest:           replyPosts,
-		wsmodel.FullPostAndCommentsRequest:    replyFullPostAndComments,
-		wsmodel.NewPostRequest:                replyNewPost,
-		wsmodel.NewCommentRequest:             replyNewComment,
+		wsmodel.PostsPortionRequest:           sendReplyForLoggedUser(replyPosts),
+		wsmodel.FullPostAndCommentsRequest:    sendReplyForLoggedUser(replyFullPostAndComments),
+		wsmodel.NewPostRequest:                sendReplyForLoggedUser(replyNewPost),
+		wsmodel.NewCommentRequest:             sendReplyForLoggedUser(replyNewComment),
 		wsmodel.OnlineUsersRequest:            replyOnlineUsers,
-		wsmodel.OpenChatRequest:               replyOpenChat,
-		wsmodel.SendMessageToOpendChatRequest: replySendMessageToOpendChat,
-		wsmodel.CloseChatRequest:              replyCloseChat,
-		wsmodel.ChatPortionRequest:            replyChatPortion,
+		wsmodel.OpenChatRequest:               sendReplyForLoggedUser(replyOpenChat),
+		wsmodel.SendMessageToOpendChatRequest: sendReplyForLoggedUser(replySendMessageToOpendChat),
+		wsmodel.CloseChatRequest:              sendReplyForLoggedUser(replyCloseChat),
+		wsmodel.ChatPortionRequest:            sendReplyForLoggedUser(replyChatPortion),
 	}
 )
 
@@ -77,7 +77,7 @@ var ErrNoPost = errors.New("could not find post") // TODO Naming:  perhaps ErrMi
 
 type replyDataCreator func(*application.Application, *usersConnection, wsmodel.WSMessage) (any, error)
 
-func sendReplyForLoggedUser(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage, createReplyData replyDataCreator) replier {
+func sendReplyForLoggedUser(createReplyData replyDataCreator) replier {
 	return func(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
 		err := checkLoggedStatus(app, currConnection, message)
 		if err != nil {

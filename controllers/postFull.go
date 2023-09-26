@@ -23,21 +23,16 @@ func createPostsPreview(posts []*model.Post) {
 	}
 }
 
-func replyFullPostAndComments(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
-	err := checkLoggedStatus(app, currConnection, message)
-	if err != nil {
-		return err
-	}
+func replyFullPostAndComments(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) (any, error) {
 
 	postId, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
-		return errHelper(app, currConnection, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
+		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
 	}
 
 	post, err := getPost(app, currConnection, postId, message) // TODO should it close the connection if a post with the given ID wasn't found?
 	if err != nil {
-		return err
+		return nil, err
 	}
-
-	return sendReply(app, currConnection, message, post)
+	return post, nil
 }

@@ -9,33 +9,30 @@ import (
 )
 
 // proccess the comment creation: adds the commnet to DB and replyes with the full post
-func replyNewComment(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
-	err := checkLoggedStatus(app, currConnection, message)
-	if err != nil {
-		return err
-	}
+func replyNewComment(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) (any, error) {
+	
 
 	comment, err := parse.PayloadToComment(message.Payload)
 	if err != nil {
-		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
+		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
 	}
 
 	errmessage := comment.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, currConnection, message, errmessage)
+		return nil, badRequestHelper(app, currConnection, message, errmessage)
 	}
 
 	err = saveCommentToDB(app, currConnection, comment, currConnection.session.User.ID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	post, err := getPost(app, currConnection, comment.PostID, message)
 	if err != nil {
-		return err
+		return nil, err
 	}
-
-	return sendReply(app, currConnection, message, post)
+	
+	return post, nil
 }
 
 func saveCommentToDB(app *application.Application, currConnection *usersConnection, comment wsmodel.Comment, authorID int) error {
