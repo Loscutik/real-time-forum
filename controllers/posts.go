@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"fmt"
-	"strconv"
 
 	"forum/application"
 	"forum/wsmodel"
@@ -15,17 +14,12 @@ func replyPosts(app *application.Application, currConnection *usersConnection, m
 		return err
 	}
 
-	portion, err := parse.PayloadToMessagePortions(message.Payload)
+	beforeID, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
 		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
-	postNumbers, err := strconv.Atoi(portion.PostsNumbers)
-	if err != nil {
-		postNumbers = POSTS_ON_POSTSVIEW
-	}
-
-	posts, err := getPosts(app, currConnection, portion.AfterID, postNumbers)
+	posts, err := getPosts(app, currConnection, beforeID, POSTS_ON_POSTSVIEW)
 	if err != nil {
 		return err
 	}

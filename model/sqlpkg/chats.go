@@ -10,7 +10,7 @@ import (
 	"forum/model"
 )
 
-func (f *ForumModel) CreatePrivatChat(userID1, userID2 int) (*model.Chat, error) {
+func (f *ForumModel) CreatePrivatChat(userID1, userID2 int) (*model.PrivateChat, error) {
 	q := `INSERT INTO chats (name, type) VALUES (?,?);`
 	name := ""
 	if userID1 < userID2 {
@@ -38,7 +38,7 @@ func (f *ForumModel) CreatePrivatChat(userID1, userID2 int) (*model.Chat, error)
 		return nil, err
 	}
 
-	return &model.Chat{ID: chatID, Name: name, Type: 0, Message: []model.ChatMessage{}}, nil
+	return &model.PrivateChat{ID: chatID, Name: name, Type: 0, Message: []model.ChatMessage{}}, nil
 }
 
 func (f *ForumModel) AddUserToChat(chatID, userID int) error {
@@ -136,12 +136,12 @@ func (f *ForumModel) GetPrivateChat(usrID1, usrID2 int) (int, string, error) {
 }
 
 /*
-returns 'messageNumbers' messages with ids less than 'afterId' for the chat with the given 'id'.
+returns 'messageNumbers' messages with ids less than 'beforeId' for the chat with the given 'id'.
 The messages are sorted by date of creation.
-If afterId and/or messageNumbers is less or equal to 0 it will ignore the conditions.
+If beforeId and/or messageNumbers is less or equal to 0 it will ignore the conditions.
 */
-func (f *ForumModel) GetPrivateChatMessagesByChatId(id int, afterId int, messageNumbers int) (*model.Chat, error) {
-	condition, arguments := createConditionSelectMessagesByChatId(id, afterId)
+func (f *ForumModel) GetPrivateChatMessagesByChatId(id int, beforeId int, messageNumbers int) (*model.PrivateChat, error) {
+	condition, arguments := createConditionSelectMessagesByChatId(id, beforeId)
 	query := createQuerySelectMessages(
 		" chat_messages.id, chat_messages.content, chat_messages.images, chat_messages.dateCreate, chat_members.userID, users.name ",
 		condition,
@@ -158,13 +158,13 @@ func (f *ForumModel) GetPrivateChatMessagesByChatId(id int, afterId int, message
 creates a condition for the query to select chat messages.
 Used in the GetChatMessagesByChatId function.
 */
-func createConditionSelectMessagesByChatId(chatID int, afterId int) (string, []any) {
+func createConditionSelectMessagesByChatId(chatID int, beforeId int) (string, []any) {
 	condition := ` WHERE chats.id = ? `
 	arguments := []any{chatID}
 
-	if afterId > 0 {
+	if beforeId > 0 {
 		condition = ` AND chat_messages.id < ? `
-		arguments = append(arguments, afterId)
+		arguments = append(arguments, beforeId)
 	}
 	return condition, arguments
 }
@@ -190,14 +190,14 @@ func createQuerySelectMessages(fields, condition string) (query string) {
 executes a query to select chat messages.
 Used in the GetChatMessage function.
 */
-func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, messageNumbers int, scanRowToChat func(*sql.Rows, *model.Chat) error) (*model.Chat, error) {
+func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, messageNumbers int, scanRowToChat func(*sql.Rows, *model.PrivateChat) error) (*model.PrivateChat, error) {
 	rows, err := f.DB.Query(query, arguments...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	chat := &model.Chat{}
+	chat := &model.PrivateChat{}
 	authors := make(map[int]*model.User) // to create the user's struct for the author of a messages just once and use in each message the same pointer to the same authors
 	messageCounter := 0                  // the number of the last added message
 
@@ -229,7 +229,7 @@ func (f *ForumModel) execQuerySelectMessages(query string, arguments []any, mess
 scans a row from a query to the the item of model.Chat.
 Used in the execQuerySelectMessages function.
 */
-func scanRowToChatMessageAndUser(rows *sql.Rows, chat *model.Chat) error {
+func scanRowToChatMessageAndUser(rows *sql.Rows, chat *model.PrivateChat) error {
 	author := model.User{}
 	message := model.ChatMessage{}
 	var images sql.NullString
@@ -248,7 +248,7 @@ checks if the author of the message was found before (in a previouse row),
 if it's true replace a pointer to the author to the exintent one.
 Used in the execQuerySelectMessages function.
 */
-func determinMessageAuthor(chat *model.Chat, lastMessageIndex int, authors map[int]*model.User) {
+func determinMessageAuthor(chat *model.PrivateChat, lastMessageIndex int, authors map[int]*model.User) {
 	// find out if the author in the current row is found before, if yes, keep that previouse one
 	author := chat.Message[lastMessageIndex].Author
 

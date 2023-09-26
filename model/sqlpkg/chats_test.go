@@ -14,7 +14,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	}
 	defer db.Close()
 
-	var chat *model.Chat
+	var chat *model.PrivateChat
 
 	f := ForumModel{db}
 	fmt.Println("--------------------------------")
@@ -35,7 +35,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	fmt.Printf("%s\n", chat.String())
 
 	fmt.Println("--------------------------------")
-	id,name, err = f.GetPrivateChat(4, 5)
+	id, name, err = f.GetPrivateChat(4, 5)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,7 +52,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	fmt.Printf("%s\n", chat.String())
 
 	fmt.Println("--------------------------------")
-	id,name, err = f.GetPrivateChat(2, 5)
+	id, name, err = f.GetPrivateChat(2, 5)
 	if err != nil {
 		t.Fatal(err)
 	}

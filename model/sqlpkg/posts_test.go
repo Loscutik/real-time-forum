@@ -57,7 +57,7 @@ func TestGetPostsByCondition(t *testing.T) {
 	f := ForumModel{db}
 
 	fmt.Println("------------check reaction of user id 3 --------------------")
-	posts, err := f.getPostsByCondition(20, "", nil, 3)
+	posts, err := f.getPostsByCondition(30, "", nil, 3)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,11 +82,11 @@ func TestGetPostsByCondition(t *testing.T) {
 		if !(post.ID == 2 || post.ID == 3 || post.ID == 4) && post.Message.UserReaction != -1 {
 			t.Fatalf("for the user with id=2: it is expected to be no reaction for the all posts except for id=2, 3 or 4 , ther is a reaction to the post with id=%d", post.ID)
 		}
-		if post.ID == 2 && post.Message.UserReaction != 0 {
-			t.Fatalf("for the user with id=2: it is expected like (reaction = 0 ) for the posts  id=2, ther is a reaction %d to the post", post.Message.UserReaction)
+		if post.ID == 2 && post.Message.UserReaction != 1 {
+			t.Fatalf("for the user with id=2: it is expected like (reaction = 1 ) for the posts  id=2, ther is a reaction %d to the post", post.Message.UserReaction)
 		}
-		if (post.ID == 3 || post.ID == 4) && post.Message.UserReaction != 1 {
-			t.Fatalf("for the user with id=2: it is expected dislike (reaction = 1 ) for the posts  id=3 or 4, ther is a reaction %d to the post id %d", post.Message.UserReaction, post.ID)
+		if (post.ID == 3 || post.ID == 4) && post.Message.UserReaction != 0 {
+			t.Fatalf("for the user with id=2: it is expected dislike (reaction = 0 ) for the posts  id=3 or 4, ther is a reaction %d to the post id %d", post.Message.UserReaction, post.ID)
 		}
 	}
 }
@@ -243,7 +243,6 @@ func TestGetPostsNumberPosts(t *testing.T) {
 	defer db.Close()
 	f := ForumModel{db}
 
-	
 	filter := &model.Filter{
 		AuthorID:      0,
 		CategoryID:    nil,
@@ -268,7 +267,7 @@ func TestGetPostsNumberPosts(t *testing.T) {
 		fmt.Printf("%s\n", post.String())
 	}
 
-	fmt.Println("--get all posts (afterId=0, postNumbers=0)--")
+	fmt.Println("--get all posts (beforeId=0, postNumbers=0)--")
 	posts, err = f.GetPosts(0, 0, filter, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -277,7 +276,7 @@ func TestGetPostsNumberPosts(t *testing.T) {
 		fmt.Printf("%s\n", post.String())
 	}
 
-	fmt.Println("--get posts afterId 0 (from the last one) 5 posts--")
+	fmt.Println("--get posts beforeId 0 (from the last one) 5 posts--")
 	posts, err = f.GetPosts(0, 5, filter, 0)
 	if err != nil {
 		t.Fatal(err)

@@ -4,12 +4,15 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 
 	"forum/application"
 	"forum/model"
 	"forum/session"
 	"forum/wsmodel"
 	"forum/wsmodel/parse"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 // Process the register form
@@ -56,8 +59,32 @@ func replyRegister(app *application.Application, w http.ResponseWriter, currConn
 	return nil
 }
 
+func createUser(u wsmodel.UserCredentials) (*model.User, error) {
+	user := model.User{
+		Name:       u.Username,
+		Email:      u.Email,
+		DateCreate: time.Now(),
+		Gender:     u.Gender,
+		FirstName:  u.FirstName,
+		LastName:   u.LastName,
+	}
+	var err error
+
+	user.Password, err = bcrypt.GenerateFromPassword([]byte(u.Password), bcrypt.DefaultCost) // hash the password
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate crypto password: %w", err)
+	}
+
+	user.DateBirth, err = time.Parse(time.DateOnly, u.DateBirth) // date must by in the format  "2006-01-02"
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse the date of birth: %w", err)
+	}
+
+	return &user, nil
+}
+
 func saveUserToDB(app *application.Application, currConnection *usersConnection, userCredentials wsmodel.UserCredentials, message wsmodel.WSMessage) (*model.User, error) {
-	user, err := userCredentials.CreateUser()
+	user, err := createUser(userCredentials)
 	if err != nil {
 		errmessage := fmt.Sprintf("failed to create a user: %v", err)
 		return nil, badRequestHelper(app, currConnection, message, errmessage)

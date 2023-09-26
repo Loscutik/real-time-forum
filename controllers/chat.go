@@ -3,7 +3,6 @@ package controllers
 import (
 	"errors"
 	"fmt"
-	"strconv"
 
 	"forum/application"
 	"forum/model"
@@ -22,6 +21,7 @@ func replyOpenChat(app *application.Application, currConnection *usersConnection
 		return errHelper(app, currConnection, fmt.Sprintf("Can't open a chat: invalid userID '%s'", message.Payload), err)
 	}
 
+	// check if the user is still online
 	userClient, ok := app.Hub.GetUsersClient(userID)
 	if !ok {
 		return badRequestHelper(app, currConnection, message, fmt.Sprintf("user with id %d is offline", userID))
@@ -117,17 +117,12 @@ func replyChatPortion(app *application.Application, currConnection *usersConnect
 		return err
 	}
 
-	portion, err := parse.PayloadToMessagePortions(message.Payload)
+	beforeID, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
 		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
-	chatNumbers, err := strconv.Atoi(portion.PostsNumbers)
-	if err != nil {
-		chatNumbers = CHAT_MESSAGES_PORTION
-	}
-
-	chat, err := app.ForumData.GetPrivateChatMessagesByChatId(currConnection.Client.OpenedChatWith.ChatID, portion.AfterID, chatNumbers)
+	chat, err := app.ForumData.GetPrivateChatMessagesByChatId(currConnection.Client.OpenedChatWith.ChatID, beforeID, CHAT_MESSAGES_PORTION)
 	if err != nil {
 		return errHelper(app, currConnection, "get the next portion of chat messages from DB failed", err)
 	}
@@ -148,7 +143,7 @@ search for chat between 2 users in DB. If the chat is not found, creates and sav
 Returns the chat with maximum CHAT_MESSAGES_PORTION (10) last messages from DB.
 Used in replyOpenChat function
 */
-func getChatHistory(app *application.Application, currConnection *usersConnection, userIDChatWith int, message wsmodel.WSMessage) (*model.Chat, error) {
+func getChatHistory(app *application.Application, currConnection *usersConnection, userIDChatWith int, message wsmodel.WSMessage) (*model.PrivateChat, error) {
 	chatID, chatName, err := app.ForumData.GetPrivateChat(currConnection.Client.User.ID, userIDChatWith)
 	if errors.Is(err, model.ErrNoRecord) {
 		return createChat(app, currConnection, userIDChatWith)
@@ -175,7 +170,7 @@ func getChatHistory(app *application.Application, currConnection *usersConnectio
 creates and saves in DB a new chat.
 Used in getChatHistory function
 */
-func createChat(app *application.Application, currConnection *usersConnection, userIDChatWith int) (*model.Chat, error) {
+func createChat(app *application.Application, currConnection *usersConnection, userIDChatWith int) (*model.PrivateChat, error) {
 	chat, err := app.ForumData.CreatePrivatChat(currConnection.Client.User.ID, userIDChatWith)
 	if err != nil {
 		return nil, errHelper(app, currConnection, "creating a chat failed", err)

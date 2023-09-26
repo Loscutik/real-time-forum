@@ -59,8 +59,8 @@ search in the DB a post by the given ID
 func (f *ForumModel) GetPostByID(id int, userID int) (*model.Post, error) {
 	query := `SELECT p.id, p.theme, p.content, p.images, p.authorID, u.name, u.dateCreate, c.id, c.name,  p.dateCreate, 
 				 count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END), 
-				 (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 0
-				      WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 1
+				 (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 1
+				      WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 0
 					  ELSE -1 END)
 			  FROM posts p
  			  LEFT JOIN users u ON u.id=p.authorID
@@ -116,8 +116,8 @@ func (f *ForumModel) GetPostByID(id int, userID int) (*model.Post, error) {
 	query = `-- select comments.
 		SELECT c.id, c.content, c.images, c.authorID, u.name, u.dateCreate, c.dateCreate, 
 			count(CASE WHEN cl.like THEN TRUE END), count(CASE WHEN NOT cl.like THEN TRUE END), 
-			(CASE WHEN c.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=true)  THEN 0
-				      WHEN c.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=false) THEN 1
+			(CASE WHEN c.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=true)  THEN 1
+				      WHEN c.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=false) THEN 0
 					  ELSE -1 END)
 	    FROM comments c
 		LEFT JOIN users u ON u.id=c.authorID
@@ -144,8 +144,8 @@ func (f *ForumModel) GetPostByID(id int, userID int) (*model.Post, error) {
 		// parse the row with fields:
 		// c.id, c.content, c.images, c.authorID, u.name, u.dateCreate, c.dateCreate,
 		// count(CASE WHEN cl.like THEN TRUE END), count(CASE WHEN NOT cl.like THEN TRUE END)
-		// (CASE WHEN p.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=true)  THEN 0
-		// 		      WHEN p.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=false) THEN 1
+		// (CASE WHEN p.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=true)  THEN 1
+		// 		      WHEN p.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=false) THEN 0
 		// 			  ELSE -1 END)
 		err := rows.Scan(&comment.ID,
 			&comment.Message.Content, &images,
@@ -202,8 +202,8 @@ func rowScanForPostByID(rows *sql.Rows) (*model.Post, *model.Category, error) {
 	// parse the row with fields:
 	// p.id, p.theme, p.content, p.images, p.authorID, u.name, u.dateCreate, c.id, c.name,  p.dateCreate,
 	// count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END)
-	// (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 0
-	// 			      WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 1
+	// (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 1
+	// 			      WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 0
 	// 				  ELSE -1 END)
 	err := rows.Scan(&post.ID, &post.Theme,
 		&post.Message.Content, &images,
@@ -220,12 +220,12 @@ func rowScanForPostByID(rows *sql.Rows) (*model.Post, *model.Category, error) {
 }
 
 /*
-returns 'postNumbers' posts with ids less than 'afterId' and matching the filter.
+returns 'postNumbers' posts with ids less than 'beforeId' and matching the filter.
 The posts are sorted by date of creation in descending order.
 The parametr userID is used to mark the user's reaction to a post.
-If afterId and/or postNumbers is less or equal to 0 it will ignore the conditions.
+If beforeId and/or postNumbers is less or equal to 0 it will ignore the conditions.
 */
-func (f *ForumModel) GetPosts(afterId int, postNumbers int, filter *model.Filter, userIDForReaction int) ([]*model.Post, error) {
+func (f *ForumModel) GetPosts(beforeId int, postNumbers int, filter *model.Filter, userIDForReaction int) ([]*model.Post, error) {
 	condition := ""
 	var arguments []any
 	v := reflect.ValueOf(*filter)
@@ -265,14 +265,14 @@ func (f *ForumModel) GetPosts(afterId int, postNumbers int, filter *model.Filter
 		}
 	}
 
-	if afterId > 0 {
+	if beforeId > 0 {
 		if condition == "" {
 			condition = `WHERE `
 		} else {
 			condition += " AND "
 		}
 		condition += `p.id < ?`
-		arguments = append(arguments, afterId)
+		arguments = append(arguments, beforeId)
 	}
 
 	return f.getPostsByCondition(postNumbers, condition, arguments, userIDForReaction)
@@ -281,13 +281,13 @@ func (f *ForumModel) GetPosts(afterId int, postNumbers int, filter *model.Filter
 /*
 returns posts that have the given category
 */
-func (f *ForumModel) GetPostsByCategory(afterId int, postNumbers int, category int, userIDForReaction int) ([]*model.Post, error) {
+func (f *ForumModel) GetPostsByCategory(beforeId int, postNumbers int, category int, userIDForReaction int) ([]*model.Post, error) {
 	condition := ` WHERE p.id IN (SELECT postID FROM post_categories pc  WHERE pc.categoryID = ?) `
 	arguments := []any{category}
 
-	if afterId > 0 {
+	if beforeId > 0 {
 		condition += ` AND p.id < ?`
-		arguments = append(arguments, afterId)
+		arguments = append(arguments, beforeId)
 	}
 
 	return f.getPostsByCondition(postNumbers, condition, arguments, userIDForReaction)
@@ -296,13 +296,13 @@ func (f *ForumModel) GetPostsByCategory(afterId int, postNumbers int, category i
 /*
 returns posts that have got the given category
 */
-func (f *ForumModel) GetPostsLikedByUser(afterId int, postNumbers int, userID int) ([]*model.Post, error) {
+func (f *ForumModel) GetPostsLikedByUser(beforeId int, postNumbers int, userID int) ([]*model.Post, error) {
 	condition := ` WHERE p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true) `
 	arguments := []any{userID}
 
-	if afterId > 0 {
+	if beforeId > 0 {
 		condition += ` AND p.id < ?`
-		arguments = append(arguments, afterId)
+		arguments = append(arguments, beforeId)
 	}
 
 	return f.getPostsByCondition(postNumbers, condition, arguments, userID)
@@ -315,7 +315,7 @@ func (f *ForumModel) getPostsByCondition(postNumbers int, condition string, argu
 	query := `SELECT p.id, p.theme, p.content, p.images, p.authorID, u.name, u.dateCreate, c.id, c.name,  p.dateCreate, 
 				(SELECT count(id) FROM comments cm WHERE cm.postID=p.id),
 				count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
-				(CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 0 WHEN NOT  ul.like THEN 1 END)
+				(CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
 				
 		  FROM posts p
 		  LEFT JOIN users u ON u.id=p.authorID
@@ -392,8 +392,8 @@ func scanRowForPosts(rows *sql.Rows) (*model.Post, *model.Category, *model.User,
 	// parse the row with fields:
 	// p.id, p.theme, p.content,  p.images, p.authorID, u.name, u.dateCreate, c.id, c.name,  p.dateCreate, count (cm.id),
 	// count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END)
-	// (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 0
-	// 	     WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 1
+	// (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 1
+	// 	     WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 0
 	// 		 ELSE -1 END)
 	err := rows.Scan(&post.ID, &post.Theme, &post.Message.Content, &images,
 		&author.ID, &author.Name, &author.DateCreate,

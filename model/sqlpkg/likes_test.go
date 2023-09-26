@@ -54,12 +54,12 @@ func TestGetLikes(t *testing.T) {
 
 	f := ForumModel{db}
 
-	fmt.Println("--get likes for post 2--")
-	likes, err := f.GetPostLikes(2)
+	fmt.Println("--get likes for post 3 userReaction for user 2--")
+	likes, usReact, err := f.GetPostLikes(3, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
-	fmt.Printf("%v\n", likes)
+	fmt.Printf("likes: %v,  user id 2 react: %d \n", likes, usReact)
 
 	fmt.Println("--get likes for post 3 by user 2--")
 	id, like, err := f.GetUsersPostLike(2, 3)
