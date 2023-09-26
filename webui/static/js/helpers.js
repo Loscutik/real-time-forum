@@ -1,9 +1,3 @@
-// Helper function to swap classes
-export function swapClasses(element, remove, add) {
-    element.classList.remove(remove);
-    element.classList.add(add);
-}
-
 // Debounce function to limit the rate of execution
 export const debounce = (func, delay) => {
     let debounceTimer;
@@ -15,6 +9,7 @@ export const debounce = (func, delay) => {
     };
 };
 
+// Func to get current date as ISO to sent to server
 export const getCurrentISODate = () => {
     return new Date().toISOString();
 }

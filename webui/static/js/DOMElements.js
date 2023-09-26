@@ -1,6 +1,9 @@
 export const DOMElements = {
+
+    // MAIN WRAPPER FOR LOGIN AND REGISTER VIEW -------------------------------
     loginRegisterWrapper: document.getElementById("loginRegisterWrapper"),
 
+    // LOGIN VIEW -------------------------------------------------------------
     loginContainer: document.getElementById("loginContainer"),
     loginWelcomeToText: document.getElementById("loginWelcomeToTxt"),
     loginTitle: document.getElementById("loginTitle"),
@@ -9,6 +12,7 @@ export const DOMElements = {
     loginUsernameInput: document.getElementById("loginUsername"),
     goToRegisterButton: document.getElementById("goToRegisterButton"),
 
+    // REGISTER VIEW ----------------------------------------------------------
     registerContainer: document.getElementById("registerContainer"),
     registerTitle: document.getElementById("registerTitle"),
     registerForm: document.getElementById("registerForm"),
@@ -16,6 +20,7 @@ export const DOMElements = {
     peekPasswordIcon: document.getElementById('togglePassword'),
     goToLoginButton: document.getElementById("goBackToLoginButton"),
 
+    // DASHBOARD VIEW ---------------------------------------------------------
     dashboardContainer: document.getElementById("mainContainer"),
     navBar: document.getElementById("navbar"),
     forumTitle: document.getElementById("forumTitle"),
@@ -23,8 +28,10 @@ export const DOMElements = {
     onlineUsersList: document.getElementById("onlineUsers"),
     arrowBackButtons: document.getElementsByClassName("backBtn"),
     
+    // POSTS FEED VIEW --------------------------------------------------------
     postsListContainer: document.getElementById("postsList"),
 
+    // FULL POST VIEW ---------------------------------------------------------
     fullPostContainer: document.getElementById("fullPostContainer"),
     fullPostTitle: document.getElementById("fullPostTitle"),
     fullPostUsername: document.getElementById("fullPostUsername"),
@@ -38,6 +45,7 @@ export const DOMElements = {
     cancelNewComment: document.getElementById("cancelCreateComment"),
     fullPostCommentsContainer: document.getElementById("fullPostCommentsContainer"),
 
+    // CHAT VIEW --------------------------------------------------------------
     chatContainer: document.getElementById("chat-container"),
     chatTitle: document.getElementById("chatTitle"),
     chatMessagesWrapper: document.getElementById("chatMessagesContainer"),
@@ -49,6 +57,7 @@ export const DOMElements = {
     userOfflineMessage: document.getElementById("chatUserOfflineText"),
     noPreviousMessagesText: document.getElementById("noMessagesText"),
 
+    // NEW POST CREATION MODAL ------------------------------------------------
     createNewPostModal: document.getElementById("createPostModal"),
     createNewPostForm: document.getElementById("createPostForm"),
 }

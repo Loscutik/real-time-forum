@@ -1,6 +1,6 @@
-export default class OnlineUsersSidebar {
-    static SUCCESS = "success";
+import { STRINGS } from "./ConstantStrings.js";
 
+export default class OnlineUsersSidebar {
     constructor(DOMElements, switchChildView, webSocketManager, chatView) {
         this.DOMElements = DOMElements;
         this.switchChildView = switchChildView;
@@ -35,7 +35,7 @@ export default class OnlineUsersSidebar {
 
     //Handles online users message received from server
     handleOnlineUsersReceived = async (payload) => {
-        if (payload.result !== OnlineUsersSidebar.SUCCESS) {
+        if (payload.result !== STRINGS.SUCCESS) {
             console.log("Error: Could not get online users");
             return
         }
@@ -202,11 +202,11 @@ export default class OnlineUsersSidebar {
 
     // ---------------------------- HELPER METHODS ----------------------------
 
-    //TODO: This func should be redundant now, delete then
-    // getUsernameByID = (userID) => {
-    //     const usernameEl = document.querySelector(`.onlineUser[data-id="${userID}"]`);
-    //     return usernameEl.getAttribute("data-username")
-    // }
+    //TODO: This func should be redundant soon, delete then
+    getUsernameByID = (userID) => {
+        const usernameEl = document.querySelector(`.onlineUser[data-id="${userID}"]`);
+        return usernameEl.getAttribute("data-username")
+    }
 
     //TODO: Should this func be moved away from HELPER METHODS?
     //After login, wait once the current session username is set, before updating the online users list (current user will be also included there)

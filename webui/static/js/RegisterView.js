@@ -11,10 +11,7 @@ export default class RegisterView {
     this.DOMElements.registerContainer.classList.add("d-flex");
     this.DOMElements.registerContainer.style.display = "block";
     document.getElementById("registerUsername").focus();
-    this.DOMElements.registerForm.addEventListener("submit", this.handleRegisterFormSubmit);
-    this.DOMElements.goToLoginButton.addEventListener("click", this.handleBackToLoginClick);
-    this.DOMElements.registerTitle.addEventListener("click", this.handleBackToLoginClick);
-    document.getElementById("registerEmail").addEventListener("invalid", this.preventBrowserDefaultInvalidEmailResponse);
+    this.bindEventListeners();
     this.enablePeekPassword();
   }
 
@@ -22,15 +19,28 @@ export default class RegisterView {
     this.DOMElements.loginRegisterWrapper.style.display = "none";
     this.DOMElements.registerContainer.classList.remove("d-flex");
     this.DOMElements.registerContainer.style.display = "none";
-    this.DOMElements.registerForm.removeEventListener("submit", this.handleRegisterFormSubmit);
-    this.DOMElements.goToLoginButton.removeEventListener("click", this.handleBackToLoginClick);
-    this.DOMElements.registerTitle.removeEventListener("click", this.handleBackToLoginClick);
-    document.getElementById("registerEmail").removeEventListener("invalid", this.preventBrowserDefaultInvalidEmailResponse);
+    this.unbindEventListeners();
     this.disablePeekPassword();
     this.clearRegisterForm();
   }
 
-  // ------------------------ INITALIZE REGISTER VIEW ------------------------
+  // ----------------------------- EVENT LISTENERS ----------------------------
+
+  bindEventListeners = () => {
+    this.DOMElements.registerForm.addEventListener("submit", this.handleRegisterFormSubmit);
+    this.DOMElements.goToLoginButton.addEventListener("click", this.handleBackToLoginClick);
+    this.DOMElements.registerTitle.addEventListener("click", this.handleBackToLoginClick);
+    document.getElementById("registerEmail").addEventListener("invalid", this.preventBrowserDefaultInvalidEmailResponse);
+  }
+
+  unbindEventListeners = () => {
+    this.DOMElements.registerForm.removeEventListener("submit", this.handleRegisterFormSubmit);
+    this.DOMElements.goToLoginButton.removeEventListener("click", this.handleBackToLoginClick);
+    this.DOMElements.registerTitle.removeEventListener("click", this.handleBackToLoginClick);
+    document.getElementById("registerEmail").removeEventListener("invalid", this.preventBrowserDefaultInvalidEmailResponse);
+  }
+
+  // ------------------------ INITALIZE REGISTER VIEW -------------------------
 
   //Create option elements for choosing a birthday
   createBirthdayOptions() {
@@ -66,7 +76,7 @@ export default class RegisterView {
     }
   }
 
-  // ---------------------------- EVENT HANDLERS ----------------------------
+  // ----------------------------- EVENT HANDLERS -----------------------------
 
   handleBackToLoginClick = () => {
     this.switchView("login");
@@ -141,7 +151,7 @@ export default class RegisterView {
     this.showError("registerEmail", "E-mail address is not valid");
   }
 
-  // ------------- REGISTER FORM VALIDATION & ERROR MESSAGES ----------------
+  // --------------- REGISTER FORM VALIDATION & ERROR MESSAGES ----------------
 
   validateRegisterFormData = (formData) => {
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -207,7 +217,7 @@ export default class RegisterView {
     )
   }
 
-  // ------------------------ RESET REGISTER FORM ---------------------------    
+  // ------------------------ RESET REGISTER FORM -----------------------------    
 
   resetPreviousInvalidFormFields() {
     const formFields = document.querySelectorAll('.form-control, .form-select');

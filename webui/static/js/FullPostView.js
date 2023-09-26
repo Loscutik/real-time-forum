@@ -1,6 +1,5 @@
-//TODO: Restructure and add comments
-
 import { getCurrentISODate } from "./helpers.js";
+import { STRINGS } from "./ConstantStrings.js";
 
 export default class FullPostView {
     constructor(DOMElements, switchChildView, webSocketManager) {
@@ -12,33 +11,54 @@ export default class FullPostView {
 
     show() {
         this.DOMElements.fullPostContainer.style.display = 'block';
+        this.bindEventListeners();
+    }
+
+    hide() {
+        this.DOMElements.fullPostContainer.style.display = 'none';
+        this.unbindEventListeners();
+        this.resetCommentForm();
+    }
+
+    // ---------------------------- EVENT LISTENERS ---------------------------
+
+    bindEventListeners = () => {
         this.DOMElements.newCommentInput.addEventListener("click", this.expandCommentForm);
         this.DOMElements.cancelNewComment.addEventListener("click", this.resetCommentForm);
         this.DOMElements.newCommentForm.addEventListener("submit", this.handleSubmittingNewComment);
     }
 
-    hide() {
-        this.DOMElements.fullPostContainer.style.display = 'none';
+    unbindEventListeners = () => {
         this.DOMElements.newCommentInput.removeEventListener("click", this.expandCommentForm);
         this.DOMElements.cancelNewComment.removeEventListener("click", this.resetCommentForm);
         this.DOMElements.newCommentForm.removeEventListener("submit", this.handleSubmittingNewComment);
-        this.resetCommentForm();
     }
 
+    // -------------------- SHOWING FULL POST AND COMMENTS --------------------
+
+    //Show full post and comments received from server
     setFullPostData(payload) {
-        if (payload.result !== "success") {
+        if (payload.result !== STRINGS.SUCCESS) {
             return
         }
         const { id, theme, message: { author: { name: username }, content: content }, commentsQuantity, categories, comments } = payload.data;
 
-        //Update id, title, username, comments amount and post text
+        this.updatePostMainData(id, theme, username, commentsQuantity, content);
+        this.updatePostCategories(categories);
+        this.updatePostComments(comments);
+    }
+
+    //Update id, title, username, comments amount and post text
+    updatePostMainData = (id, theme, username, commentsQuantity, content) => {
         this.DOMElements.fullPostIdForComment.value = id;
         this.DOMElements.fullPostTitle.textContent = theme;
         this.DOMElements.fullPostUsername.textContent = username;
         this.DOMElements.fullPostCommentAmount.textContent = commentsQuantity;
         this.DOMElements.fullPostContent.textContent = content;
+    }
 
-        //Remove old categories and append new post ones
+    //Remove old categories and append new post ones
+    updatePostCategories = (categories) => {
         this.DOMElements.fullPostCategoriesWrapper.innerHTML = "";
         categories.forEach(({ id, name }) => {
             const categoryDiv = document.createElement("div");
@@ -47,8 +67,10 @@ export default class FullPostView {
             categoryDiv.textContent = name;
             this.DOMElements.fullPostCategoriesWrapper.appendChild(categoryDiv);
         });
+    }
 
-        //Remove old comments and add new ones if any
+    //Remove old comments and add new ones if any
+    updatePostComments = (comments) => {
         this.DOMElements.fullPostCommentsContainer.innerHTML = "";
         if (comments) {
             comments.reverse().forEach(({ message: { author: { name: commentAuthor }, content: commentText } }) => {
@@ -58,29 +80,31 @@ export default class FullPostView {
     }
 
     //Creates DOM elements with author and text for a comment
-    fullPostAddCommentToDOM(commentAuthor, commentText) {
-        let commentHTML = `
-            <div class="comment-box card mb-3 p-3 pt-1 border-0">
-                <div class="card-header d-flex bg-transparent border-0 ps-0 pb-1 pe-0 justify-content-between">
-                    <div class="left-section d-flex align-items-center">
-                        <span class="fw-semibold fs-7">${commentAuthor}:</span>
-                    </div>
-                    <div class="right-section d-flex flex-nowrap align-items-center">
-                        <i class="giveLike reaction fa-regular fa-thumbs-up fa-xl me-1" data-id="{{.Id}}" data-selected="{{.UserLiked}}" data-comment="true"></i>
-                        <span class="like-count me-3">?</span>
-                        <i class="giveDislike reaction fa-regular fa-thumbs-up fa-flip-vertical fa-xl me-1" data-id="{{.Id}}" data-selected="{{.UserDisliked}}" data-comment="true"></i>
-                        <span class="dislike-count">?</span>
-                    </div>
-                </div>
-            <p class="mb-0">${commentText}</p>
-            </div>`
-
-        this.DOMElements.fullPostCommentsContainer.innerHTML += commentHTML;
+    fullPostAddCommentToDOM = (commentAuthor, commentText) => {
+        const commentHTML = this.generateCommentHTML(commentAuthor, commentText)
+        this.DOMElements.fullPostCommentsContainer.insertAdjacentHTML("beforeend", commentHTML);
     }
+
+    generateCommentHTML = (commentAuthor, commentText) => {
+        return `<div class="comment-box card mb-3 p-3 pt-1 border-0">
+                    <div class="card-header d-flex bg-transparent border-0 ps-0 pb-1 pe-0 justify-content-between">
+                        <div class="left-section d-flex align-items-center">
+                            <span class="fw-semibold fs-7">${commentAuthor}:</span>
+                        </div>
+                    </div>
+                    <p class="mb-0">${commentText}</p>
+                </div>`
+    }
+
+    // --------------------------- NAVIGATING AWAY ----------------------------
 
     handleBackArrowClick = () => {
         this.switchChildView("postsList");
     }
+
+    // --------------------- COMMENT FORM EXPAND/COLLAPSE ---------------------
+
+    //To expand and collapse comment form when users focuses/unfocuses it
 
     expandCommentForm = () => {
         this.DOMElements.newCommentInput.style.height = "20vh";
@@ -93,6 +117,9 @@ export default class FullPostView {
         this.DOMElements.commentFormButtons.classList.add("d-none");
     }
 
+    // ------------------------ SUBMITTING NEW COMMENT ------------------------
+
+    //Send new comment to server on submit
     handleSubmittingNewComment = (event) => {
         event.preventDefault();
         const postID = Number(this.DOMElements.fullPostIdForComment.value);
@@ -106,13 +133,11 @@ export default class FullPostView {
         this.webSocketManager.sendNewCommentSubmit(date, postID, commentText);
     }
 
-    resetCommentForm = () => {
-        this.DOMElements.newCommentInput.value = "";
-        this.collapseCommentForm();
-    }
+    // ------------------------- SHOWING NEW COMMENT --------------------------
 
+    //After submitting new comment, server sends whole post and all comments again
     handleNewCommentReply = (payload) => {
-        if (payload.result !== "success") {
+        if (payload.result !== STRINGS.SUCCESS) {
             console.log("Error: Creating new comment failed")
             return
         }
@@ -122,6 +147,12 @@ export default class FullPostView {
         this.scrollElementIntoViewIfNeeded(newCommentEl);
     }
 
+    resetCommentForm = () => {
+        this.DOMElements.newCommentInput.value = "";
+        this.collapseCommentForm();
+    }
+
+    //After submitting new comment, scroll it into view so user can see it
     scrollElementIntoViewIfNeeded = (element) => {
         const elementBottomPos = element.getBoundingClientRect().bottom;
         
