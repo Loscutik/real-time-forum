@@ -220,12 +220,12 @@ func rowScanForPostByID(rows *sql.Rows) (*model.Post, *model.Category, error) {
 }
 
 /*
-returns 'postNumbers' posts with ids less than 'afterId' and matching the filter.
+returns 'postNumbers' posts with ids less than 'beforeId' and matching the filter.
 The posts are sorted by date of creation in descending order.
 The parametr userID is used to mark the user's reaction to a post.
-If afterId and/or postNumbers is less or equal to 0 it will ignore the conditions.
+If beforeId and/or postNumbers is less or equal to 0 it will ignore the conditions.
 */
-func (f *ForumModel) GetPosts(afterId int, postNumbers int, filter *model.Filter, userIDForReaction int) ([]*model.Post, error) {
+func (f *ForumModel) GetPosts(beforeId int, postNumbers int, filter *model.Filter, userIDForReaction int) ([]*model.Post, error) {
 	condition := ""
 	var arguments []any
 	v := reflect.ValueOf(*filter)
@@ -265,14 +265,14 @@ func (f *ForumModel) GetPosts(afterId int, postNumbers int, filter *model.Filter
 		}
 	}
 
-	if afterId > 0 {
+	if beforeId > 0 {
 		if condition == "" {
 			condition = `WHERE `
 		} else {
 			condition += " AND "
 		}
 		condition += `p.id < ?`
-		arguments = append(arguments, afterId)
+		arguments = append(arguments, beforeId)
 	}
 
 	return f.getPostsByCondition(postNumbers, condition, arguments, userIDForReaction)
@@ -281,13 +281,13 @@ func (f *ForumModel) GetPosts(afterId int, postNumbers int, filter *model.Filter
 /*
 returns posts that have the given category
 */
-func (f *ForumModel) GetPostsByCategory(afterId int, postNumbers int, category int, userIDForReaction int) ([]*model.Post, error) {
+func (f *ForumModel) GetPostsByCategory(beforeId int, postNumbers int, category int, userIDForReaction int) ([]*model.Post, error) {
 	condition := ` WHERE p.id IN (SELECT postID FROM post_categories pc  WHERE pc.categoryID = ?) `
 	arguments := []any{category}
 
-	if afterId > 0 {
+	if beforeId > 0 {
 		condition += ` AND p.id < ?`
-		arguments = append(arguments, afterId)
+		arguments = append(arguments, beforeId)
 	}
 
 	return f.getPostsByCondition(postNumbers, condition, arguments, userIDForReaction)
@@ -296,13 +296,13 @@ func (f *ForumModel) GetPostsByCategory(afterId int, postNumbers int, category i
 /*
 returns posts that have got the given category
 */
-func (f *ForumModel) GetPostsLikedByUser(afterId int, postNumbers int, userID int) ([]*model.Post, error) {
+func (f *ForumModel) GetPostsLikedByUser(beforeId int, postNumbers int, userID int) ([]*model.Post, error) {
 	condition := ` WHERE p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true) `
 	arguments := []any{userID}
 
-	if afterId > 0 {
+	if beforeId > 0 {
 		condition += ` AND p.id < ?`
-		arguments = append(arguments, afterId)
+		arguments = append(arguments, beforeId)
 	}
 
 	return f.getPostsByCondition(postNumbers, condition, arguments, userID)

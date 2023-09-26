@@ -243,7 +243,6 @@ func TestGetPostsNumberPosts(t *testing.T) {
 	defer db.Close()
 	f := ForumModel{db}
 
-	
 	filter := &model.Filter{
 		AuthorID:      0,
 		CategoryID:    nil,
@@ -268,7 +267,7 @@ func TestGetPostsNumberPosts(t *testing.T) {
 		fmt.Printf("%s\n", post.String())
 	}
 
-	fmt.Println("--get all posts (afterId=0, postNumbers=0)--")
+	fmt.Println("--get all posts (beforeId=0, postNumbers=0)--")
 	posts, err = f.GetPosts(0, 0, filter, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -277,7 +276,7 @@ func TestGetPostsNumberPosts(t *testing.T) {
 		fmt.Printf("%s\n", post.String())
 	}
 
-	fmt.Println("--get posts afterId 0 (from the last one) 5 posts--")
+	fmt.Println("--get posts beforeId 0 (from the last one) 5 posts--")
 	posts, err = f.GetPosts(0, 5, filter, 0)
 	if err != nil {
 		t.Fatal(err)

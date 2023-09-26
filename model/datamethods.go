@@ -63,7 +63,7 @@ func (c *Category) String() string {
 	return fmt.Sprintf("categ id: %d | name: %s\n", c.ID, c.Name)
 }
 
-func (c *Chat) String() string {
+func (c *PrivateChat) String() string {
 	if c == nil {
 		return "nil"
 	}

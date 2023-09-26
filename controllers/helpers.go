@@ -97,10 +97,10 @@ func getPost(app *application.Application, currConnection *usersConnection, post
 }
 
 /*
-gets 'postNumbers' posts from DB with ids less than 'afterId'
+gets 'postNumbers' posts from DB with ids less than 'beforeId'
 */
-func getPosts(app *application.Application, currConnection *usersConnection, afterId, postsNumber int) ([]*model.Post, error) {
-	posts, err := app.ForumData.GetPosts(afterId, postsNumber, &model.Filter{}, currConnection.session.User.ID)
+func getPosts(app *application.Application, currConnection *usersConnection, beforeId, postsNumber int) ([]*model.Post, error) {
+	posts, err := app.ForumData.GetPosts(beforeId, postsNumber, &model.Filter{}, currConnection.session.User.ID)
 	if err != nil {
 		return nil, errHelper(app, currConnection, "getting posts from DB failed", err)
 	}
