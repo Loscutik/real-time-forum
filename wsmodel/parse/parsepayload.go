@@ -2,7 +2,6 @@ package parse
 
 import (
 	"encoding/json"
-	"fmt"
 
 	"forum/wsmodel"
 )
@@ -40,7 +39,6 @@ func PayloadToPost(payload json.RawMessage) (wsmodel.Post, error) {
 }
 
 func PayloadToComment(payload json.RawMessage) (wsmodel.Comment, error) {
-	fmt.Println(payload)
 	var comment wsmodel.Comment
 	err := json.Unmarshal(payload, &comment)
 	return comment, err

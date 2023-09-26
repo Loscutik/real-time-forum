@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"fmt"
-	"time"
 
 	"forum/application"
 	"forum/wsmodel"
@@ -40,7 +39,7 @@ func replyNewComment(app *application.Application, currConnection *usersConnecti
 }
 
 func saveCommentToDB(app *application.Application, currConnection *usersConnection, comment wsmodel.Comment, authorID int) error {
-	dateCreate := time.Now()
+	dateCreate := comment.Date
 
 	id, err := app.ForumData.InsertComment(comment.PostID, comment.Content, nil, authorID, dateCreate)
 	if err != nil {

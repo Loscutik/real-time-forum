@@ -3,7 +3,6 @@ package controllers
 import (
 	"errors"
 	"fmt"
-	"time"
 
 	"forum/application"
 	"forum/model"
@@ -42,7 +41,7 @@ func replyNewPost(app *application.Application, currConnection *usersConnection,
 }
 
 func savePostToDB(app *application.Application, currConnection *usersConnection, postData wsmodel.Post) error {
-	dateCreate := time.Now()
+	dateCreate := postData.Date
 
 	// check if categories ids are valid (exist in DB)
 	for _, id := range postData.CategoriesID {

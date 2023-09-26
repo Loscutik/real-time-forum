@@ -74,3 +74,21 @@ var (
 )
 
 var ErrNoPost = errors.New("could not find post") // TODO Naming:  perhaps ErrMissedPost would be better
+
+type replyDataCreator func(*application.Application, *usersConnection, wsmodel.WSMessage) (any, error)
+
+func sendReplyForLoggedUser(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage, createReplyData replyDataCreator) replier {
+	return func(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
+		err := checkLoggedStatus(app, currConnection, message)
+		if err != nil {
+			return err
+		}
+
+		replyData, err := createReplyData(app, currConnection, message)
+		if err != nil {
+			return err
+		}
+
+		return sendReply(app, currConnection, message, replyData)
+	}
+}
