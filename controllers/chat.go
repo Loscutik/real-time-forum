@@ -32,13 +32,15 @@ func replyOpenChat(app *application.Application, currConnection *usersConnection
 		return err
 	}
 
-	err = sendReply(app, currConnection, message, chat)
+	currConnection.Client.OpenedChatWith.ChatID = chat.ID
+	currConnection.Client.OpenedChatWith.ChatName = chat.Name
+	currConnection.Client.OpenedChatWith.UserClient = userClient
+
+	err = sendReply(app, currConnection, message, createPrivateChatForReply(chat,currConnection.Client.User, currConnection.Client.OpenedChatWith.UserClient.User))
 	if err != nil {
 		return err
 	}
 
-	currConnection.Client.OpenedChatWith.ChatID = chat.ID
-	currConnection.Client.OpenedChatWith.UserClient = userClient
 
 	app.InfoLog.Printf("Chat with '%s' is opened.", currConnection.Client.OpenedChatWith.UserClient.User.Name)
 	return nil
@@ -128,8 +130,9 @@ func replyChatPortion(app *application.Application, currConnection *usersConnect
 	}
 
 	chat.ID = currConnection.Client.OpenedChatWith.ChatID
+	chat.Name = currConnection.Client.OpenedChatWith.ChatName
 
-	err = sendReply(app, currConnection, message, chat)
+	err = sendReply(app, currConnection, message, createPrivateChatForReply(chat,currConnection.Client.User, currConnection.Client.OpenedChatWith.UserClient.User))
 	if err != nil {
 		return err
 	}
@@ -143,7 +146,7 @@ search for chat between 2 users in DB. If the chat is not found, creates and sav
 Returns the chat with maximum CHAT_MESSAGES_PORTION (10) last messages from DB.
 Used in replyOpenChat function
 */
-func getChatHistory(app *application.Application, currConnection *usersConnection, userIDChatWith int, message wsmodel.WSMessage) (*model.PrivateChat, error) {
+func getChatHistory(app *application.Application, currConnection *usersConnection, userIDChatWith int, message wsmodel.WSMessage) (*model.Chat, error) {
 	chatID, chatName, err := app.ForumData.GetPrivateChat(currConnection.Client.User.ID, userIDChatWith)
 	if errors.Is(err, model.ErrNoRecord) {
 		return createChat(app, currConnection, userIDChatWith)
@@ -170,7 +173,7 @@ func getChatHistory(app *application.Application, currConnection *usersConnectio
 creates and saves in DB a new chat.
 Used in getChatHistory function
 */
-func createChat(app *application.Application, currConnection *usersConnection, userIDChatWith int) (*model.PrivateChat, error) {
+func createChat(app *application.Application, currConnection *usersConnection, userIDChatWith int) (*model.Chat, error) {
 	chat, err := app.ForumData.CreatePrivatChat(currConnection.Client.User.ID, userIDChatWith)
 	if err != nil {
 		return nil, errHelper(app, currConnection, "creating a chat failed", err)
@@ -185,6 +188,17 @@ used in replySendMessageToOpendChat
 */
 func sendMessageToRecipient(app *application.Application, currConnection *usersConnection, chatMessage wsmodel.ChatMessage) error {
 	recipientConnection := &usersConnection{Client: currConnection.Client.OpenedChatWith.UserClient}
-	chatMessage.Author = currConnection.session.User
+	chatMessage.Author = currConnection.Client.User
 	return sendSuccessMessage(app, recipientConnection, wsmodel.InputChatMessage, chatMessage)
+}
+
+func createPrivateChatForReply(chat *model.Chat, currentUser, recipientUser *model.User) wsmodel.PrivatChat {
+	privateChat := wsmodel.PrivatChat{
+		ID:            chat.ID,
+		Name:          chat.Name,
+		CurrentUser:   currentUser,
+		RecipientUser: recipientUser,
+		Messages:      chat.Messages,
+	}
+	return privateChat
 }

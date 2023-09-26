@@ -72,13 +72,11 @@ type Comment struct {
 	Message message `json:"message"`
 }
 
-type PrivateChat struct {
-	ID            int           `json:"id"`
-	Name          string        `json:"name"`
-	Type          int           `json:"type"`
-	CurrentUser   *User         `json:"currentUser"`
-	RecipientUser *User         `json:"recipientUser"`
-	Message       []ChatMessage `json:"message"`
+type Chat struct {
+	ID       int           `json:"id"`
+	Name     string        `json:"name"`
+	Type     int           `json:"type"`
+	Messages []ChatMessage `json:"message"`
 }
 
 type ChatMessage struct {

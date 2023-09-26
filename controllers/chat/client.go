@@ -17,12 +17,17 @@ type Client struct {
 
 	OpenedChatWith struct {
 		ChatID     int
+		ChatName   string
 		UserClient *Client
 	}
 }
 
 func NewClient(user *model.User, conn *websocket.Conn, hub *Hub) *Client {
-	client := &Client{User: user, Conn: conn, ReceivedMessages: make(chan []byte, 256)}
+	var shortUser *model.User
+	if user != nil {
+		shortUser=&model.User{ID: user.ID, Name: user.Name}
+	}
+	client := &Client{User: shortUser, Conn: conn, ReceivedMessages: make(chan []byte, 256)}
 	client.RegisterToHub(hub)
 
 	// Wait for client registration to complete
