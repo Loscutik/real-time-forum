@@ -99,7 +99,7 @@ export default class WebSocketManager {
     }
 
     sendChatMessage(date, messageContent) {
-        this.socket.send(JSON.stringify({ Type: 'sendMessageToOpenedChatRequest', Payload: { "date": date, "messageContent": messageContent } }));
+        this.socket.send(JSON.stringify({ Type: 'sendMessageToOpendChatRequest', Payload: { "date": date, "messageContent": messageContent } }));
     }
 
     sendChatPortionRequest(beforeID) {

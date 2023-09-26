@@ -250,16 +250,6 @@ export default class DashboardView {
         this.switchChildView(STRINGS.CHAT);
     }
 
-    //TODO: This func should be redundant soon, delete then
-    //Get new chat recipient ID from payload (could be one or the other in format "Id1-Id2")
-    // extractChatRecipientID = (chatMembers) => {
-    //     const membersArray = chatMembers.split("-");
-    //     if (membersArray[0] === this.currentSessionUserData.userID) {
-    //         return membersArray[1]
-    //     }
-    //     return membersArray[0]
-    // }
-
     storeChatRecipientUserData = (userID, username) => {
         this.currentChatRecipientData = {
             userID: userID,
