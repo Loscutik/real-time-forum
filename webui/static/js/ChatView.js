@@ -1,4 +1,5 @@
 import { debounce } from "./helpers.js";
+import { STRINGS } from "./ConstantStrings.js";
 
 //TODO: Restructure, add comments
 
@@ -74,7 +75,8 @@ export default class ChatView {
     }
 
     handleSentMessageServerResponse = (payload) => {
-        if (payload.result !== "success") {
+        if (payload.result !== STRINGS.SUCCESS) {
+            console.log("Error: Could not send message")
             return
         }
 

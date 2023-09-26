@@ -3,13 +3,9 @@ import FullPostView from "./FullPostView.js";
 import ChatView from "./ChatView.js";
 import OnlineUsersSidebar from "./OnlineUsersSidebar.js";
 import { getCurrentISODate } from "./helpers.js";
+import { STRINGS } from "./ConstantStrings.js";
 
 export default class DashboardView {
-    static POSTS_LIST = "postsList";
-    static FULL_POST = "fullPost";
-    static CHAT = "chat";
-    static SUCCESS = "success";
-
     constructor(DOMElements, switchView, webSocketManager) {
         this.DOMElements = DOMElements;
         this.switchView = switchView;
@@ -41,7 +37,7 @@ export default class DashboardView {
         this.bindEventListeners();
         this.childViews.onlineUsers.initalize();
         this.childViews.postsList.emptyPostsListAndGetTenNewestPosts();
-        this.switchChildView(DashboardView.POSTS_LIST);
+        this.switchChildView(STRINGS.POSTS_LIST);
     }
 
     hide() {
@@ -118,7 +114,7 @@ export default class DashboardView {
         }
 
         //If current view was chat then close the chat
-        if (this.currentChildView === DashboardView.CHAT) {
+        if (this.currentChildView === STRINGS.CHAT) {
             this.handleClosingChat();
         }
 
@@ -133,7 +129,7 @@ export default class DashboardView {
     //After Forum title click, go to fo posts feed view and show 10 latest posts
     updateAndNavitagateToPostsList = () => {
         //If current view was chat then close the chat
-        if (this.currentChildView === DashboardView.CHAT) {
+        if (this.currentChildView === STRINGS.CHAT) {
             this.handleClosingChat();
         }
 
@@ -142,7 +138,7 @@ export default class DashboardView {
 
         //Get 10 latest posts and navigate to posts feed
         this.childViews.postsList.emptyPostsListAndGetTenNewestPosts();
-        this.switchChildView(DashboardView.POSTS_LIST);
+        this.switchChildView(STRINGS.POSTS_LIST);
     }
 
     //When navigating away from chat send close chat message to server and reset chat related elements and variables
@@ -233,15 +229,14 @@ export default class DashboardView {
 
     //Function to handle a reply for a request to open a chat
     handleOpenChatReply = (payload) => {
-        if (payload.result !== DashboardView.SUCCESS) {
+        if (payload.result !== STRINGS.SUCCESS) {
             console.log("Error: could not open chat")
             return
         }
 
-        //TODO: Check if it's working
         //Get chat recipient ID and username
-        const recipientUserID = payload.recipientUser.id; //TODO: Maybe have to convert to string?
-        const recipientUsername = payload.recipientUser.name;
+        const recipientUserID = String(payload.data.recipientUser.id);
+        const recipientUsername = payload.data.recipientUser.name;
 
         //Set online users list accordingly (remove notification bubble if exists, make new recipient unclickable and previous one if exists clickable)
         this.childViews.onlineUsers.handleOpeningChat(recipientUserID, recipientUsername);
@@ -252,10 +247,10 @@ export default class DashboardView {
         //Parse previous 10 messages and store new hat recipient ID and username in chat view
         this.childViews.chat.initializeChat(recipientUserID, recipientUsername, payload.data.message);
 
-        this.switchChildView(DashboardView.CHAT);
+        this.switchChildView(STRINGS.CHAT);
     }
 
-    //TODO: This func should be redundant now, delete then
+    //TODO: This func should be redundant soon, delete then
     //Get new chat recipient ID from payload (could be one or the other in format "Id1-Id2")
     // extractChatRecipientID = (chatMembers) => {
     //     const membersArray = chatMembers.split("-");
@@ -281,11 +276,11 @@ export default class DashboardView {
 
     handleFullPostReply = (payload) => {
         this.childViews.fullPost.setFullPostData(payload);
-        this.switchChildView(DashboardView.FULL_POST);
+        this.switchChildView(STRINGS.FULL_POST);
     }
 
     handleNewPostReply = (payload) => {
-        if (payload.result !== DashboardView.SUCCESS) {
+        if (payload.result !== STRINGS.SUCCESS) {
             console.log("Error: could not create new post")
             return
         }
@@ -295,6 +290,6 @@ export default class DashboardView {
 
         this.childViews.postsList.resetPostsList();
         this.childViews.postsList.handleReceivedPostsPortion(payload);
-        this.switchChildView(DashboardView.POSTS_LIST);
+        this.switchChildView(STRINGS.POSTS_LIST);
     }
 }

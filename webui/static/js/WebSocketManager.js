@@ -7,6 +7,15 @@ export default class WebSocketManager {
         this.eventListeners = {};
     }
 
+    initialize() {
+        this.socket.onopen = () => console.log("Websocket connection established");
+        this.socket.onclose = () => console.log("Websocket connection closed");
+        this.socket.onerror = (error) => console.log("WebSocket Error", error);
+        this.socket.onmessage = this.handleMessages;
+    }
+
+    // ------------------------- INCOMING MESSAGES ----------------------------  
+
     //Function to register callback functions for incoming messages (by message type)
     on(event, callback) {
         if (!this.eventListeners[event]) {
@@ -22,14 +31,7 @@ export default class WebSocketManager {
         }
     }
 
-    initialize() {
-        this.socket.onopen = () => console.log("Websocket connection established");
-        this.socket.onclose = () => console.log("Websocket connection closed");
-        this.socket.onerror = (error) => console.log("WebSocket Error", error);
-        this.socket.onmessage = this.handleMessages;
-    }
-
-    //If receiving message(s), parse them and send to execute with binded functions
+    //If receiving message(s), parse them and send to binded functions for execution
     handleMessages = (event) => {
 
         //Split by delimiter and remove any empty string in array with filter
@@ -46,6 +48,8 @@ export default class WebSocketManager {
             }
         });
     }
+
+    // ------------------------- OUTGOING MESSAGES ----------------------------  
 
     sendLoginRequest(username, password) {
         this.socket.send(JSON.stringify({ Type: 'loginRequest', Payload: { "username": username, "password": password } }));
@@ -101,9 +105,4 @@ export default class WebSocketManager {
     sendChatPortionRequest(beforeID) {
         this.socket.send(JSON.stringify({ Type: 'chatPortionRequest', Payload: beforeID }));
     }
-
-    //TODO: Delete? Redundant as server now sends automatically onlineUsersReplies
-    // sendOnlineUsersRequest() {
-    //     this.socket.send(JSON.stringify({ Type: 'onlineUsersRequest' }));
-    // }
 }

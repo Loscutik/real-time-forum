@@ -1,4 +1,5 @@
 import { debounce } from "./helpers.js";
+import { STRINGS } from "./ConstantStrings.js";
 
 export default class PostsListView {
     constructor(DOMElements, switchChildView, webSocketManager) {
@@ -82,7 +83,7 @@ export default class PostsListView {
     // -------------- RECEIVING POSTS FROM SERVER & SHOWING THEM --------------
 
     handleReceivedPostsPortion = (payload) => {
-        if (payload.result !== "success") {
+        if (payload.result !== STRINGS.SUCCESS) {
             return
         }
 
@@ -130,12 +131,6 @@ export default class PostsListView {
                 </div>
                 <div class="right-section d-flex flex-nowrap align-items-center">
                     <span class="username me-3">${postData.postAuthor}</span>
-                    <i class="giveLike reaction fa-regular fa-thumbs-up fa-xl me-1" data-id="${postData.postID}"
-                        data-selected="{{$UserLiked}}"></i>
-                    <span class="like-count me-3">${postData.postLikesQty}</span>
-                    <i class="giveDislike reaction fa-regular fa-thumbs-up fa-flip-vertical fa-xl me-1"
-                        data-id="${postData.postID}" data-selected="{{$UserDisliked}}"></i>
-                    <span class="dislike-count me-3">${postData.postDislikesQty}</span>
                     <i class="fa-regular fa-comment fa-xl me-1"></i>
                     <span class="comment-count">${postData.postCommentsQty}</span>
                 </div>
