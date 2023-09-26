@@ -163,7 +163,7 @@ func createConditionSelectMessagesByChatId(chatID int, beforeId int) (string, []
 	arguments := []any{chatID}
 
 	if beforeId > 0 {
-		condition = ` AND chat_messages.id < ? `
+		condition += ` AND chat_messages.id < ? `
 		arguments = append(arguments, beforeId)
 	}
 	return condition, arguments

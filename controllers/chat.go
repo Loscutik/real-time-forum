@@ -32,15 +32,15 @@ func replyOpenChat(app *application.Application, currConnection *usersConnection
 		return err
 	}
 
+	currConnection.Client.OpenedChatWith.ChatID = chat.ID
+	currConnection.Client.OpenedChatWith.ChatName = chat.Name
+	currConnection.Client.OpenedChatWith.UserClient = userClient
 
 	err = sendReply(app, currConnection, message, createPrivateChatForReply(chat,currConnection.Client.User, currConnection.Client.OpenedChatWith.UserClient.User))
 	if err != nil {
 		return err
 	}
 
-	currConnection.Client.OpenedChatWith.ChatID = chat.ID
-	currConnection.Client.OpenedChatWith.ChatName = chat.Name
-	currConnection.Client.OpenedChatWith.UserClient = userClient
 
 	app.InfoLog.Printf("Chat with '%s' is opened.", currConnection.Client.OpenedChatWith.UserClient.User.Name)
 	return nil
@@ -188,7 +188,7 @@ used in replySendMessageToOpendChat
 */
 func sendMessageToRecipient(app *application.Application, currConnection *usersConnection, chatMessage wsmodel.ChatMessage) error {
 	recipientConnection := &usersConnection{Client: currConnection.Client.OpenedChatWith.UserClient}
-	chatMessage.Author = currConnection.session.User
+	chatMessage.Author = currConnection.Client.User
 	return sendSuccessMessage(app, recipientConnection, wsmodel.InputChatMessage, chatMessage)
 }
 

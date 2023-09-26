@@ -41,8 +41,33 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	}
 
 	fmt.Println("id=", id)
+	fmt.Println("-----get last 3 messages")
 	if id != 0 {
 		chat, err = f.GetPrivateChatMessagesByChatId(id, 0, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	chat.ID = id
+	chat.Name = name
+	fmt.Printf("%s\n", chat.String())
+
+	beforeID:=5
+	fmt.Println("-----get 3 messages beforeID ", beforeID)
+	if id != 0 {
+		chat, err = f.GetPrivateChatMessagesByChatId(id, beforeID, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	chat.ID = id
+	chat.Name = name
+	fmt.Printf("%s\n", chat.String())
+	
+	beforeID=4
+	fmt.Println("-----get 3 messages beforeID ", beforeID)
+	if id != 0 {
+		chat, err = f.GetPrivateChatMessagesByChatId(id, beforeID, 3)
 		if err != nil {
 			t.Fatal(err)
 		}
