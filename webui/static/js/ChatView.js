@@ -1,4 +1,4 @@
-import { debounce } from "./helpers.js";
+import { throttleAndDebounce } from "./helpers.js";
 import { STRINGS } from "./ConstantStrings.js";
 
 //TODO: Restructure, add comments
@@ -8,7 +8,7 @@ export default class ChatView {
         this.DOMElements = DOMElements;
         this.switchChildView = switchChildView;
         this.webSocketManager = webSocketManager;
-        this.debouncedHandleScroll = debounce(this.handleScroll.bind(this), 300);
+        this.debouncedHandleScroll = throttleAndDebounce(this.handleScroll.bind(this), 300);
         
         this.webSocketManager.on("sendMessageToOpendChatReply", this.handleSentMessageServerResponse);
         this.webSocketManager.on("chatPortionReply", this.handleChatPortionReply)
