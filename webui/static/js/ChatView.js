@@ -61,7 +61,7 @@ export default class ChatView {
         this.DOMElements.chatMessages.innerHTML = ""
 
         //If no old messages, show notice to user
-        if (messages === null || !messages) {
+        if (messages === null || messages.length === 0) {
             this.DOMElements.zeroMessagesText.style.display = "block";
             return
         }

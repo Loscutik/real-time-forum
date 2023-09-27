@@ -5,6 +5,9 @@ import OnlineUsersSidebar from "./OnlineUsersSidebar.js";
 import { getCurrentISODate } from "./helpers.js";
 import { STRINGS } from "./ConstantStrings.js";
 
+//TODO: Move messageSentReply msg listening here: Tell also to UsersSidebar
+//TODO: Handle also incomingMessage, tell to Sidebar, to check (and change) order
+
 export default class DashboardView {
     constructor(DOMElements, switchView, webSocketManager) {
         this.DOMElements = DOMElements;

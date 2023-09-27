@@ -7,10 +7,13 @@ export default class OnlineUsersSidebar {
         this.webSocketManager = webSocketManager;
         this.chatView = chatView;
         
-        this.webSocketManager.on("onlineUsersReply", this.handleOnlineUsersReceived);
+        this.webSocketManager.on("onlineUsers", this.handleOnlineUsersListReceived);
+        this.webSocketManager.on("newOnlineUser", this.handleNewOnlineUserReceived);
+        this.webSocketManager.on("offlineUser", this.handleOfflineUserReceived);
 
         this.currentSessionUserData = {};
         this.currentChatRecipientData = {};
+        this.onlineUsersArray = [];
     }
 
     initalize() {
@@ -31,10 +34,10 @@ export default class OnlineUsersSidebar {
         onlineUsersWrapper.style.top = navbarHeight + 40 + 'px';
     }
 
-    // ------------------------ UPDATE ONLINE USERS LIST ----------------------
+    // ---------- FILL ONLINE USERS LIST AFTER LOGIN OR PAGE RELOAD -----------
 
     //Handles online users message received from server
-    handleOnlineUsersReceived = async (payload) => {
+    handleOnlineUsersListReceived = async (payload) => {
         if (payload.result !== STRINGS.SUCCESS) {
             console.log("Error: Could not get online users");
             return
@@ -43,19 +46,20 @@ export default class OnlineUsersSidebar {
         this.clearOnlineUsersList();
 
         //Await once current username is set to check if there was other online users than the current one
-        const hasOnlineUsers = await this.updateOnlineUsersList(payload.data);
+        const hasOnlineUsers = await this.fillOnlineUsersList(payload.data);
 
         if (!hasOnlineUsers) {
             this.showNoOnlineUsersText();
         }
 
+        //TODO: This here should be redundant
         //If there is a chat opened, check if the current chat recipient is still online
         if (this.currentChatRecipientData.username) {    
             this.handleUpdatedUsersAndChatState(payload.data);
         }
     }
 
-    updateOnlineUsersList = async (usersData) => {
+    fillOnlineUsersList = async (usersData) => {
         if (usersData === null) {
             return false
         }
@@ -67,12 +71,11 @@ export default class OnlineUsersSidebar {
 
         let hasOnlineUsers = false;
 
-        //Add online users, except the current user to users list. Set flag true if any online user exists
+        //Add online users, except the current user to users list and an array. Set flag true if any online user exists
         usersData.forEach((userData) => {
             if (userData.name === this.currentSessionUserData.username) {
                 return
             }
-            console.log("HELLO");
             this.addOnlineUserToDOM(userData);
             hasOnlineUsers = true;
         });
@@ -80,6 +83,32 @@ export default class OnlineUsersSidebar {
         return hasOnlineUsers;
     }
 
+    clearOnlineUsersList = () => {
+        this.DOMElements.onlineUsersList.innerHTML = "";
+    }
+
+    // ------------------------ CHANGE IN USERS LIST --------------------------
+
+    handleNewOnlineUserReceived = (payload) => {
+        //Pseudocode:
+        // 1) Add user to array
+        // 2) Sort the array
+        // 3) Add to DOM to appropriate position
+        // 4) If it's current chat recipient:
+        //      2.1) Make name unclickable
+        //      2.2) this.chatView.handleChatRecipientOnline();
+        console.log(payload)
+    };
+
+    handleOfflineUserReceived = (payload) => {
+        //Pseducode:
+        // 1) Remove from DOM
+        // 2) If it was last online user, show noone online text
+        // 3) If it was current chat recipient: this.chatView.handleChatRecipientGoneOffline
+        console.log(payload)
+    };
+
+    //TODO: This func should become redundant
     //If current chat recipient is still online, make their name unclickable
     //Notify chat view if they are online or offline 
     handleUpdatedUsersAndChatState = (usersData) => {
@@ -90,6 +119,8 @@ export default class OnlineUsersSidebar {
             this.chatView.handleChatRecipientGoneOffline(this.currentChatRecipientData.username);
         }
     }
+
+    // -------------------------- ADD/REMOVE USER -----------------------------
 
     generateOnlineUserHTML = (userData) => {
         return `
@@ -105,16 +136,11 @@ export default class OnlineUsersSidebar {
         this.DOMElements.onlineUsersList.insertAdjacentHTML("beforeend", userHTML);
     }
 
-    showNoOnlineUsersText = () => {
-        const noUsersHTML = `<div id="nooneOnlineText">No users online</div>`
-        this.DOMElements.onlineUsersList.insertAdjacentHTML("afterbegin", noUsersHTML);
+    addOnlineUserToArray = (userData) => {
+        //TODO: Add user to array
     }
 
-    clearOnlineUsersList = () => {
-        this.DOMElements.onlineUsersList.innerHTML = "";
-    }
-
-    // ----------------------- CLICKING ON USERS -----------------------
+    // -------------------------- CLICKING ON USERS ---------------------------
 
     handleOnlineUserClick = (event) => {
         //Get the user element closest to click
@@ -220,5 +246,11 @@ export default class OnlineUsersSidebar {
         }
 
         return true
+    }
+
+    //To notify user if no other users are online
+    showNoOnlineUsersText = () => {
+        const noUsersHTML = `<div id="nooneOnlineText">No users online</div>`
+        this.DOMElements.onlineUsersList.insertAdjacentHTML("afterbegin", noUsersHTML);
     }
 }
