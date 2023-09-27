@@ -1,4 +1,4 @@
-import { debounce } from "./helpers.js";
+import { throttleAndDebounce } from "./helpers.js";
 import { STRINGS } from "./ConstantStrings.js";
 
 export default class PostsListView {
@@ -6,11 +6,16 @@ export default class PostsListView {
         this.DOMElements = DOMElements;
         this.switchChildView = switchChildView;
         this.webSocketManager = webSocketManager;
+
+        this.debouncedHandleScroll = throttleAndDebounce(this.handleScroll.bind(this), 300);
+
+        this.webSocketManager.on("postsPortionReply", this.handleReceivedPostsPortion);
+
         this.bottomPostID = 0;
         this.lastScrollPos = 0;
         this.allPostsLoaded = false;
-        this.debouncedHandleScroll = debounce(this.handleScroll.bind(this), 300);
-        this.webSocketManager.on("postsPortionReply", this.handleReceivedPostsPortion);
+        this.showMorePostsDelay = 0;
+        this.gettingMorePosts = false;
     }
 
     show() {
@@ -58,8 +63,9 @@ export default class PostsListView {
 
         //If all posts are not loaded, check if user is below enough to get more posts
         const offset = 600;
-        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - offset) {
+        if (!this.gettingMorePosts && window.innerHeight + window.scrollY >= document.body.offsetHeight - offset) {
             this.webSocketManager.sendGetPostsPortionRequest(this.bottomPostID);
+            this.gettingMorePosts = true;
         }
     }
 
@@ -76,49 +82,65 @@ export default class PostsListView {
     }
 
     emptyPostsListAndGetTenNewestPosts() {
+        this.showMorePostsDelay = 0;
         this.resetPostsList();
         this.requestTenNewestPosts();
     }
 
     // -------------- RECEIVING POSTS FROM SERVER & SHOWING THEM --------------
 
+    //TODO: Check logic and comments in this func. Simplify?
     handleReceivedPostsPortion = (payload) => {
-        if (payload.result !== STRINGS.SUCCESS) {
-            return
-        }
-
-        //Remove previous loading spinner if it exists
-        this.removeLoadingSpinner();
-
-        //In case of no posts received, user has reached the end of feed
-        if (payload.data === null) {
-            this.allPostsLoaded = true;
-            this.showEndOfPostsMessage();
-            return
-        }
-
-        //Parse each post data to variables and add post to DOM
-        for (let i = 0; i < payload.data.length; i++) {
-            const postData = payload.data[i];
-            const parsedPostData = {
-                postID: postData.id,
-                postLikesQty: postData.message.likes[0],
-                postDislikesQty: postData.message.likes[1],
-                postCommentsQty: postData.commentsQuantity ? postData.commentsQuantity : 0,
-                postTheme: postData.theme,
-                postAuthor: postData.message.author.name,
-                postContent: postData.message.content,
+        setTimeout(() => {
+            if (payload.result !== STRINGS.SUCCESS) {
+                return
             }
-            this.addPostToDOM(parsedPostData)
 
-            //Store last posts ID for further requests to server
-            if (i === payload.data.length - 1) {
-                this.bottomPostID = postData.id;
+            //Remove previous loading spinner if it exists
+            this.removeLoadingSpinner();
+
+            //In case of no posts received, user has reached the end of feed
+            if (payload.data === null) {
+                return
+            }
+
+            //Parse each post data to variables and add post to DOM
+            for (let i = 0; i < payload.data.length; i++) {
+                const postData = payload.data[i];
+                const parsedPostData = {
+                    postID: postData.id,
+                    postLikesQty: postData.message.likes[0],
+                    postDislikesQty: postData.message.likes[1],
+                    postCommentsQty: postData.commentsQuantity ? postData.commentsQuantity : 0,
+                    postTheme: postData.theme,
+                    postAuthor: postData.message.author.name,
+                    postContent: postData.message.content,
+                }
+                this.addPostToDOM(parsedPostData)
+
+                //Store last posts ID for further requests to server
+                if (i === payload.data.length - 1) {
+                    this.bottomPostID = postData.id;
+                };
             };
-        };
 
-        //Always show loading spinner on the bottom of the feed
-        this.showLoadingSpinner();
+            //Always show loading spinner on the bottom of the feed
+            
+
+            //Add delay for further messages to avoid browser scroll momentum
+            //(otherwise keeps scrolling byt itself after new messages have loaded)
+            this.showMorePostsDelay = 600;
+
+            if (payload.data.length >= 10) {
+                this.showLoadingSpinner();
+            } else {
+                this.allPostsLoaded = true;
+                this.showEndOfPostsMessage();
+            }
+
+            this.gettingMorePosts = false;
+            
+        }, this.showMorePostsDelay);
     }
 
     generatePostHTML = (postData) => {
@@ -171,7 +193,6 @@ export default class PostsListView {
     showEndOfPostsMessage = () => {
         const messageHTML = `<span class="d-block text-center mb-5">You've read all there is to read.</span>`;
         this.DOMElements.postsListContainer.innerHTML += messageHTML;
-        window.scrollTo(0, document.body.scrollHeight);
     }
 
     // ------------------------ POST TITLE/TEXT HOVER -------------------------

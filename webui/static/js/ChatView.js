@@ -1,4 +1,4 @@
-import { debounce } from "./helpers.js";
+import { throttleAndDebounce } from "./helpers.js";
 import { STRINGS } from "./ConstantStrings.js";
 
 //TODO: Restructure, add comments
@@ -8,13 +8,14 @@ export default class ChatView {
         this.DOMElements = DOMElements;
         this.switchChildView = switchChildView;
         this.webSocketManager = webSocketManager;
-        this.debouncedHandleScroll = debounce(this.handleScroll.bind(this), 300);
+        this.throttleAndDebouncedHandleScroll = throttleAndDebounce(this.handleScroll.bind(this), 300);
         
         this.webSocketManager.on("sendMessageToOpendChatReply", this.handleSentMessageServerResponse);
         this.webSocketManager.on("chatPortionReply", this.handleChatPortionReply)
 
         this.topMessageID = 0;
         this.chatRecipientOnline = true;
+        this.gettingMoreMessages = false;
         this.pendingSentMessageData = {};
         this.currentSessionUserData = {};
         this.currentChatRecipientData = {};
@@ -28,6 +29,7 @@ export default class ChatView {
         this.updateUserOfflineOverlayPosition();
         this.scrollToChatBottom();
         this.chatRecipientOnline = true;
+        this.gettingMoreMessages = false;
     }
 
     hide() {
@@ -171,12 +173,8 @@ export default class ChatView {
         }
         this.DOMElements.zeroMessagesText.style.display = "none";
 
-        for (let i = 0; i < messages.length; i++) {
-            this.parsePreviousMessagesData(messages[i]);
-            if (messages.length >= 10 && i === messages.length - 1) {
-                this.topMessageID = messages[i].id;
-            }
-        }
+
+        this.parsePreviousMessagesData(messages);
 
         this.scrollToChatBottom();
 
@@ -187,14 +185,36 @@ export default class ChatView {
 
     addScrollListening = () => {
         this.addLoadingSpinner();
-        this.DOMElements.chatMessages.addEventListener("scroll", this.debouncedHandleScroll);
+        this.DOMElements.chatMessages.addEventListener("scroll", this.throttleAndDebouncedHandleScroll);
     }
 
     removeScrollListening = () => {
-        this.DOMElements.chatMessages.removeEventListener("scroll", this.debouncedHandleScroll);
+        this.DOMElements.chatMessages.removeEventListener("scroll", this.throttleAndDebouncedHandleScroll);
     }
 
-    parsePreviousMessagesData = (message) => {
+    parsePreviousMessagesData = (messages) => {
+        for (let i = 0; i < messages.length; i++) {
+            const message = messages[i]
+            
+            const { userClass, username } = this.determineUserClassAndUsername(message);
+
+            if (userClass === null) {
+                console.log("Invalid chat message received");
+                return;
+            }
+
+            const messageDate = this.formatDateToLocalString(new Date(message.dateCreate));
+            const messageContent = message.content;
+
+            this.addMessageToDOM(userClass, username, messageDate, messageContent);
+
+            if (i === messages.length - 1) {
+                this.topMessageID = messages[i].id;
+            }
+        }
+    }
+
+    determineUserClassAndUsername = (message) => {
         let userClass;
         let username;
         if (String(message.author.id) === this.currentSessionUserData.userID) {
@@ -204,12 +224,10 @@ export default class ChatView {
             userClass = "otherUser";
             username = message.author.name;
         } else {
-            console.log("Invalid chat message received");
-            return
+            return { userClass: null, username: null }
         };
-        const messageDate = this.formatDateToLocalString(new Date(message.dateCreate));
-        const messageContent = message.content;
-        this.addMessageToDOM(userClass, username, messageDate, messageContent);
+
+        return { userClass, username }
     }
 
     storeCurrentChatRecipientData = (recipientUserID, recipientUsername) => {
@@ -244,112 +262,58 @@ export default class ChatView {
     }
 
     handleScroll = () => {
-        const offset = 200;
-        if (this.DOMElements.chatMessages.scrollTop <= offset) {
+        const offset = this.DOMElements.chatMessages.clientHeight / 2;
+        if (!this.gettingMoreMessages && this.DOMElements.chatMessages.scrollTop <= offset) {
+            this.gettingMoreMessages = true;
             this.webSocketManager.sendChatPortionRequest(this.topMessageID);
         }
     }
 
-    // Version 1: Normal (bad) browser scrolling
-    // handleChatPortionReply = (payload) => {
-    //     console.log("Scroll height bfr: ", this.DOMElements.chatMessages.scrollHeight);
-    //     console.log("Client height bfr: ", this.DOMElements.chatMessages.clientHeight);
-    //     console.log("Scrolltop bfr: ", this.DOMElements.chatMessages.scrollTop);
-    //     const spinnerHeight = document.getElementById("chatLoadingSpinner").offsetHeight;
-    //     console.log("Spinner height: ", spinnerHeight);
-    //     const currentScrollTopFromBottom = this.DOMElements.chatMessages.scrollHeight - this.DOMElements.chatMessages.scrollTop;
-    //     this.removeLoadingSpinner();
-    //     console.log("Current from bottom: ", currentScrollTopFromBottom);
-    //     const messages = payload.data.message;
-    //     for (let i = 0; i < messages.length; i++) {
-    //         this.parsePreviousMessagesData(messages[i]);
-    //         if (i === messages.length - 1) {
-    //             this.topMessageID = messages[i].id;
-    //         }
-    //     }
+    addChatBeginningText = () => {
+        const chatBeginningText = `
+        <div id="chatBeginningText" class="d-flex justify-content-center mb-2">
+            <span>You've reached the Beginning</span>
+        </div>`
+        this.DOMElements.chatMessages.insertAdjacentHTML("afterbegin", chatBeginningText);
+    }
 
-    //     if (messages.length < 10) {
-    //         this.removeScrollListening();
-    //     } else {
-    //         this.addLoadingSpinner();
-    //     }
-
-    //     let newScrollTop = this.DOMElements.chatMessages.scrollHeight - currentScrollTopFromBottom;
-    //     console.log("Scroll height aft: ", this.DOMElements.chatMessages.scrollHeight);
-    //     console.log("Client height aft: ", this.DOMElements.chatMessages.clientHeight);
-    //     console.log("New scrolltop: ", newScrollTop);
-
-    //     this.DOMElements.chatMessages.scrollTo({ top: newScrollTop, behavior: "instant" });
-    // }
-
-    //Version 2: Delay in showing new messages to wait for momentum fade
-    // handleChatPortionReply = (payload) => {
-    //     setTimeout(() => {
-    //         console.log("Scroll height bfr: ", this.DOMElements.chatMessages.scrollHeight);
-    //         console.log("Client height bfr: ", this.DOMElements.chatMessages.clientHeight);
-    //         console.log("Scrolltop bfr: ", this.DOMElements.chatMessages.scrollTop);
-    //         const spinnerHeight = document.getElementById("chatLoadingSpinner").offsetHeight;
-    //         console.log("Spinner height: ", spinnerHeight);
-    //         const currentScrollTopFromBottom = this.DOMElements.chatMessages.scrollHeight - this.DOMElements.chatMessages.scrollTop;
-    //         this.removeLoadingSpinner();
-    //         console.log("Current from bottom: ", currentScrollTopFromBottom);
-    //         const messages = payload.data.message;
-    //         for (let i = 0; i < messages.length; i++) {
-    //             this.parsePreviousMessagesData(messages[i]);
-    //             if (i === messages.length - 1) {
-    //                 this.topMessageID = messages[i].id;
-    //             }
-    //         }
-    
-    //         if (messages.length < 10) {
-    //             this.removeScrollListening();
-    //         } else {
-    //             this.addLoadingSpinner();
-    //         }
-    
-    //         let newScrollTop = this.DOMElements.chatMessages.scrollHeight - currentScrollTopFromBottom;
-    //         console.log("Scroll height aft: ", this.DOMElements.chatMessages.scrollHeight);
-    //         console.log("Client height aft: ", this.DOMElements.chatMessages.clientHeight);
-    //         console.log("New scrolltop: ", newScrollTop);
-    
-    //         this.DOMElements.chatMessages.scrollTo({ top: newScrollTop, behavior: "instant" });
-    //     }, 600)
-    // }
-
-   // Version 3: Disabling scrolling for a moment to stop momentum. Also hides scrollbar so not very good I think
     handleChatPortionReply = (payload) => {
-        this.DOMElements.chatMessages.style.overflowY = "hidden";
-        console.log("Scroll height bfr: ", this.DOMElements.chatMessages.scrollHeight);
-        console.log("Client height bfr: ", this.DOMElements.chatMessages.clientHeight);
-        console.log("Scrolltop bfr: ", this.DOMElements.chatMessages.scrollTop);
-        const spinnerHeight = document.getElementById("chatLoadingSpinner").offsetHeight;
-        console.log("Spinner height: ", spinnerHeight);
-        const currentScrollTopFromBottom = this.DOMElements.chatMessages.scrollHeight - this.DOMElements.chatMessages.scrollTop;
-        this.removeLoadingSpinner();
-        console.log("Current from bottom: ", currentScrollTopFromBottom);
-        const messages = payload.data.message;
-        for (let i = 0; i < messages.length; i++) {
-            this.parsePreviousMessagesData(messages[i]);
-            if (i === messages.length - 1) {
-                this.topMessageID = messages[i].id;
-            }
-        }
+        setTimeout(() => {
+            const currentScrollTopFromBottom = this.DOMElements.chatMessages.scrollHeight - this.DOMElements.chatMessages.scrollTop;
 
+            this.removeLoadingSpinner();
+
+            const messages = payload.data.message;
+
+            if (messages === null) {
+                this.handleNoMorePreviousMessages();
+                return
+            }
+
+            this.parsePreviousMessagesData(messages);
+    
+            this.manageStatusForGettingMoreMessages(messages);
+    
+            this.scrollToPreviousPositionAfterLoadingMoreMessages(currentScrollTopFromBottom);
+        }, 600)
+    }
+
+    handleNoMorePreviousMessages = () => {
+        this.removeScrollListening();
+        this.addChatBeginningText();
+    }
+
+    manageStatusForGettingMoreMessages = (messages) => {
         if (messages.length < 10) {
-            this.removeScrollListening();
+            this.handleNoMorePreviousMessages();
         } else {
+            this.gettingMoreMessages = false;
             this.addLoadingSpinner();
         }
+    }
 
-        let newScrollTop = this.DOMElements.chatMessages.scrollHeight - currentScrollTopFromBottom;
-        console.log("Scroll height aft: ", this.DOMElements.chatMessages.scrollHeight);
-        console.log("Client height aft: ", this.DOMElements.chatMessages.clientHeight);
-        console.log("New scrolltop: ", newScrollTop);
-
+    scrollToPreviousPositionAfterLoadingMoreMessages = (scrollTopFromBottom) => {
+        let newScrollTop = this.DOMElements.chatMessages.scrollHeight - scrollTopFromBottom;
         this.DOMElements.chatMessages.scrollTo({ top: newScrollTop, behavior: "instant" });
-
-        setTimeout(() => {
-            this.DOMElements.chatMessages.style.overflowY = "auto";
-        }, 50);
     }
 }

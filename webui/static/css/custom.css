@@ -324,7 +324,7 @@
 }
 
 #noMessagesText {
-    display: none;
+    display: block;
     position: absolute;
     top: 50%;
     left: 50%;
@@ -346,6 +346,10 @@
 
 #chatMessages {
     overflow-y: auto;
+}
+
+#chatBeginningText {
+    color: #888;
 }
 
 .message {
