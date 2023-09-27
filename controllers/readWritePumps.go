@@ -4,7 +4,6 @@ package controllers
 
 import (
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"time"
@@ -36,15 +35,14 @@ var NewLine = []byte("\n")
 // The application runs readPump in a per-connection goroutine. The application
 // ensures that there is at most one reader on a connection by executing all
 // reads from this goroutine.
-func (uc *usersConnection)ReadPump(app *application.Application, w http.ResponseWriter) {
+func (uc *usersConnection) ReadPump(app *application.Application, w http.ResponseWriter) {
 	defer func() {
 		uc.Client.UnRegisterFromHub(app.Hub)
-		fmt.Printf("readPump is going to close the connection %p\n\n",uc.Client.Conn)
 		err := uc.Client.Conn.Close()
 		if err != nil {
 			app.ErrLog.Printf("ReadPump: error closing connection: %v", err)
 		}
-		app.InfoLog.Printf("connection '%p' is closed", uc.Client.Conn)
+		app.InfoLog.Printf("ReadPump closed connection '%p'", uc.Client.Conn)
 	}()
 
 	uc.Client.Conn.SetReadLimit(maxMessageSize)
@@ -57,7 +55,7 @@ func (uc *usersConnection)ReadPump(app *application.Application, w http.Response
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 				app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", uc.Client.Conn, uc.Client.Conn.LocalAddr(), err)
 			}
-			app.InfoLog.Printf("websocket connection '%p' to '%s' is closing: %#v", uc.Client.Conn, uc.Client.Conn.LocalAddr(), err)
+			app.InfoLog.Printf("ReadPump is closing connection '%p' to '%s' : %#v", uc.Client.Conn, uc.Client.Conn.LocalAddr(), err)
 			break
 		}
 		if message.IsAuthentification() { // authentication repliers return the session as well
@@ -91,16 +89,15 @@ func (uc *usersConnection)ReadPump(app *application.Application, w http.Response
 // A goroutine running writePump is started for each connection. The
 // application ensures that there is at most one writer to a connection by
 // executing all writes from this goroutine.
-func (uc *usersConnection)WritePump(app *application.Application) {
+func (uc *usersConnection) WritePump(app *application.Application) {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
-		fmt.Printf("WritePump is going to close the connection %p\n\n",uc.Client.Conn)
 		err := uc.Client.Conn.Close()
 		if err != nil {
 			app.ErrLog.Printf("WritePump: error closing connection: %v", err)
 		}
-		app.InfoLog.Printf("connection '%p' is closed", uc.Client.Conn)
+		app.InfoLog.Printf("WritePump closed connection '%p'", uc.Client.Conn)
 	}()
 	for {
 		select {
@@ -108,7 +105,7 @@ func (uc *usersConnection)WritePump(app *application.Application) {
 			if !ok {
 				// The hub closed the channel.
 				uc.Client.Conn.WriteMessage(websocket.CloseMessage, []byte{})
-				app.InfoLog.Printf("websocket '%s' ", uc.Client.Conn.LocalAddr())
+				app.InfoLog.Printf("WritePump is closing connection '%p' to '%s' because the hub closed the channel ", uc.Client.Conn, uc.Client.Conn.LocalAddr())
 				return
 			}
 
