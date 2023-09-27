@@ -4,12 +4,12 @@ package controllers
 
 import (
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"time"
 
 	"forum/application"
+	"forum/controllers/chat"
 	"forum/wsmodel"
 
 	"github.com/gorilla/websocket"
@@ -36,15 +36,14 @@ var NewLine = []byte("\n")
 // The application runs readPump in a per-connection goroutine. The application
 // ensures that there is at most one reader on a connection by executing all
 // reads from this goroutine.
-func (uc *usersConnection)ReadPump(app *application.Application, w http.ResponseWriter) {
+func (uc *usersConnection) ReadPump(app *application.Application, w http.ResponseWriter) {
 	defer func() {
 		uc.Client.UnRegisterFromHub(app.Hub)
-		fmt.Printf("readPump is going to close the connection %p\n\n",uc.Client.Conn)
 		err := uc.Client.Conn.Close()
 		if err != nil {
-			app.ErrLog.Printf("ReadPump: error closing connection: %v", err)
+			app.ErrLog.Printf("ReadPump: error closing connection %p: %v",uc.Client.Conn, err)
 		}
-		app.InfoLog.Printf("connection '%p' is closed", uc.Client.Conn)
+		app.InfoLog.Printf("ReadPump closed connection %p", uc.Client.Conn)
 	}()
 
 	uc.Client.Conn.SetReadLimit(maxMessageSize)
@@ -55,9 +54,9 @@ func (uc *usersConnection)ReadPump(app *application.Application, w http.Response
 		err := uc.Client.Conn.ReadJSON(&message)
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
-				app.ErrLog.Printf("websocket connection '%p' to '%s' was unexpected closed: %#v", uc.Client.Conn, uc.Client.Conn.LocalAddr(), err)
+				app.ErrLog.Printf("websocket connection %p to '%s' was unexpected closed: %#v", uc.Client.Conn, uc.Client.Conn.LocalAddr(), err)
 			}
-			app.InfoLog.Printf("websocket connection '%p' to '%s' is closing: %#v", uc.Client.Conn, uc.Client.Conn.LocalAddr(), err)
+			app.InfoLog.Printf("ReadPump is closing connection %p  of client  '%s' : %#v", uc.Client.Conn, uc.Client, err)
 			break
 		}
 		if message.IsAuthentification() { // authentication repliers return the session as well
@@ -91,16 +90,15 @@ func (uc *usersConnection)ReadPump(app *application.Application, w http.Response
 // A goroutine running writePump is started for each connection. The
 // application ensures that there is at most one writer to a connection by
 // executing all writes from this goroutine.
-func (uc *usersConnection)WritePump(app *application.Application) {
+func (uc *usersConnection) WritePump(app *application.Application) {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
-		fmt.Printf("WritePump is going to close the connection %p\n\n",uc.Client.Conn)
 		err := uc.Client.Conn.Close()
 		if err != nil {
 			app.ErrLog.Printf("WritePump: error closing connection: %v", err)
 		}
-		app.InfoLog.Printf("connection '%p' is closed", uc.Client.Conn)
+		app.InfoLog.Printf("WritePump closed connection %p", uc.Client.Conn)
 	}()
 	for {
 		select {
@@ -108,27 +106,28 @@ func (uc *usersConnection)WritePump(app *application.Application) {
 			if !ok {
 				// The hub closed the channel.
 				uc.Client.Conn.WriteMessage(websocket.CloseMessage, []byte{})
-				app.InfoLog.Printf("websocket '%s' ", uc.Client.Conn.LocalAddr())
+				app.InfoLog.Printf("WritePump is closing connection %p of client '%s' because the hub closed the channel ", uc.Client.Conn, uc.Client)
 				return
 			}
 
+			currentChannel := uc.Client.ReceivedMessages
 			uc.Client.Conn.SetWriteDeadline(time.Now().Add(writeWait))
 			w, err := uc.Client.Conn.NextWriter(websocket.TextMessage)
 			if err != nil {
-				app.ErrLog.Printf("cannot create the NextWriter on the connenction %s : %v", uc.Client.Conn.LocalAddr(), err)
+				app.ErrLog.Printf("cannot create the NextWriter on the connenction %p : %v", uc.Client.Conn, err)
 				return
 			}
-			writeMessage(app, w, message)
-
+			writeMessage(app, w, message, currentChannel, uc.Client)
+			
 			// Add queued chat messages to the current websocket message.
-			n := len(uc.Client.ReceivedMessages)
+			n := len(currentChannel)
 			for i := 0; i < n; i++ {
-				message = <-uc.Client.ReceivedMessages
-				writeMessage(app, w, message)
+				message = <-currentChannel
+				writeMessage(app, w, message, currentChannel, uc.Client)
 			}
 
 			if err := w.Close(); err != nil {
-				app.ErrLog.Printf("cannot close the writer on the connenction %s : %v", uc.Client.Conn.LocalAddr(), err)
+				app.ErrLog.Printf("cannot close the writer on the connenction %p : %v", uc.Client.Conn, err)
 				return
 			}
 		case <-ticker.C:
@@ -141,12 +140,12 @@ func (uc *usersConnection)WritePump(app *application.Application) {
 	}
 }
 
-func writeMessage(app *application.Application, w io.WriteCloser, message []byte) error {
+func writeMessage(app *application.Application, w io.WriteCloser, message []byte,  currentChannel chan []byte, currentClient *chat.Client ) error {
 	_, err := w.Write(message)
 	if err != nil {
 		return err
 	}
-	app.InfoLog.Printf("Websocket: send message: %s", message)
+	app.InfoLog.Printf("Websocket: send message: '%s' from chan %p, client %s", shortMessage(message), currentChannel, currentClient)
 	_, err = w.Write(NewLine)
 	if err != nil {
 		return err

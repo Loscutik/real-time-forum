@@ -17,7 +17,7 @@ func (u *User) String() string {
 	if u == nil {
 		return "nil"
 	}
-	return fmt.Sprintf(`user: name: %s (id: %d)`, u.Name, u.ID)
+	return fmt.Sprintf(`name: %s (id: %d)`, u.Name, u.ID)
 }
 
 func (u *User) StringFull() string {

@@ -43,10 +43,12 @@ type usersConnection struct {
 	Client  *chat.Client
 }
 
-func (c *usersConnection) renewClientForUser(app *application.Application, session *session.Session) {
-	oldClient := c.Client
-	c.Client = chat.NewClient(session.User, c.Client.Conn, app.Hub)
+func (uc *usersConnection) renewClientForUser(app *application.Application, session *session.Session) {
+	oldClient := uc.Client
+	uc.Client = chat.NewClient(session.User, uc.Client.Conn, app.Hub)
+	app.InfoLog.Printf("registered new client %s", uc.Client)
 	oldClient.UnRegisterFromHub(app.Hub)
+	app.InfoLog.Printf("send client %s to unregister", oldClient)
 }
 
 type (

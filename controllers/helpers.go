@@ -60,6 +60,7 @@ func sendReply(app *application.Application, currConnection *usersConnection, re
 	}
 
 	currConnection.Client.WriteMessage(wsMessage)
+	app.InfoLog.Printf("send message %s to channel of client %p", shortMessage(wsMessage), currConnection.Client)
 	return nil
 }
 
@@ -137,4 +138,16 @@ func sendOnlineUsers(app *application.Application, currConnection *usersConnecti
 	}
 
 	return sendSuccessMessage(app, currConnection, wsmodel.OnlineUsersReply, users)
+}
+
+func shortMessage(message []byte) []byte {
+	if len(message) > 100 {
+		shortMessage := make([]byte, 100)
+		copy(shortMessage, message[:97])
+		shortMessage[97] = '.'
+		shortMessage[98] = '.'
+		shortMessage[99] = '.'
+		return append(shortMessage, []byte("...")...)
+	}
+	return message
 }
