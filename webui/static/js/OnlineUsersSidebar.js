@@ -72,6 +72,7 @@ export default class OnlineUsersSidebar {
             if (userData.name === this.currentSessionUserData.username) {
                 return
             }
+            console.log("HELLO");
             this.addOnlineUserToDOM(userData);
             hasOnlineUsers = true;
         });
@@ -202,7 +203,6 @@ export default class OnlineUsersSidebar {
 
     // ---------------------------- HELPER METHODS ----------------------------
 
-    //TODO: Should this func be moved away from HELPER METHODS?
     //After login, wait once the current session username is set, before updating the online users list (current user will be also included there)
     confirmCurrentUsernameSet = async () => {
         const MAX_ATTEMPTS = 10;
