@@ -8,21 +8,16 @@ import (
 	"forum/wsmodel/parse"
 )
 
-func replyPosts(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
-	err := checkLoggedStatus(app, currConnection, message)
-	if err != nil {
-		return err
-	}
-
+func replyPosts(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) (any, error) {
 	beforeID, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
-		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
 	posts, err := getPosts(app, currConnection, beforeID, POSTS_ON_POSTSVIEW)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	return sendReply(app, currConnection, message, posts)
+	return posts, nil
 }
