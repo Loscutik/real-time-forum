@@ -140,9 +140,14 @@ func sendOnlineUsers(app *application.Application, currConnection *usersConnecti
 	return sendSuccessMessage(app, currConnection, wsmodel.OnlineUsersReply, users)
 }
 
-func shortMessage(message []byte) []byte{
-	if len(message)>100 {
-		return append(message[:97],[]byte("...")...)
+func shortMessage(message []byte) []byte {
+	if len(message) > 100 {
+		shortMessage := make([]byte, 100)
+		copy(shortMessage, message[:97])
+		shortMessage[97] = '.'
+		shortMessage[98] = '.'
+		shortMessage[99] = '.'
+		return append(shortMessage, []byte("...")...)
 	}
 	return message
 }

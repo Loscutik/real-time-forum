@@ -1,6 +1,8 @@
 package chat
 
 import (
+	"fmt"
+
 	"forum/model"
 
 	"github.com/gorilla/websocket"
@@ -25,7 +27,7 @@ type Client struct {
 func NewClient(user *model.User, conn *websocket.Conn, hub *Hub) *Client {
 	var shortUser *model.User
 	if user != nil {
-		shortUser=&model.User{ID: user.ID, Name: user.Name}
+		shortUser = &model.User{ID: user.ID, Name: user.Name}
 	}
 	client := &Client{User: shortUser, Conn: conn, ReceivedMessages: make(chan []byte, 256)}
 	client.RegisterToHub(hub)
@@ -47,4 +49,8 @@ func (c *Client) UnRegisterFromHub(hub *Hub) {
 
 func (c *Client) WriteMessage(message []byte) {
 	c.ReceivedMessages <- message
+}
+
+func (c *Client) String() string {
+	return fmt.Sprintf("client %p : User: '%s' | connection: %p | channel: %p",c, c.User, c.Conn, c.RegisterToHub)
 }
