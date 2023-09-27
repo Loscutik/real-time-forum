@@ -1,8 +1,8 @@
 export default class WebSocketManager {
     constructor() {
-        this.socket = new WebSocket("ws://localhost:8080/ws");
-        //TODO: Change back to document.location.host! Was changed for Browsersync
-        // this.socket = new WebSocket("ws://" + document.location.host + "/ws");
+        //TODO: Delete outcommented
+        // this.socket = new WebSocket("ws://localhost:8080/ws");
+        this.socket = new WebSocket("ws://" + document.location.host + "/ws");
         this.initialize();
         this.eventListeners = {};
     }
