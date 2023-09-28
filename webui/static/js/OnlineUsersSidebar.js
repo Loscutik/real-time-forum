@@ -152,7 +152,19 @@ export default class OnlineUsersSidebar {
     //     }
     // }
 
-    // ---------------------- JS ONLINE USERS ARRAY ---------------------------
+    // ---------- UPDATING USERS ORDER ON INCOMING/OUTGOING MESSAGE -----------
+
+    reorderUsersListOnNewMessage = (userID) => {
+
+        //Change last message time to now on recipint in users array
+        //(Users array won't be sorted here, due to no usage.)
+        this.changeLastMessageTimeToNowByUserID(userID);
+
+        //Move the element in DOM to upmost position
+        this.moveUserToTheTop(userID);
+    }
+
+    // ------------------------- JS ONLINE USERS ARRAY ------------------------
 
     addOnlineUserToArray = (userData) => {
         this.onlineUsersArray.push({
@@ -193,7 +205,16 @@ export default class OnlineUsersSidebar {
         this.onlineUsersArray = this.onlineUsersArray.filter(userData => userData.id !== offlineUserID);
     }
 
-    // ---------------------- ADD/REMOVE USER IN DOM --------------------------
+    changeLastMessageTimeToNowByUserID = (userID) => {
+        const userObject = this.onlineUsersArray.find(user => user.userID === userID)
+
+        //TODO: Test this approach, may it go out of sync from server times (when multiple messages same time etc.)?
+        if (userObject) {
+            userObject.lastMessageTime = new Date().getTime(); //TODO: Check which format to insert here.
+        }
+    }
+
+    // -------------------- ADD/REMOVE/MOVE USER IN DOM -----------------------
 
     generateOnlineUserHTML = (userData) => {
         return `
@@ -226,6 +247,13 @@ export default class OnlineUsersSidebar {
             userEl.remove();
         } else {
             console.log("Error: Couldn't remove offline user from DOM");
+        }
+    }
+
+    moveUserToTheTop = (userID) => {
+        const userEl = this.DOMElements.onlineUsersList.querySelector(`[data-id=${userID}]`);
+        if (userEl && this.DOMElements.onlineUsersList.firstChild !== userEl) {
+            this.DOMElements.onlineUsersList.prepend(userEl);
         }
     }
 

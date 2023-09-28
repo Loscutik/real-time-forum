@@ -8,7 +8,6 @@ export default class ChatView {
         this.webSocketManager = webSocketManager;
         this.throttleAndDebouncedHandleScroll = throttleAndDebounce(this.handleScroll.bind(this), 300);
         
-        this.webSocketManager.on("sendMessageToOpendChatReply", this.handleSentMessageServerResponse);
         this.webSocketManager.on("chatPortionReply", this.handleChatPortionReply)
 
         this.topMessageID = 0;
@@ -301,13 +300,8 @@ export default class ChatView {
         }
     }
 
-    //When new message has been sent succesfuly, add it to messages list
-    handleSentMessageServerResponse = (payload) => {
-        if (payload.result !== STRINGS.SUCCESS) {
-            console.log("Error: Could not send message")
-            return
-        }
-
+    //When new message has been sent succesfuly, add it to messages list and clear input
+    handleMessageSent = () => {
         this.DOMElements.chatInput.value = "";
         this.DOMElements.chatInput.placeholder = "";
         this.DOMElements.sendMessageButton.classList.remove("sendMessageBtnActive");
