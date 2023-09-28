@@ -70,7 +70,7 @@ export default class RootViewManager {
 
   handleSuccessfulLogin = (payload) => {
     this.storeSessionAsCookie(payload.data);
-    this.views.dashboard.storeCurrentSessionUserData(payload.data.User);
+    this.views.dashboard.storeCurrentSessionUserData(payload.data.user);
     this.views.dashboard.showUsernameInNavbar();
     this.switchView(STRINGS.DASHBOARD);
   };

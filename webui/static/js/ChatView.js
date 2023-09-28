@@ -86,7 +86,7 @@ export default class ChatView {
     storeCurrentChatRecipientData = (recipientUserID, recipientUsername) => {
         this.currentChatRecipientData = {
             userID: recipientUserID,
-            recipientUsername: recipientUsername
+            username: recipientUsername
         };
     }
 
@@ -250,9 +250,9 @@ export default class ChatView {
         this.chatRecipientOnline = true;
     }
 
-    //If current recipient foes online, disable message sending, show notice to user
-    handleChatRecipientGoneOffline = (chatRecipientUsername) => {
-        this.DOMElements.userOfflineMessage.innerHTML = `${chatRecipientUsername} has gone offline<br>You can continue messaging when they are back`
+    //If current recipient goes online, disable message sending, show notice to user
+    handleChatRecipientGoneOffline = () => {
+        this.DOMElements.userOfflineMessage.innerHTML = `${this.currentChatRecipientData.username} has gone offline<br>You can continue messaging when they are back`
         this.DOMElements.userOfflineOverlay.style.display = "block";
         this.updateUserOfflineOverlayPosition();
         window.addEventListener('resize', this.updateUserOfflineOverlayPosition);

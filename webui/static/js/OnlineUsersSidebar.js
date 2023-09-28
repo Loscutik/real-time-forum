@@ -1,3 +1,4 @@
+import { use } from "chai";
 import { STRINGS } from "./ConstantStrings.js";
 
 export default class OnlineUsersSidebar {
@@ -34,7 +35,7 @@ export default class OnlineUsersSidebar {
         onlineUsersWrapper.style.top = navbarHeight + 40 + 'px';
     }
 
-    // ---------- FILL ONLINE USERS LIST AFTER LOGIN OR PAGE RELOAD -----------
+    // --------- HANDLE ONLINE USERS LIST AFTER LOGIN OR PAGE RELOAD ----------
 
     //Handles online users message received from server
     handleOnlineUsersListReceived = async (payload) => {
@@ -45,43 +46,57 @@ export default class OnlineUsersSidebar {
 
         this.clearOnlineUsersList();
 
-        //Await once current username is set to check if there was other online users than the current one
-        const hasOnlineUsers = await this.fillOnlineUsersList(payload.data);
+        //As online users data will include also current user, filter it out
+        const filteredOnlineUsers = await this.filterOnlineUsers(payload.data);
 
-        if (!hasOnlineUsers) {
+        //If there is online users, add to DOM and array. If not, show notice to user
+        if (filteredOnlineUsers.length !== 0) {
+            this.updateOnlineUsersList(filteredOnlineUsers);
+        } else {
             this.showNoOnlineUsersText();
         }
-
-        //TODO: This here should be redundant
-        //If there is a chat opened, check if the current chat recipient is still online
-        if (this.currentChatRecipientData.username) {    
-            this.handleUpdatedUsersAndChatState(payload.data);
-        }
     }
 
-    fillOnlineUsersList = async (usersData) => {
-        if (usersData === null) {
-            return false
+    //Filter out the current user and return new online users list
+    filterOnlineUsers = async (usersData) => {
+        if (usersData === null || !(await this.confirmCurrentUsernameSet())) {
+            return [];
         }
-        
-        //Show online users list only when current username has been set to avoid showing them in the list
-        if (!(await this.confirmCurrentUsernameSet())) {
-            return false
-        };
+        return usersData.filter(userData => userData.name !== this.currentSessionUserData.username);
+    }
 
-        let hasOnlineUsers = false;
-
-        //Add online users, except the current user to users list and an array. Set flag true if any online user exists
-        usersData.forEach((userData) => {
-            if (userData.name === this.currentSessionUserData.username) {
-                return
-            }
-            this.addOnlineUserToDOM(userData);
-            hasOnlineUsers = true;
+    //Add users to DOM and js array for sorting, return boolean if there was online users
+    updateOnlineUsersList = (onlineUsers) => {
+        onlineUsers.forEach((userData) => {
+            this.addOnlineUserToEndOfUsersList(userData);
+            this.addOnlineUserToArray(userData);
         });
-
-        return hasOnlineUsers;
     }
+
+    //TODO: This here should be redundant
+    // fillOnlineUsersList = async (usersData) => {
+    //     if (usersData === null) {
+    //         return false
+    //     }
+        
+    //     //Show online users list only when current username has been set to avoid showing them in the list
+    //     if (!(await this.confirmCurrentUsernameSet())) {
+    //         return false
+    //     };
+
+    //     let hasOnlineUsers = false;
+
+    //     //Add online users, except the current user to users list and an array. Set flag true if any online user exists
+    //     usersData.forEach((userData) => {
+    //         if (userData.name === this.currentSessionUserData.username) {
+    //             return
+    //         }
+    //         this.addOnlineUserToDOM(userData);
+    //         hasOnlineUsers = true;
+    //     });
+
+    //     return hasOnlineUsers;
+    // }
 
     clearOnlineUsersList = () => {
         this.DOMElements.onlineUsersList.innerHTML = "";
@@ -90,37 +105,95 @@ export default class OnlineUsersSidebar {
     // ------------------------ CHANGE IN USERS LIST --------------------------
 
     handleNewOnlineUserReceived = (payload) => {
-        //Pseudocode:
-        // 1) Add user to array
-        // 2) Sort the array
-        // 3) Add to DOM to appropriate position
-        // 4) If it's current chat recipient:
-        //      2.1) Make name unclickable
-        //      2.2) this.chatView.handleChatRecipientOnline();
-        console.log(payload)
+
+        this.addOnlineUserToArray(payload.data);
+
+        //Sorts array by last message time and for users without any messages, alphabetically
+        this.sortOnlineUsersArray();
+
+        //Get userID who is next in list after new user for reference in adding to DOM
+        const nextUserID = this.getNextUserIDinList(payload.data.id);
+
+        //Add to DOM to appropriate position
+        this.addOnlineUserBeforeOtherUser(payload.data, nextUserID);
+
+        //If online user is currect chat recipient, make their name unclickable and infor ChatView
+        if (payload.data.name === this.currentChatRecipientData.username) {
+            this.makeCurrentChatUsernameUnclickable();
+            this.chatView.handleChatRecipientOnline();
+        }
     };
 
     handleOfflineUserReceived = (payload) => {
-        //Pseducode:
-        // 1) Remove from DOM
-        // 2) If it was last online user, show noone online text
-        // 3) If it was current chat recipient: this.chatView.handleChatRecipientGoneOffline
-        console.log(payload)
+
+        this.removeUserFromDOM(payload.data.id);
+        this.removeUserFromArray(payload.data.id);
+
+        //If it was last online user, show no-one online text
+        if (this.onlineUsersArray.length === 0) {
+            this.showNoOnlineUsersText();
+        }
+
+        //If offline user was current chat recipient, notify Chat View
+        if (payload.data.name === this.currentChatRecipientData.username) {
+            this.chatView.handleChatRecipientGoneOffline();
+        }
     };
 
     //TODO: This func should become redundant
     //If current chat recipient is still online, make their name unclickable
     //Notify chat view if they are online or offline 
-    handleUpdatedUsersAndChatState = (usersData) => {
-        if (usersData.some((usersData) => usersData.name === this.currentChatRecipientData.username)) {
-            this.makeCurrentChatUsernameUnclickable();
-            this.chatView.handleChatRecipientOnline();
-        } else {
-            this.chatView.handleChatRecipientGoneOffline(this.currentChatRecipientData.username);
-        }
+    // handleUpdatedUsersAndChatState = (usersData) => {
+    //     if (usersData.some((usersData) => usersData.name === this.currentChatRecipientData.username)) {
+    //         this.makeCurrentChatUsernameUnclickable();
+    //         this.chatView.handleChatRecipientOnline();
+    //     } else {
+    //         this.chatView.handleChatRecipientGoneOffline(this.currentChatRecipientData.username);
+    //     }
+    // }
+
+    // ---------------------- JS ONLINE USERS ARRAY ---------------------------
+
+    addOnlineUserToArray = (userData) => {
+        this.onlineUsersArray.push({
+            id: userData.id,
+            username: userData.name,
+            lastMessageTime: userData.lastMessageDate //TODO: Maybe to convert to JS date here?
+        });
     }
 
-    // -------------------------- ADD/REMOVE USER -----------------------------
+    //Sorts array by last message time and for users without any messages, alphabetically
+    sortOnlineUsersArray = () => {
+        this.onlineUsersArray.sort((a, b) => {
+            if (a.lastMessageTime && b.lastMessageTime) { //If both have any last message time set
+                return b.lastMessageTime - a.lastMessageTime
+            }
+            if (a.lastMessageTime) { //If only a has some message sent, they should be before b
+                return -1
+            }
+            if (b.lastMessageTime) { //If only b has some message sent, they should be before a
+                return 1
+            }
+            return a.name.localeCompare(b.name) //If neither has any messages, sort alphabetically
+        });
+    }
+
+    getNextUserIDinList = (newUserID) => {
+        const index = this.onlineUsersArray.findIndex(user => user.id === newUserID);
+
+        if (index === this.onlineUsersArray.length - 1) { //If new user is last one in sorted list return empty string
+            return ""
+        }
+
+        return this.onlineUsersArray[index + 1].id
+    }
+
+    //For removing user from array when they go offline
+    removeUserFromArray = (offlineUserID) => {
+        this.onlineUsersArray = this.onlineUsersArray.filter(userData => userData.id !== offlineUserID);
+    }
+
+    // ---------------------- ADD/REMOVE USER IN DOM --------------------------
 
     generateOnlineUserHTML = (userData) => {
         return `
@@ -131,13 +204,29 @@ export default class OnlineUsersSidebar {
         </div>`
     }
 
-    addOnlineUserToDOM = (userData) => {
+    addOnlineUserToEndOfUsersList = (userData) => {
         const userHTML = this.generateOnlineUserHTML(userData);
         this.DOMElements.onlineUsersList.insertAdjacentHTML("beforeend", userHTML);
     }
 
-    addOnlineUserToArray = (userData) => {
-        //TODO: Add user to array
+    //For adding user to DOM before some other user (if no other, then to the end of list)
+    addOnlineUserBeforeOtherUser = (userData, nextUserID) => {
+        const userHTML = this.generateOnlineUserHTML(userData);
+        if (nextUserID === "") { //If there is no next user, add to the end of list
+            this.DOMElements.onlineUsersList.insertAdjacentHTML("beforeend", userHTML);
+        } else {
+            const nextUserEl = this.DOMElements.onlineUsersList.querySelector(`[data-id=${nextUserID}]`);
+            nextUserEl.insertAdjacentHTML("beforebegin", nextUserEl);
+        }
+    }
+
+    removeUserFromDOM = (userID) => {
+        const userEl = this.DOMElements.onlineUsersList.querySelector(`[data-id=${userID}]`);
+        if (userEl) {
+            userEl.remove();
+        } else {
+            console.log("Error: Couldn't remove offline user from DOM");
+        }
     }
 
     // -------------------------- CLICKING ON USERS ---------------------------
