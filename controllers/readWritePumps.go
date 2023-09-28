@@ -39,6 +39,7 @@ var NewLine = []byte("\n")
 func (uc *usersConnection) ReadPump(app *application.Application, w http.ResponseWriter) {
 	defer func() {
 		uc.Client.UnRegisterFromHub(app.Hub)
+		close(uc.Client.ReceivedMessages)
 		err := uc.Client.Conn.Close()
 		if err != nil {
 			app.ErrLog.Printf("ReadPump: error closing connection %p: %v", uc.Client.Conn, err)
@@ -104,29 +105,31 @@ func (uc *usersConnection) WritePump(app *application.Application) {
 		app.InfoLog.Printf("WritePump closed connection %p", uc.Client.Conn)
 	}()
 	for {
+		chann:=uc.Client.ReceivedMessages
 		select {
-		case message, ok := <-uc.Client.ReceivedMessages:
+		case message, ok := <-chann:
 			if !ok {
 				// The hub closed the channel.
 				uc.Client.Conn.WriteMessage(websocket.CloseMessage, []byte{})
-				app.InfoLog.Printf("WritePump is closing connection %p of client '%s' because the hub closed the channel ", uc.Client.Conn, uc.Client)
+				app.InfoLog.Printf("WritePump is closing connection because the hub closed the channel %p ", chann )
+				app.InfoLog.Printf("WritePump is closing connection %p of client '%s' because the hub closed the channel %p ", uc.Client.Conn, uc.Client,uc.Client.ReceivedMessages )
 				return
 			}
 
-			currentChannel := uc.Client.ReceivedMessages
+			// currentChannel := uc.Client.ReceivedMessages
 			uc.Client.Conn.SetWriteDeadline(time.Now().Add(writeWait))
 			w, err := uc.Client.Conn.NextWriter(websocket.TextMessage)
 			if err != nil {
 				app.ErrLog.Printf("cannot create the NextWriter on the connenction %p : %v", uc.Client.Conn, err)
 				return
 			}
-			writeMessage(app, w, message, currentChannel, uc.Client)
+			writeMessage(app, w, message, uc.Client)
 
 			// Add queued chat messages to the current websocket message.
-			n := len(currentChannel)
+			n := len(chann)
 			for i := 0; i < n; i++ {
-				message = <-currentChannel
-				writeMessage(app, w, message, currentChannel, uc.Client)
+				message = <-chann
+				writeMessage(app, w, message,  uc.Client)
 			}
 
 			if err := w.Close(); err != nil {
@@ -143,12 +146,12 @@ func (uc *usersConnection) WritePump(app *application.Application) {
 	}
 }
 
-func writeMessage(app *application.Application, w io.WriteCloser, message []byte, currentChannel chan []byte, currentClient *chat.Client) error {
+func writeMessage(app *application.Application, w io.WriteCloser, message []byte,  currentClient *chat.Client) error {
 	_, err := w.Write(message)
 	if err != nil {
 		return err
 	}
-	app.InfoLog.Printf("Websocket: send message: '%s' from chan %p, client %s", shortMessage(message), currentChannel, currentClient)
+	app.InfoLog.Printf("Websocket: send message: '%s' for client %s", shortMessage(message),  currentClient)
 	_, err = w.Write(NewLine)
 	if err != nil {
 		return err

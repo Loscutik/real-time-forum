@@ -1,6 +1,8 @@
 package chat
 
-import "sync"
+import (
+	"sync"
+)
 
 type SafeClientsMap struct {
 	sync.RWMutex
@@ -54,16 +56,16 @@ type Hub struct {
 	// Unregister requests from clients.
 	unregister chan *Client
 
-	//OnlineUsersRequest chan *Client
+	// OnlineUsersRequest chan *Client
 }
 
 func NewHub() *Hub {
 	return &Hub{
-		messageForAll:      make(chan []byte),
-		Clients:            NewSafeMap(),
-		register:           make(chan *Client),
-		unregister:         make(chan *Client),
-		//OnlineUsersRequest: make(chan *Client),
+		messageForAll: make(chan []byte),
+		Clients:       NewSafeMap(),
+		register:      make(chan *Client),
+		unregister:    make(chan *Client),
+		// OnlineUsersRequest: make(chan *Client),
 	}
 }
 
@@ -72,11 +74,10 @@ func (h *Hub) Run() {
 		select {
 		case client := <-h.register:
 			h.Clients.Set(client, true)
-			client.clientRegistered <- struct{}{}
+			client.ClientRegistered <- struct{}{}
 		case client := <-h.unregister:
 			if _, ok := h.Clients.Get(client); ok {
 				h.Clients.Delete(client)
-				close(client.ReceivedMessages)
 			}
 		case message := <-h.messageForAll:
 			h.Clients.Lock()
@@ -91,7 +92,7 @@ func (h *Hub) Run() {
 				}
 			}
 			h.Clients.Unlock()
-		//case client := <-h.OnlineUsersRequest:
+			// case client := <-h.OnlineUsersRequest:
 
 		}
 	}
@@ -104,7 +105,7 @@ func (m MapID) CheckID(userID int) bool {
 	return ok
 }
 
-func (h *Hub) GetOnlineUsers() (MapID) {
+func (h *Hub) GetOnlineUsers() MapID {
 	usersID := make(MapID)
 	h.Clients.RLock()
 	defer h.Clients.RUnlock()

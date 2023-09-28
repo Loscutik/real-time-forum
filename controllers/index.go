@@ -95,7 +95,8 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		app.InfoLog.Printf("connection %p to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
 		// the connection will be closed in WritePump or ReadPump functions
 
-		currentConnection.Client = chat.NewClient(currentConnection.session.User, conn, app.Hub)
+		currentConnection.Client = chat.NewClient(app.Hub, currentConnection.session.User, conn, nil,nil)
+		app.InfoLog.Printf("registered new client: %s", currentConnection.Client)
 
 		go currentConnection.WritePump(app)
 
@@ -109,14 +110,16 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		err = sendOnlineUsers(app, currentConnection)
-		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			app.ErrLog.Printf("error sending online users: %v", err)
-			conn.Close()
-			if err != nil {
-				app.ErrLog.Printf("error closing connection: %v", err)
+		if currentConnection.session.IsLoggedin() {
+			err = sendOnlineUsers(app, currentConnection)
+			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+				app.ErrLog.Printf("error sending online users: %v", err)
+				conn.Close()
+				if err != nil {
+					app.ErrLog.Printf("error closing connection: %v", err)
+				}
+				return
 			}
-			return
 		}
 
 		go currentConnection.ReadPump(app, w)

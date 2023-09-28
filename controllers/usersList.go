@@ -16,9 +16,6 @@ func sendOnlineUsers(app *application.Application, currConnection *usersConnecti
 }
 
 func getOnlineUsersForCurrentUser(app *application.Application, currConnection *usersConnection) ([]*model.User, error) {
-	// TODO or move this to undexws after authorization reply, just check if user != nil
-	// TODO rid of sendOnlineUsersToAllClients
-	 // TODO implement it in hub
 	onlineUsers := app.Hub.GetOnlineUsers()
 	users, err := app.ForumData.GetFilteredUsersOrderedByMessagesToGivenUser(onlineUsers, currConnection.session.User.ID)
 	if err != nil {

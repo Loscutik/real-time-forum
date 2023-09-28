@@ -153,7 +153,8 @@ func TestGetFilteredUsersOrderedByMessageDate(t *testing.T) {
 	defer db.Close()
 	f := ForumModel{db}
 
-	users := chat.MapID{1: true, 2: true, 3: true, 4: true, 5: false, 6: true, 7: true, 8: true, 9: true, 10: true}
+	//users := chat.MapID{1: true, 2: true, 3: true, 4: true, 5: false, 6: true, 7: true, 8: true, 9: true, 10: true}
+	users :=  make(chat.MapID)
 
 	uss, err := f.GetFilteredUsersOrderedByMessagesToGivenUser(users, 4)
 	if err != nil {
