@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"forum/controllers/chat"
 	"forum/model"
 
 	"golang.org/x/crypto/bcrypt"
@@ -152,20 +153,16 @@ func TestGetFilteredUsersOrderedByMessageDate(t *testing.T) {
 	defer db.Close()
 	f := ForumModel{db}
 
-	users:=mapID{1:true, 2:true, 3:true, 4:true, 5:true, 6:true, 7:true, 8:true, 9:true}
+	users := chat.MapID{1: true, 2: true, 3: true, 4: true, 5: false, 6: true, 7: true, 8: true, 9: true, 10: true}
 
-	uss, err:=f.GetFilteredUsersOrderedByMessageDate(users)
-
+	uss, err := f.GetFilteredUsersOrderedByMessagesToGivenUser(users, 4)
 	if err != nil {
-		t.Fatalf("error: %v",err)
+		t.Fatalf("error: %v", err)
 	}
 	fmt.Println("---------------")
-	for _, user:=range uss{
-
+	for _, user := range uss {
 		fmt.Printf("user: = %v\n", user)
 	}
-
-	
 }
 
 type mapID map[int]bool

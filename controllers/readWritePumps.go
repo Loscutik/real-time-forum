@@ -41,7 +41,7 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 		uc.Client.UnRegisterFromHub(app.Hub)
 		err := uc.Client.Conn.Close()
 		if err != nil {
-			app.ErrLog.Printf("ReadPump: error closing connection %p: %v",uc.Client.Conn, err)
+			app.ErrLog.Printf("ReadPump: error closing connection %p: %v", uc.Client.Conn, err)
 		}
 		app.InfoLog.Printf("ReadPump closed connection %p", uc.Client.Conn)
 	}()
@@ -64,9 +64,12 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 				break
 			}
-			err = sendOnlineUsersToAllClients(app, uc)
-			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-				break
+
+			if uc.session.IsLoggedin() {
+				err = sendOnlineUsers(app, uc)
+				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+					break
+				}
 			}
 
 		} else {
@@ -118,7 +121,7 @@ func (uc *usersConnection) WritePump(app *application.Application) {
 				return
 			}
 			writeMessage(app, w, message, currentChannel, uc.Client)
-			
+
 			// Add queued chat messages to the current websocket message.
 			n := len(currentChannel)
 			for i := 0; i < n; i++ {
@@ -140,7 +143,7 @@ func (uc *usersConnection) WritePump(app *application.Application) {
 	}
 }
 
-func writeMessage(app *application.Application, w io.WriteCloser, message []byte,  currentChannel chan []byte, currentClient *chat.Client ) error {
+func writeMessage(app *application.Application, w io.WriteCloser, message []byte, currentChannel chan []byte, currentClient *chat.Client) error {
 	_, err := w.Write(message)
 	if err != nil {
 		return err

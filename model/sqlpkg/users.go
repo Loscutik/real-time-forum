@@ -18,7 +18,7 @@ func (f *ForumModel) GetAllUsers() ([]*model.User, error) {
 }
 
 /*
-returns list of users who filtered by userIDs.CheckID(). 
+returns list of users who filtered by userIDs.CheckID().
 */
 func (f *ForumModel) GetFilteredUsers(userIDs model.IdChecker) ([]*model.User, error) {
 	q := `SELECT ` + ConstFields + ` FROM users u `
@@ -35,7 +35,7 @@ func (f *ForumModel) GetFilteredUsers(userIDs model.IdChecker) ([]*model.User, e
 		if err != nil {
 			return nil, err
 		}
-		if  userIDs.CheckID(user.ID) {
+		if userIDs.CheckID(user.ID) {
 			users = append(users, user)
 		}
 	}
@@ -48,16 +48,20 @@ func (f *ForumModel) GetFilteredUsers(userIDs model.IdChecker) ([]*model.User, e
 }
 
 /*
-returns list of users who filtered by userIDs.CheckID(). 
-The list is ordered by date of chat message in descending order (first user is the one with the most recent message)
+returns list of users who filtered by userIDs.CheckID().
+The list is ordered in descending order by date of chat messages sent from the user in the list to the user 'forUserID',
+if there is no message from a user, shuch users will sort by their names.
 */
-func (f *ForumModel) GetFilteredUsersOrderedByMessageDate (userIDs model.IdChecker) ([]*model.User, error) {
-	q := `SELECT DISTINCT ` + ConstFields + ` , max(ms.dateCreate) FROM users u
-	LEFT JOIN chat_members mb ON u.id=mb.userID
-	LEFT JOIN chat_messages ms ON mb.id=ms.chat_membersID 
-	GROUP BY name  ORDER BY ms.dateCreate desc, lower(name)`
-	
-	rows, err := f.DB.Query(q)
+func (f *ForumModel) GetFilteredUsersOrderedByMessagesToGivenUser(userIDs model.IdChecker, forUserID int) ([]*model.User, error) {
+	q := `SELECT u.id, u.name , max(ms.dateCreate) FROM users u
+	LEFT JOIN (SELECT  mb.id as mbID,  mb.userID as UserID FROM chat_members mb
+		WHERE mb.userID!=? AND mb.chatID IN (SELECT chatID FROM chat_members WHERE userID=?)) 
+		userMb ON u.id=userMb.UserID 
+	LEFT JOIN chat_messages ms ON userMb.mbID=ms.chat_membersID
+	WHERE u.id!=?
+	GROUP BY u.id  ORDER BY ms.dateCreate desc, lower(name)`
+
+	rows, err := f.DB.Query(q, forUserID, forUserID, forUserID)
 	if err != nil {
 		return nil, err
 	}
@@ -67,11 +71,11 @@ func (f *ForumModel) GetFilteredUsersOrderedByMessageDate (userIDs model.IdCheck
 	for rows.Next() {
 		user := &model.User{}
 		var dataCreate sql.NullString
-		err := rows.Scan(&user.ID, &user.Name, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &dataCreate)
+		err := rows.Scan(&user.ID, &user.Name, &dataCreate)
 		if err != nil {
 			return nil, err
 		}
-		if  userIDs.CheckID(user.ID) {
+		if userIDs.CheckID(user.ID) {
 			users = append(users, user)
 		}
 	}

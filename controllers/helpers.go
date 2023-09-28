@@ -110,35 +110,6 @@ func getPosts(app *application.Application, currConnection *usersConnection, bef
 	return posts, nil
 }
 
-func sendOnlineUsersToAllClients(app *application.Application, currConnection *usersConnection) error {
-	users, err := getOnlineUsers(app, currConnection)
-	if err != nil {
-		return err
-	}
-
-	message, err := wsmodel.CreateMessage(wsmodel.OnlineUsersReply, "success", users)
-	if err != nil {
-		return errCreateMessage(app, currConnection, err)
-	}
-
-	wsMessage, err := json.Marshal(message)
-	if err != nil {
-		return errMarshalJSON(app, currConnection, err)
-	}
-
-	app.Hub.SendMessageToAllClients(wsMessage)
-
-	return nil
-}
-
-func sendOnlineUsers(app *application.Application, currConnection *usersConnection) error {
-	users, err := getOnlineUsers(app, currConnection)
-	if err != nil {
-		return err
-	}
-
-	return sendSuccessMessage(app, currConnection, wsmodel.OnlineUsersReply, users)
-}
 
 func shortMessage(message []byte) []byte {
 	if len(message) > 100 {

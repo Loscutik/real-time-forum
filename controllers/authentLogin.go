@@ -47,15 +47,16 @@ func replyLogin(app *application.Application, w http.ResponseWriter, currConnect
 		return errHelper(app, currConnection, "session creation failed", err)
 	}
 
+	currConnection.session = newSess
+	currConnection.renewClientForUser(app, newSess)
+
+
 	err = sendReply(app, currConnection, message, newSess)
 	if err != nil {
 		return err
 	}
 
 	app.InfoLog.Printf("User '%v' logged in", userCredentials.Username)
-
-	currConnection.session = newSess
-	currConnection.renewClientForUser(app, newSess)
 
 	return nil
 }

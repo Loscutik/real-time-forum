@@ -66,6 +66,7 @@ func replySendMessageToOpendChat(app *application.Application, currConnection *u
 		return nil, errHelper(app, currConnection, fmt.Sprintf("save chat message in DB failed: '%s'", chatMessage.MessageContent), err)
 	}
 
+	// check if the user is still online
 	if !app.Hub.IsThereClient(currConnection.Client.OpenedChatWith.UserClient) {
 		var ok bool
 		currConnection.Client.OpenedChatWith.UserClient, ok = app.Hub.GetUsersClient(currConnection.Client.OpenedChatWith.UserClient.User.ID)

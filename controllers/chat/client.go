@@ -17,6 +17,9 @@ type Client struct {
 	// Buffered channel of received messages.
 	ReceivedMessages chan []byte
 
+	clientRegistered chan struct{}
+	//OnlineUsers      chan  MapID
+
 	OpenedChatWith struct {
 		ChatID     int
 		ChatName   string
@@ -29,11 +32,17 @@ func NewClient(user *model.User, conn *websocket.Conn, hub *Hub) *Client {
 	if user != nil {
 		shortUser = &model.User{ID: user.ID, Name: user.Name}
 	}
-	client := &Client{User: shortUser, Conn: conn, ReceivedMessages: make(chan []byte, 256)}
+	client := &Client{
+		User:             shortUser,
+		Conn:             conn,
+		ReceivedMessages: make(chan []byte, 256),
+		clientRegistered: make(chan struct{}),
+		//OnlineUsers:      make(chan  MapID),
+	}
 	client.RegisterToHub(hub)
 
 	// Wait for client registration to complete
-	hub.WaitForClientRegistration()
+	<-client.clientRegistered
 	return client
 }
 
@@ -42,7 +51,7 @@ func (c *Client) RegisterToHub(hub *Hub) {
 	hub.register <- c
 }
 
-// RegisterToHub registers the client to its hub
+// UnRegisterToHub removes the client from its hub
 func (c *Client) UnRegisterFromHub(hub *Hub) {
 	hub.unregister <- c
 }
@@ -52,5 +61,5 @@ func (c *Client) WriteMessage(message []byte) {
 }
 
 func (c *Client) String() string {
-	return fmt.Sprintf("client %p : User: '%s' | connection: %p | channel: %p",c, c.User, c.Conn, c.RegisterToHub)
+	return fmt.Sprintf("client %p : User: '%s' | connection: %p | channel: %p", c, c.User, c.Conn, c.RegisterToHub)
 }

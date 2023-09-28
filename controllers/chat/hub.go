@@ -1,9 +1,49 @@
 package chat
 
+import "sync"
+
+type SafeClientsMap struct {
+	sync.RWMutex
+	items map[*Client]bool
+}
+
+func NewSafeMap() *SafeClientsMap {
+	sm := &SafeClientsMap{}
+	sm.items = make(map[*Client]bool)
+	return sm
+}
+
+func (sm *SafeClientsMap) Set(key *Client, value bool) {
+	sm.Lock()
+	defer sm.Unlock()
+	sm.items[key] = value
+}
+
+func (sm *SafeClientsMap) Get(key *Client) (bool, bool) {
+	sm.RLock()
+	defer sm.RUnlock()
+	value, ok := sm.items[key]
+	return value, ok
+}
+
+func (sm *SafeClientsMap) Delete(key *Client) {
+	sm.Lock()
+	defer sm.Unlock()
+	delete(sm.items, key)
+}
+
+func (sm *SafeClientsMap) RRange(act func(key *Client, value bool)) {
+	sm.RLock()
+	defer sm.RUnlock()
+	for key, value := range sm.items {
+		act(key, value)
+	}
+}
+
 // Hub maintains the set of active clients and broadcasts messages to the clients.
 type Hub struct {
 	// Registered Clients.
-	Clients map[*Client]bool
+	Clients *SafeClientsMap
 
 	// Inbound messages from a client.
 	messageForAll chan []byte
@@ -14,16 +54,16 @@ type Hub struct {
 	// Unregister requests from clients.
 	unregister chan *Client
 
-	clientRegistered chan struct{}
+	//OnlineUsersRequest chan *Client
 }
 
 func NewHub() *Hub {
 	return &Hub{
-		messageForAll:    make(chan []byte),
-		Clients:          make(map[*Client]bool),
-		register:         make(chan *Client),
-		unregister:       make(chan *Client),
-		clientRegistered: make(chan struct{}),
+		messageForAll:      make(chan []byte),
+		Clients:            NewSafeMap(),
+		register:           make(chan *Client),
+		unregister:         make(chan *Client),
+		//OnlineUsersRequest: make(chan *Client),
 	}
 }
 
@@ -31,37 +71,55 @@ func (h *Hub) Run() {
 	for {
 		select {
 		case client := <-h.register:
-			h.Clients[client] = true
-			h.clientRegistered <- struct{}{}
+			h.Clients.Set(client, true)
+			client.clientRegistered <- struct{}{}
 		case client := <-h.unregister:
-			if _, ok := h.Clients[client]; ok {
-				delete(h.Clients, client)
+			if _, ok := h.Clients.Get(client); ok {
+				h.Clients.Delete(client)
 				close(client.ReceivedMessages)
 			}
 		case message := <-h.messageForAll:
-			for client := range h.Clients {
+			h.Clients.Lock()
+			for client := range h.Clients.items {
 				select {
 				case client.ReceivedMessages <- message:
 				default:
+					// If the client's send buffer is full, then the hub assumes that the client is dead or stuck.
+					// In this case, the hub unregisters the client.
 					close(client.ReceivedMessages)
-					delete(h.Clients, client)
+					delete(h.Clients.items, client)
 				}
 			}
+			h.Clients.Unlock()
+		//case client := <-h.OnlineUsersRequest:
+
 		}
 	}
 }
 
-func (h *Hub) IsUserOnline(userID int) bool {
-	for client := range h.Clients {
-		if client.User != nil && client.User.ID == userID {
-			return true
+type MapID map[int]bool
+
+func (m MapID) CheckID(userID int) bool {
+	_, ok := m[userID]
+	return ok
+}
+
+func (h *Hub) GetOnlineUsers() (MapID) {
+	usersID := make(MapID)
+	h.Clients.RLock()
+	defer h.Clients.RUnlock()
+	for client := range h.Clients.items {
+		if client.User != nil {
+			usersID[client.User.ID] = true
 		}
 	}
-	return false
+	return usersID
 }
 
 func (h *Hub) GetUsersClient(userID int) (*Client, bool) {
-	for client := range h.Clients {
+	h.Clients.RLock()
+	defer h.Clients.RUnlock()
+	for client := range h.Clients.items {
 		if client.User != nil && client.User.ID == userID {
 			return client, true
 		}
@@ -70,14 +128,12 @@ func (h *Hub) GetUsersClient(userID int) (*Client, bool) {
 }
 
 func (h *Hub) IsThereClient(client *Client) bool {
-	_, ok := h.Clients[client]
+	h.Clients.RLock()
+	defer h.Clients.RUnlock()
+	_, ok := h.Clients.items[client]
 	return ok
 }
 
 func (h *Hub) SendMessageToAllClients(message []byte) {
 	h.messageForAll <- message
-}
-
-func (h *Hub) WaitForClientRegistration() {
-	<-h.clientRegistered
 }

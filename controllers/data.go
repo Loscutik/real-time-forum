@@ -67,7 +67,6 @@ var (
 		wsmodel.FullPostAndCommentsRequest:    sendReplyForLoggedUser(replyFullPostAndComments),
 		wsmodel.NewPostRequest:                sendReplyForLoggedUser(replyNewPost),
 		wsmodel.NewCommentRequest:             sendReplyForLoggedUser(replyNewComment),
-		wsmodel.OnlineUsersRequest:            replyOnlineUsers,
 		wsmodel.OpenChatRequest:               sendReplyForLoggedUser(replyOpenChat),
 		wsmodel.SendMessageToOpendChatRequest: sendReplyForLoggedUser(replySendMessageToOpendChat),
 		wsmodel.CloseChatRequest:              sendReplyForLoggedUser(replyCloseChat),

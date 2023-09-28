@@ -6,33 +6,24 @@ import (
 	"forum/wsmodel"
 )
 
-func replyOnlineUsers(app *application.Application, currConnection *usersConnection, message wsmodel.WSMessage) error {
-	err := checkLoggedStatus(app, currConnection, message)
+func sendOnlineUsers(app *application.Application, currConnection *usersConnection) error {
+	users, err := getOnlineUsersForCurrentUser(app, currConnection)
 	if err != nil {
 		return err
 	}
 
-	return sendOnlineUsersToAllClients(app, currConnection)
+	return sendSuccessMessage(app, currConnection, wsmodel.OnlineUsers, users)
 }
 
-func getOnlineUsers(app *application.Application, currConnection *usersConnection) ([]*model.User, error) {
-	userIDs := make(mapID, len(app.Hub.Clients))
-	for client := range app.Hub.Clients {
-		if client.User != nil {
-			userIDs[client.User.ID] = true
-		}
-	}
-	users, err := app.ForumData.GetFilteredUsersOrderedByMessageDate(userIDs)
+func getOnlineUsersForCurrentUser(app *application.Application, currConnection *usersConnection) ([]*model.User, error) {
+	// TODO or move this to undexws after authorization reply, just check if user != nil
+	// TODO rid of sendOnlineUsersToAllClients
+	 // TODO implement it in hub
+	onlineUsers := app.Hub.GetOnlineUsers()
+	users, err := app.ForumData.GetFilteredUsersOrderedByMessagesToGivenUser(onlineUsers, currConnection.session.User.ID)
 	if err != nil {
 		return nil, errHelper(app, currConnection, "get the users from DB failed", err)
 	}
 
 	return users, nil
-}
-
-type mapID map[int]bool
-
-func (m mapID) CheckID(userID int) bool {
-	_, ok := m[userID]
-	return ok
 }

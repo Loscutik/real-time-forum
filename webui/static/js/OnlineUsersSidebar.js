@@ -7,7 +7,7 @@ export default class OnlineUsersSidebar {
         this.webSocketManager = webSocketManager;
         this.chatView = chatView;
         
-        this.webSocketManager.on("onlineUsersReply", this.handleOnlineUsersReceived);
+        this.webSocketManager.on("onlineUsers", this.handleOnlineUsersReceived);
 
         this.currentSessionUserData = {};
         this.currentChatRecipientData = {};
