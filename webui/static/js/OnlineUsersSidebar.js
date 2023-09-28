@@ -154,7 +154,7 @@ export default class OnlineUsersSidebar {
 
     // ---------- UPDATING USERS ORDER ON INCOMING/OUTGOING MESSAGE -----------
 
-    reorderUsersListOnNewMessage = (userID) => {
+    handleListAndArrayOnNewMessage = (userID) => {
 
         //Change last message time to now on recipint in users array
         //(Users array won't be sorted here, due to no usage.)

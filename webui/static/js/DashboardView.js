@@ -258,7 +258,7 @@ export default class DashboardView {
         const senderUsername = payload.data.author.name;
 
         //Inform Online Users Sidebar to reorder the users
-        this.childViews.onlineUsers.reorderUsersListOnNewMessage(payload.data.author.id); //TODO: Is format correct?
+        this.childViews.onlineUsers.handleListAndArrayOnNewMessage(payload.data.author.id); //TODO: Is format correct?
     
         //If chat with the user who sent message is not yet opened, show notification bubble in online users list
         if (this.currentChatRecipientData.username !== senderUsername) {
@@ -275,7 +275,7 @@ export default class DashboardView {
             return
         }
 
-        this.childViews.onlineUsers.reorderUsersListOnNewMessage(this.currentChatRecipientData.userID);
+        this.childViews.onlineUsers.handleListAndArrayOnNewMessage(this.currentChatRecipientData.userID);
         this.childViews.chat.handleMessageSent();
     }
 
