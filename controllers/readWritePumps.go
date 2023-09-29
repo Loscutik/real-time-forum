@@ -60,7 +60,8 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 			app.InfoLog.Printf("ReadPump is closing connection %p  of client  '%s' : %#v", uc.Client.Conn, uc.Client, err)
 			break
 		}
-		if message.IsAuthentification() { // authentication repliers return the session as well
+		if message.IsAuthentification() {
+			oldUser := uc.Client.User
 			err = replierAuthenticators[message.Type](app, w, uc, message)
 			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 				break
@@ -68,6 +69,11 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 
 			if uc.session.IsLoggedin() {
 				err = sendOnlineUsers(app, uc)
+				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+					break
+				}
+			} else {
+				err = sendOfflineUserToUsers(app, uc, oldUser)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 					break
 				}
@@ -105,14 +111,14 @@ func (uc *usersConnection) WritePump(app *application.Application) {
 		app.InfoLog.Printf("WritePump closed connection %p", uc.Client.Conn)
 	}()
 	for {
-		chann:=uc.Client.ReceivedMessages
+		chann := uc.Client.ReceivedMessages
 		select {
 		case message, ok := <-chann:
 			if !ok {
 				// The hub closed the channel.
 				uc.Client.Conn.WriteMessage(websocket.CloseMessage, []byte{})
-				app.InfoLog.Printf("WritePump is closing connection because the hub closed the channel %p ", chann )
-				app.InfoLog.Printf("WritePump is closing connection %p of client '%s' because the hub closed the channel %p ", uc.Client.Conn, uc.Client,uc.Client.ReceivedMessages )
+				app.InfoLog.Printf("WritePump is closing connection because the hub closed the channel %p ", chann)
+				app.InfoLog.Printf("WritePump is closing connection %p of client '%s' because the hub closed the channel %p ", uc.Client.Conn, uc.Client, uc.Client.ReceivedMessages)
 				return
 			}
 
@@ -129,7 +135,7 @@ func (uc *usersConnection) WritePump(app *application.Application) {
 			n := len(chann)
 			for i := 0; i < n; i++ {
 				message = <-chann
-				writeMessage(app, w, message,  uc.Client)
+				writeMessage(app, w, message, uc.Client)
 			}
 
 			if err := w.Close(); err != nil {
@@ -146,12 +152,12 @@ func (uc *usersConnection) WritePump(app *application.Application) {
 	}
 }
 
-func writeMessage(app *application.Application, w io.WriteCloser, message []byte,  currentClient *chat.Client) error {
+func writeMessage(app *application.Application, w io.WriteCloser, message []byte, currentClient *chat.Client) error {
 	_, err := w.Write(message)
 	if err != nil {
 		return err
 	}
-	app.InfoLog.Printf("Websocket: send message: '%s' for client %s", shortMessage(message),  currentClient)
+	app.InfoLog.Printf("Websocket: send message: '%s' for client %s", shortMessage(message), currentClient)
 	_, err = w.Write(NewLine)
 	if err != nil {
 		return err

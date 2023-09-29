@@ -110,7 +110,6 @@ func getPosts(app *application.Application, currConnection *usersConnection, bef
 	return posts, nil
 }
 
-
 func shortMessage(message []byte) []byte {
 	if len(message) > 100 {
 		shortMessage := make([]byte, 100)

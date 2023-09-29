@@ -41,6 +41,7 @@ type User struct {
 	LastName      string    `json:"lastName,omitempty"`
 	Uuid          string    `json:"uuid,omitempty"`
 	ExpirySession time.Time `json:"expirySession,omitempty"`
+	LastMessageDate   string    `json:"lastMessageDate"`
 }
 
 type message struct {

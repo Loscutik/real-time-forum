@@ -50,7 +50,6 @@ func replyLogin(app *application.Application, w http.ResponseWriter, currConnect
 	currConnection.session = newSess
 	currConnection.renewClientForUser(app, newSess)
 
-
 	err = sendReply(app, currConnection, message, newSess)
 	if err != nil {
 		return err

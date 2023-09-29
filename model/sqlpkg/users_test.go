@@ -153,8 +153,8 @@ func TestGetFilteredUsersOrderedByMessageDate(t *testing.T) {
 	defer db.Close()
 	f := ForumModel{db}
 
-	//users := chat.MapID{1: true, 2: true, 3: true, 4: true, 5: false, 6: true, 7: true, 8: true, 9: true, 10: true}
-	users :=  make(chat.MapID)
+	users := chat.MapID{1: nil, 2: nil, 3: nil, 4: nil, 5: nil, 6: nil, 7: nil, 8: nil, 9: nil, 10: nil}
+	// users :=  make(chat.MapID)
 
 	uss, err := f.GetFilteredUsersOrderedByMessagesToGivenUser(users, 4)
 	if err != nil {
@@ -162,13 +162,7 @@ func TestGetFilteredUsersOrderedByMessageDate(t *testing.T) {
 	}
 	fmt.Println("---------------")
 	for _, user := range uss {
-		fmt.Printf("user: = %v\n", user)
+		fmt.Printf("user: = %v, last message: %s\n", user, user.LastMessageDate)
 	}
 }
 
-type mapID map[int]bool
-
-func (m mapID) CheckID(userID int) bool {
-	_, ok := m[userID]
-	return ok
-}

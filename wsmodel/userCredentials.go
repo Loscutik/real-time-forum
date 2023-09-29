@@ -7,7 +7,7 @@ import (
 type UserCredentials struct {
 	Username  string `json:"username"`
 	Email     string `json:"email,omitempty"`
-	Password  string `json:"password"`
+	Password  string `json:"password,omitempty"`
 	DateBirth string `json:"dateBirth,omitempty"`
 	Gender    string `json:"gender,omitempty"`
 	FirstName string `json:"firstName,omitempty"`
@@ -51,4 +51,10 @@ func (u *UserCredentials) Validate() string {
 	}
 
 	return ""
+}
+
+type UserWithMessageDate struct {
+	ID              int    `json:"id"`
+	Name            string `json:"name"`
+	LastMessageDate string `json:"lastMessageDate"`
 }

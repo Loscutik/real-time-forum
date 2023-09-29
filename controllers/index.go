@@ -19,6 +19,8 @@ import (
 	"forum/route/middleware/acl"
 	"forum/session"
 	"forum/wsmodel"
+
+	"github.com/gorilla/websocket"
 )
 
 type viewVarsMap map[string]any
@@ -95,29 +97,21 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		app.InfoLog.Printf("connection %p to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
 		// the connection will be closed in WritePump or ReadPump functions
 
-		currentConnection.Client = chat.NewClient(app.Hub, currentConnection.session.User, conn, nil,nil)
+		currentConnection.Client = chat.NewClient(app.Hub, currentConnection.session.User, conn, nil, nil)
 		app.InfoLog.Printf("registered new client: %s", currentConnection.Client)
 
 		go currentConnection.WritePump(app)
 
 		err = sendSession(app, currentConnection)
 		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			app.ErrLog.Printf("error sending session: %v", err)
-			conn.Close()
-			if err != nil {
-				app.ErrLog.Printf("error closing connection: %v", err)
-			}
+			logErrorAndCloseConn(app, conn, "send session failed", err)
 			return
 		}
 
 		if currentConnection.session.IsLoggedin() {
-			err = sendOnlineUsers(app, currentConnection)
+			err = sendOnlineUsersToCurrentUser(app, currentConnection, app.Hub.GetOnlineUsers())
 			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-				app.ErrLog.Printf("error sending online users: %v", err)
-				conn.Close()
-				if err != nil {
-					app.ErrLog.Printf("error closing connection: %v", err)
-				}
+				logErrorAndCloseConn(app, conn, "send online users list failed", err)
 				return
 			}
 		}
@@ -181,4 +175,13 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 
 func sendSession(app *application.Application, currConn *usersConnection) error {
 	return sendSuccessMessage(app, currConn, wsmodel.CurrentSession, currConn.session)
+}
+
+func logErrorAndCloseConn(app *application.Application, conn *websocket.Conn, errMessage string, err error) {
+	app.ErrLog.Printf("%s: %v", errMessage, err)
+
+	err = conn.Close()
+	if err != nil {
+		app.ErrLog.Printf("error closing connection: %v", err)
+	}
 }

@@ -98,7 +98,7 @@ func (h *Hub) Run() {
 	}
 }
 
-type MapID map[int]bool
+type MapID map[int]*Client
 
 func (m MapID) CheckID(userID int) bool {
 	_, ok := m[userID]
@@ -111,7 +111,7 @@ func (h *Hub) GetOnlineUsers() MapID {
 	defer h.Clients.RUnlock()
 	for client := range h.Clients.items {
 		if client.User != nil {
-			usersID[client.User.ID] = true
+			usersID[client.User.ID] = client
 		}
 	}
 	return usersID

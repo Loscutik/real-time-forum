@@ -90,6 +90,26 @@ func (f *ForumModel) DeleteChatMessage(id int) error {
 	return nil
 }
 
+func (f *ForumModel) GetLastMessageDateFromUserToRecipient(userId int, recipientID int) (string, error) {
+	q := `SELECT max(ms.dateCreate) FROM chat_messages ms 
+	WHERE ms.chat_membersID IN (SELECT  mb.id as mbID FROM chat_members mb
+		WHERE mb.userID=? AND mb.chatID IN (SELECT chatID FROM chat_members WHERE userID=?)) 
+	GROUP BY ms.chat_membersID `
+
+	//var messageDateCreate sql.NullTime
+	var messageDateCreate sql.NullString
+	row := f.DB.QueryRow(q, recipientID, userId)
+	err := row.Scan(&messageDateCreate)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return  messageDateCreate.String, model.ErrNoRecord
+		}
+		return messageDateCreate.String, err
+	}
+
+	return  messageDateCreate.String, nil
+}
+
 func (f *ForumModel) GetPrivateChat(usrID1, usrID2 int) (int, string, error) {
 	var chatID int
 	var chatName string

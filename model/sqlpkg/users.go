@@ -70,12 +70,13 @@ func (f *ForumModel) GetFilteredUsersOrderedByMessagesToGivenUser(userIDs model.
 	var users []*model.User
 	for rows.Next() {
 		user := &model.User{}
-		var dataCreate sql.NullString
-		err := rows.Scan(&user.ID, &user.Name, &dataCreate)
+		var dateCreate sql.NullString
+		err := rows.Scan(&user.ID, &user.Name, &dateCreate)
 		if err != nil {
 			return nil, err
 		}
 		if userIDs.CheckID(user.ID) {
+			user.LastMessageDate=dateCreate.String
 			users = append(users, user)
 		}
 	}

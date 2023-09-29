@@ -34,6 +34,8 @@ const (
 	CloseChatReply                = "closeChatReply"
 	ChatPortionRequest            = "chatPortionRequest"
 	ChatPortionReply              = "chatPortionReply"
+	NewOnlineUser                 = "newOnlineUser"
+	OfflineUser                   = "offlineUser"
 )
 
 var ErrWarning = errors.New("Warning")

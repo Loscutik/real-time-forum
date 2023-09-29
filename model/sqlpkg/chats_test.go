@@ -93,3 +93,21 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	chat.Name = name
 	fmt.Printf("%s\n", chat.String())
 }
+
+
+func TestGetLastMessageDateFromUserToRecipientt(t *testing.T) {
+	db, err := OpenDB(DBPath, "webuser", "webuser")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := ForumModel{db}
+
+	date, err := f.GetLastMessageDateFromUserToRecipient(4, 8)
+	if err != nil {
+		t.Fatalf("error: %v", err)
+	}
+	fmt.Println("---------------")
+
+	fmt.Printf("from user %d to user %d mes date: %v\n", 4,10, date)
+}
