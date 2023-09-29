@@ -5,6 +5,9 @@ import OnlineUsersSidebar from "./OnlineUsersSidebar.js";
 import { getCurrentISODate } from "./helpers.js";
 import { STRINGS } from "./ConstantStrings.js";
 
+//TODO: Move messageSentReply msg listening here: Tell also to UsersSidebar
+//TODO: Handle also incomingMessage, tell to Sidebar, to check (and change) order
+
 export default class DashboardView {
     constructor(DOMElements, switchView, webSocketManager) {
         this.DOMElements = DOMElements;
@@ -15,6 +18,7 @@ export default class DashboardView {
         this.webSocketManager.on("fullPostAndCommentsReply", this.handleFullPostReply);
         this.webSocketManager.on("newPostReply", this.handleNewPostReply);
         this.webSocketManager.on("inputChatMessage", this.handleIncomingChatMessage);
+        this.webSocketManager.on("sendMessageToOpendChatReply", this.handleOutgoingChatMessageResponse);
         this.webSocketManager.on("openChatReply", this.handleOpenChatReply);
 
         //Initalize child views
@@ -215,18 +219,6 @@ export default class DashboardView {
 
     // ----------------------------- CHAT RELATED -----------------------------
 
-    handleIncomingChatMessage = (payload) => {
-        const senderUsername = payload.data.author.name;
-    
-        //If chat with the user who sent message is not yet opened, show notification bubble in online users list
-        if (this.currentChatRecipientData.username !== senderUsername) {
-            const senderUsername = payload.data.author.name;
-            this.childViews.onlineUsers.showAndIncreaseNotificationsBubble(senderUsername);
-        } else { //If chat is already opened, show new message in the chat view
-            this.childViews.chat.handleReceivingNewMessage(payload);
-        }
-    }
-
     //Function to handle a reply for a request to open a chat
     handleOpenChatReply = (payload) => {
         if (payload.result !== STRINGS.SUCCESS) {
@@ -260,6 +252,31 @@ export default class DashboardView {
     removeChatRecipientData = () => {
         this.currentChatRecipientData = {};
         this.childViews.onlineUsers.removeCurrentChatRecipientData();
+    }
+
+    handleIncomingChatMessage = (payload) => {
+        const senderUsername = payload.data.author.name;
+
+        //Inform Online Users Sidebar to reorder the users
+        this.childViews.onlineUsers.handleListAndArrayOnNewMessage(payload.data.author.id); //TODO: Is format correct?
+    
+        //If chat with the user who sent message is not yet opened, show notification bubble in online users list
+        if (this.currentChatRecipientData.username !== senderUsername) {
+            const senderUsername = payload.data.author.name;
+            this.childViews.onlineUsers.showAndIncreaseNotificationsBubble(senderUsername);
+        } else { //If chat is already opened, show new message in the chat view
+            this.childViews.chat.handleReceivingNewMessage(payload);
+        }
+    }
+
+    handleOutgoingChatMessageResponse = (payload) => {
+        if (payload.result !== STRINGS.SUCCESS) {
+            console.log("Error: Could not send message")
+            return
+        }
+
+        this.childViews.onlineUsers.handleListAndArrayOnNewMessage(this.currentChatRecipientData.userID);
+        this.childViews.chat.handleMessageSent();
     }
 
     // ------------------- HANDLING POST RELATED REPLIES ----------------------
