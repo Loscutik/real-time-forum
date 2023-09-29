@@ -54,9 +54,8 @@ func replyRegister(app *application.Application, w http.ResponseWriter, currConn
 	app.InfoLog.Printf("User '%s'--'%s' signed up and logged in", user.Name, user.Email)
 
 	currConnection.session = newSess
-	currConnection.renewClientForUser(app, newSess)
+	return currConnection.renewClientForUser(app, newSess)
 
-	return nil
 }
 
 func createUser(u wsmodel.UserCredentials) (*model.User, error) {

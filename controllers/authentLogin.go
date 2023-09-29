@@ -47,17 +47,16 @@ func replyLogin(app *application.Application, w http.ResponseWriter, currConnect
 		return errHelper(app, currConnection, "session creation failed", err)
 	}
 
-	currConnection.session = newSess
-	currConnection.renewClientForUser(app, newSess)
-
+	
 	err = sendReply(app, currConnection, message, newSess)
 	if err != nil {
 		return err
 	}
-
+	
 	app.InfoLog.Printf("User '%v' logged in", userCredentials.Username)
-
-	return nil
+	
+	currConnection.session = newSess
+	return currConnection.renewClientForUser(app, newSess)
 }
 
 func validateCredentials(app *application.Application, currConnection *usersConnection, userCredentials wsmodel.UserCredentials, message wsmodel.WSMessage) error {
@@ -121,7 +120,5 @@ func replyLogout(app *application.Application, w http.ResponseWriter, currConnec
 	app.InfoLog.Printf("User '%s' logged out", currConnection.session.User.Name)
 
 	currConnection.session = newSess
-	currConnection.renewClientForUser(app, newSess)
-
-	return nil
+	return currConnection.renewClientForUser(app, newSess)
 }

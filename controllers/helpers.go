@@ -6,9 +6,12 @@ import (
 	"fmt"
 
 	"forum/application"
+	"forum/controllers/chat"
 	"forum/errorhandle"
 	"forum/model"
 	"forum/wsmodel"
+
+	"github.com/gorilla/websocket"
 )
 
 // All functions of this package send an error message to the websocket connection given in 'currConnection' parameter,
@@ -108,6 +111,22 @@ func getPosts(app *application.Application, currConnection *usersConnection, bef
 
 	createPostsPreview(posts)
 	return posts, nil
+}
+
+func (uc *usersConnection) createNewClientAndSendUserOnline(app *application.Application, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{})  error {
+	uc.Client = chat.NewClient(app.Hub, uc.session.User,conn, receivedMessages, clientRegistered)
+	if uc.session.IsLoggedin() {
+		return sendOnlineUsers(app, uc)
+	}
+	return nil
+}
+
+func (uc *usersConnection) deleteClientAndSendUserOffline(app *application.Application, client *chat.Client) error {
+	app.Hub.UnRegisterFromHub(client)
+	if client.User != nil {
+		return sendOfflineUserToUsers(app, uc, client.User)
+	}
+	return nil
 }
 
 func shortMessage(message []byte) []byte {

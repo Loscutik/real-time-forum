@@ -13,7 +13,6 @@ import (
 	"strconv"
 
 	"forum/application"
-	"forum/controllers/chat"
 	"forum/errorhandle"
 	"forum/model"
 	"forum/route/middleware/acl"
@@ -97,7 +96,12 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		app.InfoLog.Printf("connection %p to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
 		// the connection will be closed in WritePump or ReadPump functions
 
-		currentConnection.Client = chat.NewClient(app.Hub, currentConnection.session.User, conn, nil, nil)
+		// (online changes)currentConnection.Client = chat.NewClient(app.Hub, currentConnection.session.User, conn, nil, nil)
+		err=currentConnection.createNewClientAndSendUserOnline(app, conn, nil, nil)
+		if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			logErrorAndCloseConn(app, conn, "send online users list failed", err)
+			return
+		}
 		app.InfoLog.Printf("registered new client: %s", currentConnection.Client)
 
 		go currentConnection.WritePump(app)
@@ -108,13 +112,14 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		if currentConnection.session.IsLoggedin() {
-			err = sendOnlineUsers(app, currentConnection)
-			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-				logErrorAndCloseConn(app, conn, "send online users list failed", err)
-				return
-			}
-		}
+		// (online changes)
+		// if currentConnection.session.IsLoggedin() {
+		// 	err = sendOnlineUsers(app, currentConnection)
+		// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+		// 		logErrorAndCloseConn(app, conn, "send online users list failed", err)
+		// 		return
+		// 	}
+		// }
 
 		go currentConnection.ReadPump(app, w)
 	}

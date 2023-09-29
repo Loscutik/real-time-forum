@@ -38,9 +38,14 @@ var NewLine = []byte("\n")
 // reads from this goroutine.
 func (uc *usersConnection) ReadPump(app *application.Application, w http.ResponseWriter) {
 	defer func() {
-		app.Hub.UnRegisterFromHub(uc.Client)
+		// (online changes)app.Hub.UnRegisterFromHub(uc.Client)
+		err := uc.deleteClientAndSendUserOffline(app, uc.Client)
+		if err != nil {
+			app.ErrLog.Printf("ReadPump: error client delete: %v", err)
+		}
+
 		close(uc.Client.ReceivedMessages)
-		err := uc.Client.Conn.Close()
+		err = uc.Client.Conn.Close()
 		if err != nil {
 			app.ErrLog.Printf("ReadPump: error closing connection %p: %v", uc.Client.Conn, err)
 		}
@@ -61,7 +66,7 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 			break
 		}
 		if message.IsAuthentification() {
-			oldUser := uc.Client.User
+			// (online changes) oldUser := uc.Client.User
 			err = replierAuthenticators[message.Type](app, w, uc, message)
 			if err != nil {
 				if errors.Is(err, wsmodel.ErrWarning) {
@@ -70,18 +75,18 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 					break
 				}
 			}
-
-			if uc.session.IsLoggedin() {
-				err = sendOnlineUsers(app, uc)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					break
-				}
-			} else {
-				err = sendOfflineUserToUsers(app, uc, oldUser)
-				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-					break
-				}
-			}
+			// (online changes)
+			// if uc.session.IsLoggedin() {
+			// 	err = sendOnlineUsers(app, uc)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		break
+			// 	}
+			// } else {
+			// 	err = sendOfflineUserToUsers(app, uc, oldUser)
+			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
+			// 		break
+			// 	}
+			// }
 
 		} else {
 			replier, ok := repliers[message.Type]

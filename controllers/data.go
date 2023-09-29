@@ -43,12 +43,22 @@ type usersConnection struct {
 	Client  *chat.Client
 }
 
-func (uc *usersConnection) renewClientForUser(app *application.Application, session *session.Session) {
+func (uc *usersConnection) renewClientForUser(app *application.Application, session *session.Session) error {
 	oldClient := uc.Client
-	uc.Client = chat.NewClient(app.Hub, session.User, uc.Client.Conn, uc.Client.ReceivedMessages, uc.Client.ClientRegistered)
+	// (online changes)uc.Client = chat.NewClient(app.Hub, session.User, uc.Client.Conn, uc.Client.ReceivedMessages, uc.Client.ClientRegistered)
+	err := uc.createNewClientAndSendUserOnline(app, uc.Client.Conn, uc.Client.ReceivedMessages, uc.Client.ClientRegistered)
+	if err != nil {
+		return err
+	}
 	app.InfoLog.Printf("registered new client: %s", uc.Client)
-	app.Hub.UnRegisterFromHub(oldClient)
+	
+	// (online changes)app.Hub.UnRegisterFromHub(oldClient)
+	err=uc.deleteClientAndSendUserOffline(app,oldClient)
+	if err != nil {
+		return err
+	}
 	app.InfoLog.Printf("send client %s to unregister", oldClient)
+	return nil
 }
 
 type (
