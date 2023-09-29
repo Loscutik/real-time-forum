@@ -63,10 +63,14 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 		if message.IsAuthentification() {
 			oldUser := uc.Client.User
 			err = replierAuthenticators[message.Type](app, w, uc, message)
-			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-				break
+			if err != nil {
+				if errors.Is(err, wsmodel.ErrWarning) {
+					continue
+				} else {
+					break
+				}
 			}
-
+			
 			if uc.session.IsLoggedin() {
 				err = sendOnlineUsers(app, uc)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {

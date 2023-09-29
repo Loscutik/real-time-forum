@@ -30,18 +30,18 @@ var (
 type UserReactions int
 
 type User struct {
-	ID            int       `json:"id"`
-	Name          string    `json:"name"`
-	Password      []byte    `json:"-"`
-	Email         string    `json:"email,omitempty"`
-	DateCreate    time.Time `json:"dateCreate,omitempty"`
-	DateBirth     time.Time `json:"dateBirth,omitempty"`
-	Gender        string    `json:"gender,omitempty"`
-	FirstName     string    `json:"firstName,omitempty"`
-	LastName      string    `json:"lastName,omitempty"`
-	Uuid          string    `json:"uuid,omitempty"`
-	ExpirySession time.Time `json:"expirySession,omitempty"`
-	LastMessageDate   string    `json:"lastMessageDate"`
+	ID              int       `json:"id"`
+	Name            string    `json:"name"`
+	Password        []byte    `json:"-"`
+	Email           string    `json:"email,omitempty"`
+	DateCreate      time.Time `json:"dateCreate,omitempty"`
+	DateBirth       time.Time `json:"dateBirth,omitempty"`
+	Gender          string    `json:"gender,omitempty"`
+	FirstName       string    `json:"firstName,omitempty"`
+	LastName        string    `json:"lastName,omitempty"`
+	Uuid            string    `json:"uuid,omitempty"`
+	ExpirySession   time.Time `json:"expirySession,omitempty"`
+	LastMessageDate string    `json:"lastMessageDate"`
 }
 
 type message struct {
