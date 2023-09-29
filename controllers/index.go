@@ -109,7 +109,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		}
 
 		if currentConnection.session.IsLoggedin() {
-			err = sendOnlineUsersToCurrentUser(app, currentConnection, app.Hub.GetOnlineUsers())
+			err = sendOnlineUsers(app, currentConnection)
 			if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
 				logErrorAndCloseConn(app, conn, "send online users list failed", err)
 				return

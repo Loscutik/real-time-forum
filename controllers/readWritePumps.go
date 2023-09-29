@@ -38,7 +38,7 @@ var NewLine = []byte("\n")
 // reads from this goroutine.
 func (uc *usersConnection) ReadPump(app *application.Application, w http.ResponseWriter) {
 	defer func() {
-		uc.Client.UnRegisterFromHub(app.Hub)
+		app.Hub.UnRegisterFromHub(uc.Client)
 		close(uc.Client.ReceivedMessages)
 		err := uc.Client.Conn.Close()
 		if err != nil {
@@ -70,7 +70,7 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 					break
 				}
 			}
-			
+
 			if uc.session.IsLoggedin() {
 				err = sendOnlineUsers(app, uc)
 				if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
@@ -161,7 +161,7 @@ func writeMessage(app *application.Application, w io.WriteCloser, message []byte
 	if err != nil {
 		return err
 	}
-	app.InfoLog.Printf("Websocket: send message: '%s' for client %s", shortMessage(message), currentClient)
+	app.InfoLog.Printf("Websocket: send message: '%s' to client %s", shortMessage(message), currentClient)
 	_, err = w.Write(NewLine)
 	if err != nil {
 		return err

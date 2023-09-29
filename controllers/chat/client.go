@@ -50,23 +50,13 @@ func NewClient(hub *Hub, user *model.User, conn *websocket.Conn, receivedMessage
 		client.ClientRegistered = clientRegistered
 	}
 
-	client.RegisterToHub(hub)
+	hub.RegisterToHub(client)
 	// Wait for client registration to complete
 	<-client.ClientRegistered
 	return client
 }
 
-// TODO move to hub
 
-// RegisterToHub registers the client to its hub
-func (c *Client) RegisterToHub(hub *Hub) {
-	hub.register <- c
-}
-
-// UnRegisterToHub removes the client from its hub
-func (c *Client) UnRegisterFromHub(hub *Hub) {
-	hub.unregister <- c
-}
 
 func (c *Client) WriteMessage(message []byte) {
 	c.ReceivedMessages <- message

@@ -101,7 +101,7 @@ export default class LoginView {
 
   //To handle server's error message after login attempt
   handleLoginError = (payload) => {
-    if (payload.data.startsWith("User")) {
+    if (payload.data.startsWith("user")) {
       this.showLoginFormError("loginUsername", payload.data);
     } else {
       this.showLoginFormError("loginPassword", payload.data);

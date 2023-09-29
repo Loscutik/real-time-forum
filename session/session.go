@@ -28,8 +28,8 @@ const (
 const SESSION_TOKEN = "forum_session_id"
 
 type Session struct {
-	loginStatus LoginStatus
-	User        *model.User
+	loginStatus LoginStatus 
+	User        *model.User `json:"user"`
 }
 
 func (s *Session) isExpired() bool {

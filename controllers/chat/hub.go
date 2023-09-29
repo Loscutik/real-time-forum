@@ -105,6 +105,16 @@ func (m MapID) CheckID(userID int) bool {
 	return ok
 }
 
+// RegisterToHub registers the client to its hub
+func (h *Hub) RegisterToHub(c *Client) {
+	h.register <- c
+}
+
+// UnRegisterToHub removes the client from its hub
+func (h *Hub) UnRegisterFromHub(c *Client) {
+	h.unregister <- c
+}
+
 func (h *Hub) GetOnlineUsers() MapID {
 	usersID := make(MapID)
 	h.Clients.RLock()

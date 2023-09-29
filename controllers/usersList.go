@@ -31,14 +31,13 @@ func sendNewOnlineUserToClient(app *application.Application, currConnection *use
 	user := wsmodel.UserWithMessageDate{ID: currConnection.session.User.ID, Name: currConnection.session.User.Name}
 
 	date, err := app.ForumData.GetLastMessageDateFromUserToRecipient(currConnection.session.User.ID, recipient.User.ID)
+	if err != nil && !errors.Is(err, model.ErrNoRecord){
+		return errHelper(app, currConnection, fmt.Sprintf("failed get from DB the date of the last message from '%s' to '%s'", currConnection.session.User, recipient.User), err)
+	}
 	if err == nil {
 		user.LastMessageDate = date
-	}
-	if errors.Is(err, model.ErrNoRecord) {
+	}else{	//if errors.Is(err, model.ErrNoRecord) 
 		user.LastMessageDate = "" // TODO or put zero date?
-	}
-	if err != nil {
-		return errHelper(app, currConnection, fmt.Sprintf("failed get from DB the date of the last message from '%s' to '%s'", currConnection.session.User, recipient.User), err)
 	}
 
 	err = sendMessageToOtherClient(app, currConnection, recipient, wsmodel.NewOnlineUser, user)

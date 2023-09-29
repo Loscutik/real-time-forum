@@ -50,7 +50,7 @@ export default class RootViewManager {
     
     //Timeout to not shown loading screen for just a microsecond to user if server sends msg very quickly
     setTimeout(() => {
-      if (payload.data.User !== null) {
+      if (payload.data.user !== null) {
         this.handleLoginReply(payload);
       } else {
         this.views.login.showLoginForm();
@@ -76,8 +76,8 @@ export default class RootViewManager {
   };
 
   storeSessionAsCookie = (data) => {
-    const uuid = data.User.uuid;
-    const expiryTime = (new Date(data.User.expirySession)).toUTCString();
+    const uuid = data.user.uuid;
+    const expiryTime = (new Date(data.user.expirySession)).toUTCString();
     document.cookie = `forum_session_id=${uuid}; expires=${expiryTime}`;
   }
 

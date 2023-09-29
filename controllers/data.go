@@ -47,7 +47,7 @@ func (uc *usersConnection) renewClientForUser(app *application.Application, sess
 	oldClient := uc.Client
 	uc.Client = chat.NewClient(app.Hub, session.User, uc.Client.Conn, uc.Client.ReceivedMessages, uc.Client.ClientRegistered)
 	app.InfoLog.Printf("registered new client: %s", uc.Client)
-	oldClient.UnRegisterFromHub(app.Hub)
+	app.Hub.UnRegisterFromHub(oldClient)
 	app.InfoLog.Printf("send client %s to unregister", oldClient)
 }
 
