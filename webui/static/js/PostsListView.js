@@ -74,6 +74,7 @@ export default class PostsListView {
     resetPostsList = () => {
         this.lastScrollPos = 0;
         this.allPostsLoaded = false;
+        this.showMorePostsDelay = 0;
         this.DOMElements.postsListContainer.innerHTML = "";
     }
 

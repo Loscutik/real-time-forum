@@ -94,7 +94,6 @@ export default class WebSocketManager {
     }
 
     sendCloseChatRequest() {
-        console.log("Sending close chat message");
         this.socket.send(JSON.stringify({ Type: 'closeChatRequest' }));
     }
 
