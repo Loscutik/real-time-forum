@@ -1,8 +1,8 @@
 export default class WebSocketManager {
     constructor() {
         //TODO: Delete outcommented
-        // this.socket = new WebSocket("ws://localhost:8080/ws");
-        this.socket = new WebSocket("ws://" + document.location.host + "/ws");
+        this.socket = new WebSocket("ws://localhost:8080/ws");
+        // this.socket = new WebSocket("ws://" + document.location.host + "/ws");
         this.initialize();
         this.eventListeners = {};
     }

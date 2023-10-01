@@ -71,6 +71,8 @@ export default class OnlineUsersSidebar {
             this.addOnlineUserToEndOfUsersList(userData);
             this.addOnlineUserToArray(userData);
         });
+
+        console.log(this.onlineUsersArray);
     }
 
     //TODO: This here should be redundant
@@ -111,13 +113,18 @@ export default class OnlineUsersSidebar {
         //Sorts array by last message time and for users without any messages, alphabetically
         this.sortOnlineUsersArray();
 
+        //If there was no online users previously, remove no online users notice
+        if (this.onlineUsersArray.length === 1) {
+            this.removeNoOnlineUsersText();
+        }
+
         //Get userID who is next in list after new user for reference in adding to DOM
-        const nextUserID = this.getNextUserIDinList(payload.data.id);
+        const nextUserID = this.getNextUserIDinList(String(payload.data.id));
 
         //Add to DOM to appropriate position
         this.addOnlineUserBeforeOtherUser(payload.data, nextUserID);
 
-        //If online user is currect chat recipient, make their name unclickable and infor ChatView
+        //If online user is currect chat recipient, make their name unclickable and inform ChatView
         if (payload.data.name === this.currentChatRecipientData.username) {
             this.makeCurrentChatUsernameUnclickable();
             this.chatView.handleChatRecipientOnline();
@@ -126,8 +133,12 @@ export default class OnlineUsersSidebar {
 
     handleOfflineUserReceived = (payload) => {
 
-        this.removeUserFromDOM(payload.data.id);
-        this.removeUserFromArray(payload.data.id);
+        const userID = String(payload.data.id);
+
+        this.removeUserFromDOM(userID);
+        this.removeUserFromArray(userID);
+
+        console.log(this.onlineUsersArray);
 
         //If it was last online user, show no-one online text
         if (this.onlineUsersArray.length === 0) {
@@ -167,10 +178,17 @@ export default class OnlineUsersSidebar {
     // ------------------------- JS ONLINE USERS ARRAY ------------------------
 
     addOnlineUserToArray = (userData) => {
+
+        //If last message date exists, convert it to milliseconds. Otherwise leave lastMessageTime undefined.
+        let lastMessageTime;
+        if (userData.lastMessageDate !== "") {
+            lastMessageTime = new Date(userData.lastMessageDate).getTime()
+        }
+        
         this.onlineUsersArray.push({
-            id: userData.id,
+            id: String(userData.id),
             username: userData.name,
-            lastMessageTime: userData.lastMessageDate //TODO: Maybe to convert to JS date here?
+            lastMessageTime: lastMessageTime
         });
     }
 
@@ -186,7 +204,9 @@ export default class OnlineUsersSidebar {
             if (b.lastMessageTime) { //If only b has some message sent, they should be before a
                 return 1
             }
-            return a.name.localeCompare(b.name) //If neither has any messages, sort alphabetically
+            console.log("a: ", a);
+            console.log("b: ", b);
+            return a.username.localeCompare(b.username) //If neither has any messages, sort alphabetically
         });
     }
 
@@ -210,7 +230,7 @@ export default class OnlineUsersSidebar {
 
         //TODO: Test this approach, may it go out of sync from server times (when multiple messages same time etc.)?
         if (userObject) {
-            userObject.lastMessageTime = new Date().getTime(); //TODO: Check which format to insert here.
+            userObject.lastMessageTime = new Date().getTime();
         }
     }
 
@@ -232,17 +252,20 @@ export default class OnlineUsersSidebar {
 
     //For adding user to DOM before some other user (if no other, then to the end of list)
     addOnlineUserBeforeOtherUser = (userData, nextUserID) => {
+        console.log("Next user ID: ", nextUserID);
+        console.log("Userdata: ", userData);
         const userHTML = this.generateOnlineUserHTML(userData);
         if (nextUserID === "") { //If there is no next user, add to the end of list
             this.DOMElements.onlineUsersList.insertAdjacentHTML("beforeend", userHTML);
         } else {
-            const nextUserEl = this.DOMElements.onlineUsersList.querySelector(`[data-id=${nextUserID}]`);
-            nextUserEl.insertAdjacentHTML("beforebegin", nextUserEl);
+            const nextUserEl = this.DOMElements.onlineUsersList.querySelector(`[data-id="${nextUserID}"]`);
+            nextUserEl.insertAdjacentHTML("beforebegin", userHTML);
         }
     }
 
     removeUserFromDOM = (userID) => {
-        const userEl = this.DOMElements.onlineUsersList.querySelector(`[data-id=${userID}]`);
+        console.log(userID);
+        const userEl = this.DOMElements.onlineUsersList.querySelector(`[data-id="${userID}"]`);
         if (userEl) {
             userEl.remove();
         } else {
@@ -251,7 +274,7 @@ export default class OnlineUsersSidebar {
     }
 
     moveUserToTheTop = (userID) => {
-        const userEl = this.DOMElements.onlineUsersList.querySelector(`[data-id=${userID}]`);
+        const userEl = this.DOMElements.onlineUsersList.querySelector(`[data-id="${userID}"]`);
         if (userEl && this.DOMElements.onlineUsersList.firstChild !== userEl) {
             this.DOMElements.onlineUsersList.prepend(userEl);
         }
@@ -369,5 +392,12 @@ export default class OnlineUsersSidebar {
     showNoOnlineUsersText = () => {
         const noUsersHTML = `<div id="nooneOnlineText">No users online</div>`
         this.DOMElements.onlineUsersList.insertAdjacentHTML("afterbegin", noUsersHTML);
+    }
+
+    removeNoOnlineUsersText = () => {
+        const noUsersEl = document.getElementById("nooneOnlineText");
+        if (noUsersEl) {
+            noUsersEl.remove();
+        }
     }
 }
