@@ -5,9 +5,6 @@ import OnlineUsersSidebar from "./OnlineUsersSidebar.js";
 import { getCurrentISODate } from "./helpers.js";
 import { STRINGS } from "./ConstantStrings.js";
 
-//TODO: Move messageSentReply msg listening here: Tell also to UsersSidebar
-//TODO: Handle also incomingMessage, tell to Sidebar, to check (and change) order
-
 export default class DashboardView {
     constructor(DOMElements, switchView, webSocketManager) {
         this.DOMElements = DOMElements;
@@ -258,7 +255,7 @@ export default class DashboardView {
         const senderUsername = payload.data.author.name;
 
         //Inform Online Users Sidebar to reorder the users
-        this.childViews.onlineUsers.handleListAndArrayOnNewMessage(payload.data.author.id); //TODO: Is format correct?
+        this.childViews.onlineUsers.handleListAndArrayOnNewMessage(payload.data.author.id);
     
         //If chat with the user who sent message is not yet opened, show notification bubble in online users list
         if (this.currentChatRecipientData.username !== senderUsername) {

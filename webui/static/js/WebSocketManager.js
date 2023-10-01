@@ -1,8 +1,8 @@
 export default class WebSocketManager {
     constructor() {
         //TODO: Delete outcommented
-        // this.socket = new WebSocket("ws://localhost:8080/ws");
-        this.socket = new WebSocket("ws://" + document.location.host + "/ws");
+        this.socket = new WebSocket("ws://localhost:8080/ws");
+        // this.socket = new WebSocket("ws://" + document.location.host + "/ws");
         this.initialize();
         this.eventListeners = {};
     }
@@ -94,7 +94,6 @@ export default class WebSocketManager {
     }
 
     sendCloseChatRequest() {
-        console.log("Sending close chat message");
         this.socket.send(JSON.stringify({ Type: 'closeChatRequest' }));
     }
 
