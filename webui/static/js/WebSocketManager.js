@@ -41,7 +41,6 @@ export default class WebSocketManager {
         rawMessages.forEach(rawMessage => {
             try {
                 const message = JSON.parse(rawMessage);
-                console.log(message);
                 this.emit(message.type, message.payload);
             } catch (error) {
                 console.error("Unable to parse JSON string:", error);

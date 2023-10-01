@@ -71,8 +71,6 @@ export default class OnlineUsersSidebar {
             this.addOnlineUserToEndOfUsersList(userData);
             this.addOnlineUserToArray(userData);
         });
-
-        console.log("Online users: ", this.onlineUsersArray);
     }
 
     clearOnlineUsersList = () => {
@@ -87,8 +85,6 @@ export default class OnlineUsersSidebar {
 
         //Sorts array by last message time and for users without any messages, alphabetically
         this.sortOnlineUsersArray();
-
-        console.log("Online users: ", this.onlineUsersArray);
 
         //If there was no online users previously, remove no online users notice
         if (this.onlineUsersArray.length === 1) {
@@ -114,8 +110,6 @@ export default class OnlineUsersSidebar {
 
         this.removeUserFromDOM(userID);
         this.removeUserFromArray(userID);
-
-        console.log("Online users: ", this.onlineUsersArray);
 
         //If it was last online user, show no-one online text
         if (this.onlineUsersArray.length === 0) {
