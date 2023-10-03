@@ -1,9 +1,3 @@
-// TODO if adding filters, change name="author" to "authorID" in home.tmpl
-// TODO if the server sends an error message "not logged in" the connection will not be closed, so JS can ask the user to login
-// TODO simplify the templates, cause javascript now rules the view
-// TODO encode the password in the message from front end to base64 (or the all message content)
-// TODO server must send OnlineUserUpdate message after login/out any of the users (keep connections in a  map, don't use sessions, just current connections)
-// TODO delete fmt.Print...
 package controllers
 
 import (
@@ -81,10 +75,8 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		// TODO Erik: Delete later? Added it here to use Browsersync for easier frontend development
 		app.Upgrader.CheckOrigin = func(r *http.Request) bool {
 			origin := r.Header.Get("Origin")
-			fmt.Println(app.Server.Addr)
 			return origin == "http://www."+app.Server.Addr || origin == "http://"+app.Server.Addr || origin == "http://localhost:3000"
 		}
 

@@ -28,6 +28,7 @@ func PayloadToString(payload json.RawMessage) (string, error) {
 
 func PayloadToUserCredential(payload json.RawMessage) (wsmodel.UserCredentials, error) {
 	var uC wsmodel.UserCredentials
+	
 	err := json.Unmarshal(payload, &uC)
 	return uC, err
 }

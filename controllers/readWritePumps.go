@@ -1,5 +1,3 @@
-// TODO handle (add handling) error of writing to Conn
-// TODO rename this file
 package controllers
 
 import (
@@ -54,7 +52,7 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 
 	uc.Client.Conn.SetReadLimit(maxMessageSize)
 	uc.Client.Conn.SetReadDeadline(time.Now().Add(pongWait))
-	uc.Client.Conn.SetPongHandler(func(string) error { uc.Client.Conn.SetReadDeadline(time.Now().Add(pongWait)); return nil }) // TODO what if the ping has not sent in the pingPeriod cause of sending not control messages during that period?
+	uc.Client.Conn.SetPongHandler(func(string) error { uc.Client.Conn.SetReadDeadline(time.Now().Add(pongWait)); return nil }) 
 	for {
 		var message wsmodel.WSMessage
 		err := uc.Client.Conn.ReadJSON(&message)
@@ -75,18 +73,6 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 					break
 				}
 			}
-			// (online changes)
-			// if uc.session.IsLoggedin() {
-			// 	err = sendOnlineUsers(app, uc)
-			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			// 		break
-			// 	}
-			// } else {
-			// 	err = sendOfflineUserToUsers(app, uc, oldUser)
-			// 	if err != nil && !errors.Is(err, wsmodel.ErrWarning) {
-			// 		break
-			// 	}
-			// }
 
 		} else {
 			replier, ok := repliers[message.Type]
@@ -131,7 +117,6 @@ func (uc *usersConnection) WritePump(app *application.Application) {
 				return
 			}
 
-			// currentChannel := uc.Client.ReceivedMessages
 			uc.Client.Conn.SetWriteDeadline(time.Now().Add(writeWait))
 			w, err := uc.Client.Conn.NextWriter(websocket.TextMessage)
 			if err != nil {

@@ -1,7 +1,5 @@
 package wsmodel
 
-// TODO ?if it will not take too much work, add Data field to Post and Comment structs to get it from frontend
-// TODO ?if it will not take too much work, rename fields Text to Content or fields Content in model package to Text
 import (
 	"time"
 

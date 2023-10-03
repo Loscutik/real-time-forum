@@ -37,7 +37,7 @@ func sendNewOnlineUserToClient(app *application.Application, currConnection *use
 	if err == nil {
 		user.LastMessageDate = date
 	}else{	//if errors.Is(err, model.ErrNoRecord) 
-		user.LastMessageDate = "" // TODO or put zero date?
+		user.LastMessageDate = "" 
 	}
 
 	err = sendMessageToOtherClient(app, currConnection, recipient, wsmodel.NewOnlineUser, user)

@@ -52,7 +52,7 @@ func checkLoggedStatus(app *application.Application, currConnection *usersConnec
 }
 
 func sendReply(app *application.Application, currConnection *usersConnection, requestMessage wsmodel.WSMessage, data any) error {
-	message, err := requestMessage.CreateMessageReply("success", data)
+	message, err := requestMessage.CreateReplyToRequestMessage("success", data)
 	if err != nil {
 		return errCreateMessage(app, currConnection, err)
 	}
@@ -113,8 +113,8 @@ func getPosts(app *application.Application, currConnection *usersConnection, bef
 	return posts, nil
 }
 
-func (uc *usersConnection) createNewClientAndSendUserOnline(app *application.Application, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{})  error {
-	uc.Client = chat.NewClient(app.Hub, uc.session.User,conn, receivedMessages, clientRegistered)
+func (uc *usersConnection) createNewClientAndSendUserOnline(app *application.Application, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{}) error {
+	uc.Client = chat.NewClient(app.Hub, uc.session.User, conn, receivedMessages, clientRegistered)
 	if uc.session.IsLoggedin() {
 		return sendOnlineUsers(app, uc)
 	}

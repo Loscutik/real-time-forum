@@ -56,7 +56,7 @@ func (m *WSMessage) IsAuthentification() bool {
 	return strings.HasPrefix(m.Type, "login") || strings.HasPrefix(m.Type, "logout") || strings.HasPrefix(m.Type, "register")
 }
 
-func (m *WSMessage) CreateMessageReply(result string, data any) (WSMessage, error) { // TODO rename it to CreateReplyToRequestMessage
+func (m *WSMessage) CreateReplyToRequestMessage(result string, data any) (WSMessage, error) { 
 	messageType, ok := strings.CutSuffix(m.Type, "Request")
 	if !ok {
 		return WSMessage{}, fmt.Errorf("bad request message type: %s", m.Type)
@@ -80,7 +80,7 @@ func CreateMessage(messageType string, result string, data any) (WSMessage, erro
 
 type Payload struct {
 	Result string `json:"result"`
-	Data   any    `json:"data,omitempty"` // TODO ? would be better to get 'null' in JS
+	Data   any    `json:"data,omitempty"` 
 }
 
 func isEmpty(field string) bool {

@@ -56,30 +56,12 @@ func Load(app *application.Application) http.Handler {
 func routes(app *application.Application) *http.ServeMux {
 	var (
 		GET  = method.Method(app, "GET")  // Only allow GET requests
-		//POST = method.Method(app, "POST") // Only allow POST requests
 	)
 
 	r := Mux{Mux: http.NewServeMux()}
 
 	r.Handle("/", GET).ThenFunc(controllers.Index(app))
-	r.Handle("/ws").ThenFunc(controllers.IndexWs(app)) // TODO-Solved do we need GET here?-Answer: no, gorilla/websocket checks it in Upgrader
-
-	// r.Handle("/chat/", GET, acl.DisallowAnon(app)).ThenFunc(controllers.OpenChat(app))
-	// r.Handle("/chatws/", acl.DisallowAnon(app)).ThenFunc(controllers.HandleChatWs(app))
-
-
-	// r.Handle("/profile/", GET, acl.DisallowAnon(app)).ThenFunc(controllers.ProfileGET(app))
-
-	// r.Handle("/reactions", POST).ThenFunc(controllers.ReactionsPOST(app)) // no alc, contoller handles it because need unifed way to report errors (session expired)
-
-	// GitHub
-	// r.Handle("/login/github").ThenFunc(controllers.OAuthGitHub(app))
-	// r.Handle("/login/github/callback").ThenFunc(controllers.OAuthGitHubCallback(app))
-
-	// // Google
-	// r.Handle("/login/google").ThenFunc(controllers.OAuthGoogle(app))
-	// r.Handle("/login/google/callback").ThenFunc(controllers.OAuthGoogleCallback(app))
-
+	r.Handle("/ws").ThenFunc(controllers.IndexWs(app)) 
 	staticDirectory := http.Dir("webui/static")
 	staticServer := http.FileServer(staticDirectory)
 	r.Handle("/static/").Then(http.StripPrefix("/static/", staticServer))

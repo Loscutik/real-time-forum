@@ -1,4 +1,3 @@
-//TODO for funcs "insert..." make parametrs the corresponding structure instead of a pile of parameters 
 package sqlpkg
 
 import (

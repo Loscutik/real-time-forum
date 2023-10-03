@@ -37,7 +37,7 @@ func (u *UserCredentials) Validate() string {
 	if isEmpty(u.Password) {
 		return "password missing"
 	}
-	if isEmpty(u.DateBirth) { // TODO find out which field of the date was empty (year, month, day)
+	if isEmpty(u.DateBirth) { 
 		return "dateBirth missing"
 	}
 	if isEmpty(u.Gender) {

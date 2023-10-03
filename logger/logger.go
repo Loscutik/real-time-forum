@@ -7,7 +7,7 @@ import (
 	"runtime"
 )
 
-var ( // TODO delete
+var ( 
 	Info    = log.New(os.Stdout, "INFO - App: ", log.Ldate|log.Ltime).Printf
 	Warning = log.New(os.Stdout, "WARNING - App: ", log.Ldate|log.Ltime|log.Lshortfile).Printf
 	Error   = log.New(os.Stderr, "ERROR - App: ", log.Ldate|log.Ltime|log.Lshortfile).Println
